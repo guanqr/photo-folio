@@ -3,8 +3,9 @@
  *
  * - 地点/日期简行、EXIF 分行列表、标题下方分类/系列胶囊——由照片对象填充；
  *   标题（caption）与节气标识仍由 lightbox.js 直接写入
- * - 镜头型号展示缩减：仅保留到光圈值（f/x-x）为止，其后的字母/系列后缀
- *   （VR、S、Di III VC VXD…）不展示——照片数据原始记录不动，仅灯箱展示截断
+ * - 镜头型号展示缩减：仅保留到光圈值为止（`f/x-x` 与「焦距/光圈」`x/y` 两种
+ *   EXIF 写法），其后的字母/系列后缀（Z、VR、S、Di III VC VXD…）不展示；
+ *   型号统一大写——照片数据原始记录不动，仅灯箱展示处理
  * - EXIF 行结构（图标/标签）由模板渲染，这里只填值——行配置与 li 列表
  *   恒定，初始化时一次建好，切图时不再重建；单位/缺失文案由模板 data-* 的
  *   i18n 格式串提供，JS 不再硬编码 mm/f//ISO/s/N/A
@@ -13,8 +14,13 @@ import { fillTemplate } from './utils.js';
 
 export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exifList }) {
     const shortLens = (lens) => {
-        const m = lens.match(/f\/\d+(?:[.,]\d+)?(?:[-–]\d+(?:[.,]\d+)?)?/i);
-        return m ? lens.slice(0, m.index + m[0].length) : lens;
+        // 光圈两种写法：f/4-6.3 与「焦距/光圈」16/1.8（Viltrox AF 16/1.8 Z 实测，
+        // 2026-11-30）；只认前一种时其 Z 后缀截不掉。截到光圈值末尾后统一大写，
+        // 与机身型号的全大写展示口径一致
+        const m = lens.match(
+            /f\/?\d+(?:[.,]\d+)?(?:[-–]\d+(?:[.,]\d+)?)?|\d+(?:[-–]\d+)?\/\d+(?:[.,]\d+)?(?:[-–]\d+(?:[.,]\d+)?)?/i
+        );
+        return (m ? lens.slice(0, m.index + m[0].length) : lens).trim().toUpperCase();
     };
 
     // 简略信息行：地点 / 日期（带图标，组间空格分隔）；空项隐藏，全空则隐藏整个区域。
