@@ -78,18 +78,33 @@ export function initGalleryFilter() {
     };
 
     /* 页头年份干支背景：仅数值年份显示对应条目；「全部」与 before-* 合并档隐藏。
-       条目由模板按年份预渲染，这里只切 is-visible（CSS 负责淡入/交叉淡入） */
+       条目由模板按年份预渲染，这里只切 is-visible（CSS 负责淡入/交叉淡入）。
+       隐藏方向先加 is-leaving 淡出、保留 is-visible——篆书字体随 is-visible 撤销
+       会提前回落宋体，淡出过程中出现字体闪变（2026-12-01） */
     const yearGanzhi = document.getElementById('gallery-year-ganzhi');
     const yearGanzhiItems = yearGanzhi
         ? Array.from(yearGanzhi.querySelectorAll('.gallery-year-ganzhi-item'))
         : [];
+    let yearGanzhiLeaveTimer = 0;
     const syncYearGanzhi = (year) => {
         if (!yearGanzhi) return;
         const item = /^\d{4}$/.test(year)
             ? (yearGanzhiItems.find((el) => el.dataset.year === year) || null)
             : null;
         yearGanzhiItems.forEach((el) => el.classList.toggle('is-visible', el === item));
-        yearGanzhi.classList.toggle('is-visible', !!item);
+        window.clearTimeout(yearGanzhiLeaveTimer);
+        if (item || !yearGanzhi.classList.contains('is-visible')) {
+            yearGanzhi.classList.remove('is-leaving');
+            yearGanzhi.classList.toggle('is-visible', !!item);
+            return;
+        }
+        // 淡出期间保留 is-visible，过渡结束再整体撤销；时长取计算值，
+        // 与 CSS --transition-fade 同源（减弱动态时为 0，随即撤销）
+        yearGanzhi.classList.add('is-leaving');
+        const fade = parseFloat(getComputedStyle(yearGanzhi).transitionDuration) || 0;
+        yearGanzhiLeaveTimer = window.setTimeout(() => {
+            yearGanzhi.classList.remove('is-visible', 'is-leaving');
+        }, fade * 1000 + 50);
     };
 
     const activate = (group, btn) => {

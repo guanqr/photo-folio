@@ -57,6 +57,13 @@
     visibility: visible;
 }
 
+/* 隐藏方向：保留 is-visible（篆书字体不提前回落），由 is-leaving 淡出；
+   过渡结束后 JS 再移除两类（gallery-filter.js）——先撤字体会在淡出中闪回宋体（2026-12-01） */
+.gallery-year-ganzhi.is-visible.is-leaving {
+    opacity: 0;
+    visibility: hidden;
+}
+
 .gallery-year-ganzhi-item {
     grid-area: 1 / 1;
     display: flex;
