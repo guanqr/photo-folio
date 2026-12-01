@@ -16,11 +16,15 @@
 - 飽和度 = HSV 饱和度（(max−min)/max）0–100% 分布与均值；低/中/高按
   像素占比最大的一档判定（分段 <18% / 18–45% / ≥45%）；均值 <5% 判黑白
 - 色相 = HSV 色相 36 段（每段 10°），按饱和度加权（灰色无相不参与）
+- RGB 通道直方图 = 线性 sRGB → ProPhoto 原色（Bradford D65→D50）→ sRGB 传递
+  函数编码：8-bit sRGB 在饱和暗部/亮部会把单通道削到 0/255（深蓝天空、暗绿
+  植被），端点堆积在共享归一化下会压扁其他曲线；修图软件在宽色域工作空间统计
+  无此边界堆积。保留 sRGB 传递函数，使中性色与明度曲线/影调分区仍在同一色调轴
 - 色卡 = 16 级量化 + 贪心种子 + k-means 细化，6 主色（不足拆分补足）
 
 输入：全分辨率 RGB 原图（管线处理链上、加水印之前的原图口径——分析对象
 是照片本身而非压缩产物，也不含水印文字污染）。
-输出：static/analysis/{文件名}.json（schema 版本由 v 字段标识，当前 v5——
+输出：static/analysis/{文件名}.json（schema 版本由 v 字段标识，当前 v6——
 算法改动时递增 ANALYSIS_VERSION，旧结果由 main.py 的惰性判定自动重算）。
 """
 import json
@@ -31,8 +35,9 @@ from PIL import Image
 
 from compat import atomic_write_text, js_round as _js_round
 
-ANALYSIS_VERSION = 5  # v5：影调三段占比把取整余数并入最大档（与饱和度同口径，
-                      # 2026-10-31）——v4 JSON 已一次性更新并升到 v5
+ANALYSIS_VERSION = 6  # v6：RGB 通道直方图改宽色域统计（ProPhoto 原色 + sRGB
+                      # 传递函数），消除 8-bit sRGB 通道端点削波堆积
+                      # （2026-12-01）——v5 JSON 由管线惰性判定全量重算
 
 # ===== 影调/色彩阈值（与灯箱渲染口径一致） =====
 TONAL_ZONE_SHADOW = 85   # 18% 灰（118）向下精确 1 档曝光：0.18/2 经 sRGB 标准
@@ -84,6 +89,51 @@ def _srgb_lin_lut():
 
 
 _SRGB_LIN = _srgb_lin_lut()
+
+# ===== 宽色域通道直方图（ProPhoto 原色 + sRGB 传递函数） =====
+# 8-bit sRGB 文件在饱和暗部/亮部会把单通道压到 0/255（深蓝天空、暗绿植被），
+# 端点堆积在共享归一化下会压扁其他曲线；修图软件在宽色域工作空间统计，无此
+# 边界堆积。这里把线性 sRGB 投到 ProPhoto 原色（Bradford D65→D50），再按 sRGB
+# 传递函数编码——中性色与明度曲线/影调分区保持同一色调轴（2026-12-01）
+_SRGB_LIN_TO_XYZ = (
+    (0.4124564, 0.3575761, 0.1804375),
+    (0.2126729, 0.7151522, 0.0721750),
+    (0.0193339, 0.1191920, 0.9503041),
+)
+_BRADFORD_D65_TO_D50 = (
+    (1.0478112, 0.0228866, -0.0501270),
+    (0.0295424, 0.9904844, -0.0170491),
+    (-0.0092345, 0.0150436, 0.7521316),
+)
+_XYZ_TO_PROPHOTO = (
+    (1.3459433, -0.2556075, -0.0511118),
+    (-0.5445989, 1.5081673, 0.0205351),
+    (0.0, 0.0, 1.2118128),
+)
+
+
+def _mat_mul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3))
+                       for j in range(3)) for i in range(3))
+
+
+_SRGB_LIN_TO_PROPHOTO = _mat_mul(
+    _XYZ_TO_PROPHOTO, _mat_mul(_BRADFORD_D65_TO_D50, _SRGB_LIN_TO_XYZ))
+
+_WG_LUT_N = 16384  # 线性 [0,1] 编码查找表级数（远细于 8-bit 输出桶）
+
+
+def _wg_encode_lut():
+    """ProPhoto 线性 [0,1] → sRGB 传递函数编码 0–255（四舍五入）"""
+    lut = []
+    for i in range(_WG_LUT_N):
+        v = i / (_WG_LUT_N - 1)
+        e = v * 12.92 if v <= 0.0031308 else 1.055 * (v ** (1 / 2.4)) - 0.055
+        lut.append(int(e * 255 + 0.5))
+    return tuple(lut)
+
+
+_WG_ENCODE = _wg_encode_lut()
 
 
 def _percentile_bin(hist, p):
@@ -281,17 +331,16 @@ def _compute_palette(counts, total):
 
 
 def analyze_image(img):
-    """对全分辨率 RGB 原图做单趟统计，返回 v1 结果对象（schema 见灯箱端）"""
+    """对全分辨率 RGB 原图做单趟统计，返回分析结果对象（schema 版本见 v 字段）"""
     w, h = img.size
     total = w * h
 
-    # C 速：RGB 256 桶直方图（Pillow histogram 返回 R/G/B 各 256 值、共 768）
-    hist768 = img.histogram()
-    rgb = [list(hist768[0:256]), list(hist768[256:512]), list(hist768[512:768])]
+    # RGB 通道直方图在宽色域域累积（逐像素 3×3 矩阵 + 传递函数 LUT，见下方循环）
+    rgb = [[0] * 256 for _ in range(3)]
 
-    # 单趟逐像素（全分辨率一次遍历，四项统计融合——多趟扫描的耗时成本
-    # 集中于色卡量化与色相加权，融合后每张只付一次；24MP 约数十秒，
-    # 由 main.py 的惰性判定保证仅新增/过期照片付费）
+    # 单趟逐像素（全分辨率一次遍历，明度/RGB 直方图/動態範圍/饱和度色相/色卡
+    # 融合——多趟扫描的耗时成本集中于色卡量化与色相加权，融合后每张只付一次；
+    # 24MP 约数十秒，由 main.py 的惰性判定保证仅新增/过期照片付费）
     lum_hist = [0] * 256
     sat_hist = [0] * 100
     hue_hist = [0.0] * HUE_SEG_COUNT
@@ -301,6 +350,13 @@ def analyze_image(img):
     step = 256 / PALETTE_LEVELS
     lin = _SRGB_LIN
     _log2 = math.log2
+    # 宽色域通道矩阵行与编码 LUT 提到循环外（逐像素热路径，避免重复取属性）
+    m00, m01, m02 = _SRGB_LIN_TO_PROPHOTO[0]
+    m10, m11, m12 = _SRGB_LIN_TO_PROPHOTO[1]
+    m20, m21, m22 = _SRGB_LIN_TO_PROPHOTO[2]
+    wg_enc = _WG_ENCODE
+    wg_n = _WG_LUT_N - 1
+    rgb0, rgb1, rgb2 = rgb
     data = img.tobytes()
     for i in range(0, len(data), 3):
         r = data[i]
@@ -309,8 +365,33 @@ def analyze_image(img):
         # 明度 = Rec.709 加权（摄影界通用明度口径，gamma 域——显示域直方图/三区/九调用）
         lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
         lum_hist[min(255, int(lum))] += 1
+        lr = lin[r]
+        lg = lin[g]
+        lb = lin[b]
+        # 宽色域通道：线性 sRGB → ProPhoto 线性 → sRGB 传递函数编码（见模块常量）
+        v = m00 * lr + m01 * lg + m02 * lb
+        if v <= 0.0:
+            rgb0[0] += 1
+        elif v >= 1.0:
+            rgb0[255] += 1
+        else:
+            rgb0[wg_enc[int(v * wg_n)]] += 1
+        v = m10 * lr + m11 * lg + m12 * lb
+        if v <= 0.0:
+            rgb1[0] += 1
+        elif v >= 1.0:
+            rgb1[255] += 1
+        else:
+            rgb1[wg_enc[int(v * wg_n)]] += 1
+        v = m20 * lr + m21 * lg + m22 * lb
+        if v <= 0.0:
+            rgb2[0] += 1
+        elif v >= 1.0:
+            rgb2[255] += 1
+        else:
+            rgb2[wg_enc[int(v * wg_n)]] += 1
         # 线性光域亮度（sRGB 解码后同系数加权）→ log2 直方图：動態範圍真档用
-        y_lin = 0.2126 * lin[r] + 0.7152 * lin[g] + 0.0722 * lin[b]
+        y_lin = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
         if y_lin > 0:
             b_lin = int((_log2(y_lin) + DR_FLOOR) * 256)
             dr_hist[0 if b_lin < 0 else (DR_BINS - 1 if b_lin >= DR_BINS else b_lin)] += 1
