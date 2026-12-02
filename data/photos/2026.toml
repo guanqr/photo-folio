@@ -1,6 +1,6 @@
 [[photo]]
 src = "/images/photos/何厝送王船-6.jpg"
-alt = "何厝送王船·6"
+alt = "何厝送王船·其六"
 category = "humanist"
 focus = "200"
 iso = "640"
@@ -23,7 +23,7 @@ series = "送王船"
 
 [[photo]]
 src = "/images/photos/何厝送王船-5.jpg"
-alt = "何厝送王船·5"
+alt = "何厝送王船·其五"
 category = "humanist"
 focus = "165"
 iso = "1600"
@@ -47,7 +47,7 @@ is_cover = true
 
 [[photo]]
 src = "/images/photos/何厝送王船-4.jpg"
-alt = "何厝送王船·4"
+alt = "何厝送王船·其四"
 category = "humanist"
 focus = "80"
 iso = "4000"
@@ -70,7 +70,7 @@ series = "送王船"
 
 [[photo]]
 src = "/images/photos/何厝送王船-3.jpg"
-alt = "何厝送王船·3"
+alt = "何厝送王船·其三"
 category = "humanist"
 focus = "16"
 iso = "2200"
@@ -93,7 +93,7 @@ series = "送王船"
 
 [[photo]]
 src = "/images/photos/何厝送王船-2.jpg"
-alt = "何厝送王船·2"
+alt = "何厝送王船·其二"
 category = "humanist"
 focus = "24"
 iso = "560"
@@ -116,7 +116,7 @@ series = "送王船"
 
 [[photo]]
 src = "/images/photos/何厝送王船-1.jpg"
-alt = "何厝送王船·1"
+alt = "何厝送王船·其一"
 category = "humanist"
 focus = "64"
 iso = "1100"
@@ -161,7 +161,7 @@ published = "2026-11-30T21:43:44+08:00"
 
 [[photo]]
 src = "/images/photos/石城浮光-4.jpg"
-alt = "石城浮光·4"
+alt = "石城浮光·其四"
 category = "scenery"
 focus = "200"
 iso = "200"
@@ -184,7 +184,7 @@ series = "古韻徽州"
 
 [[photo]]
 src = "/images/photos/石城浮光-3.jpg"
-alt = "石城浮光·3"
+alt = "石城浮光·其三"
 category = "scenery"
 focus = "170"
 iso = "800"
@@ -207,7 +207,7 @@ series = "古韻徽州"
 
 [[photo]]
 src = "/images/photos/石城浮光-2.jpg"
-alt = "石城浮光·2"
+alt = "石城浮光·其二"
 category = "scenery"
 focus = "120"
 iso = "800"
@@ -230,7 +230,7 @@ series = "古韻徽州"
 
 [[photo]]
 src = "/images/photos/石城浮光-1.jpg"
-alt = "石城浮光·1"
+alt = "石城浮光·其一"
 category = "scenery"
 focus = "89"
 iso = "800"
@@ -298,7 +298,7 @@ published = "2026-11-09T00:08:35+08:00"
 
 [[photo]]
 src = "/images/photos/秋林滞客-2.jpg"
-alt = "秋林滯客·2"
+alt = "秋林滯客·其二"
 category = "animal"
 focus = "500"
 iso = "16000"
@@ -322,7 +322,7 @@ species = "fairy-pitta"
 
 [[photo]]
 src = "/images/photos/秋林滞客-1.jpg"
-alt = "秋林滯客·1"
+alt = "秋林滯客·其一"
 category = "animal"
 focus = "500"
 iso = "10000"
@@ -782,7 +782,7 @@ published = "2026-11-15T01:53:25+08:00"
 
 [[photo]]
 src = "/images/photos/龙潭龙母诞-4.jpg"
-alt = "龍潭龍母誕·4"
+alt = "龍潭龍母誕·其四"
 category = "humanist"
 focus = "200"
 iso = "220"
@@ -805,7 +805,7 @@ series = "廣府的龍舟月"
 
 [[photo]]
 src = "/images/photos/龙潭龙母诞-3.jpg"
-alt = "龍潭龍母誕·3"
+alt = "龍潭龍母誕·其三"
 category = "humanist"
 focus = "44"
 iso = "250"
@@ -828,7 +828,7 @@ series = "廣府的龍舟月"
 
 [[photo]]
 src = "/images/photos/龙潭龙母诞-2.jpg"
-alt = "龍潭龍母誕·2"
+alt = "龍潭龍母誕·其二"
 category = "humanist"
 focus = "115"
 iso = "500"
@@ -851,7 +851,7 @@ series = "廣府的龍舟月"
 
 [[photo]]
 src = "/images/photos/龙潭龙母诞-1.jpg"
-alt = "龍潭龍母誕·1"
+alt = "龍潭龍母誕·其一"
 category = "humanist"
 focus = "72"
 iso = "500"
@@ -918,7 +918,7 @@ published = "2026-07-04T11:46:49+08:00"
 
 [[photo]]
 src = "/images/photos/叠滘龙舟漂移-3.jpg"
-alt = "疊滘龍舟漂移·3"
+alt = "疊滘龍舟漂移·其三"
 category = "humanist"
 focus = "200"
 iso = "200"
@@ -941,7 +941,7 @@ series = "廣府的龍舟月"
 
 [[photo]]
 src = "/images/photos/叠滘龙舟漂移-2.jpg"
-alt = "疊滘龍舟漂移·2"
+alt = "疊滘龍舟漂移·其二"
 category = "humanist"
 focus = "200"
 iso = "280"
@@ -964,7 +964,7 @@ series = "廣府的龍舟月"
 
 [[photo]]
 src = "/images/photos/叠滘龙舟漂移-1.jpg"
-alt = "疊滘龍舟漂移·1"
+alt = "疊滘龍舟漂移·其一"
 category = "humanist"
 focus = "200"
 iso = "450"
@@ -1232,7 +1232,7 @@ published = "2026-06-29T01:23:36+08:00"
 
 [[photo]]
 src = "/images/photos/割蔺草-8.jpg"
-alt = "割藺草·8"
+alt = "割藺草·其八"
 category = "humanist"
 focus = "54"
 iso = "140"
@@ -1255,7 +1255,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-7.jpg"
-alt = "割藺草·7"
+alt = "割藺草·其七"
 category = "humanist"
 focus = "175"
 iso = "1400"
@@ -1278,7 +1278,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-6.jpg"
-alt = "割藺草·6"
+alt = "割藺草·其六"
 category = "humanist"
 focus = "200"
 iso = "900"
@@ -1301,7 +1301,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-5.jpg"
-alt = "割藺草·5"
+alt = "割藺草·其五"
 category = "humanist"
 focus = "200"
 iso = "1250"
@@ -1324,7 +1324,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-4.jpg"
-alt = "割藺草·4"
+alt = "割藺草·其四"
 category = "humanist"
 focus = "200"
 iso = "1000"
@@ -1347,7 +1347,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-3.jpg"
-alt = "割藺草·3"
+alt = "割藺草·其三"
 category = "humanist"
 focus = "200"
 iso = "1100"
@@ -1370,7 +1370,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-2.jpg"
-alt = "割藺草·2"
+alt = "割藺草·其二"
 category = "humanist"
 focus = "49"
 iso = "320"
@@ -1393,7 +1393,7 @@ series = "割藺草"
 
 [[photo]]
 src = "/images/photos/割蔺草-1.jpg"
-alt = "割藺草·1"
+alt = "割藺草·其一"
 category = "humanist"
 focus = "57"
 iso = "1100"
