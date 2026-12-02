@@ -1,8 +1,8 @@
 {{- /* 系列目录卡片网格（系列页、首页系列区块、详情页「其他系列」共用）：封面图 + 系列名 + 总张数，
        卡片按各系列最新照片时间降序排列（见下方排序块）
-       输入：.covers（series + is_cover 封面作品集）、.allPhotos（全站展示顺序作品集，用于统计各系列总张数与最新照片时间）、
-       .imageWidth（可选：封面取图宽度；底部入口卡传更小一档，见 page-others.html）、
-       .colsBase（可选：网格列数基准，写入 data-cols-base 供 cards-flip 读取） */ -}}
+       输入：.covers（series + is_cover 封面作品集）、.allPhotos（全站展示顺序作品集，用于统计各系列总张数与最新照片时间）
+       卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
+       列数由 cards-flip 按 1/2/3 列接管 */ -}}
 {{- $seriesCounts := dict -}}
 {{- /* 各系列最新照片时间（time 最大值，含系列内页）：卡片排序键 */ -}}
 {{- $seriesLatest := dict -}}
@@ -29,25 +29,19 @@
 {{- $sortedCovers := slice -}}
 {{- range $orderedCovers -}}{{- $sortedCovers = $sortedCovers | append .cover -}}{{- end -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}
-{{- $coverWidth := .imageWidth | default ($cfg.category | default 1000) -}}
-{{- /* gridClass：默认 .grid（首页/目录页，列数由 cards-flip 接管）；
-       底部「其他系列」入口传 page-others-grid，见 page-others.html */ -}}
-{{- $gridClass := .gridClass | default "grid" -}}
-{{- $colsBase := .colsBase -}}
-<div class="{{ $gridClass }}"{{ with $colsBase }} data-cols-base="{{ . }}"{{ end }}>
-    {{- range $sortedCovers -}}
-        <a href="{{ partialCached "utils/series-url.html" .series .series }}" class="category-card">
+{{- $coverWidth := $cfg.category | default 1000 -}}
+<div class="grid">
+    {{- range $cover := $sortedCovers -}}
+        <a href="{{ partialCached "utils/series-url.html" $cover.series $cover.series }}" class="category-card">
             <div class="category-image">
-                {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" .src "hash" (.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                <img src="{{ $coverUrl }}" alt="{{ .series }}" loading="lazy">
+                {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
+                <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy">
             </div>
             <div class="category-info">
-                <h3 class="category-title">{{ .series }}</h3>
-                <p class="category-count">{{ i18n "photo_count" (dict "Count" (index $seriesCounts .series)) }}</p>
-                {{- /* 底部入口卡右侧箭头：标示可跳转（首页/目录大卡不加） */ -}}
-                {{- if eq $gridClass "page-others-grid" -}}
-                    <span class="category-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
-                {{- end -}}
+                <h3 class="category-title">{{ $cover.series }}</h3>
+                <p class="category-count">{{ i18n "photo_count" (dict "Count" (index $seriesCounts $cover.series)) }}</p>
+                {{- /* 右侧跳转箭头：首页/目录页叠字卡与底部入口卡一致 */ -}}
+                <span class="category-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
             </div>
         </a>
     {{- end -}}

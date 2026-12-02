@@ -117,14 +117,15 @@ url = "https://example.com/source"
 - 标题与副标题悬浮在轮播图左下角（`.carousel-overlay`，底部渐变压暗保证可读）
 - **顶部导航栏透明**：滚动 ≤10px 时 header 背景透明；下拉后（`.is-scrolled`）显示 `--color-nav-bg` 背景 + 毛玻璃 + 底边框
 - **分类卡片网格**（`categories-grid`）位于轮播图下方、下拉后可见：滚动进入视口时交错渐入（60ms/张）
-- 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（分类描述不在任何卡片上展示）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
+- 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（叠字样式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
+- **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距使用固定标尺（标题 `--size-lead`、张数 `--size-small`、内边距 `xxl/lg/sm`），不随卡片宽度缩放
 - **首页分类/系列区块卡片上限**：宽屏（>1000）只显示前 3 张、中屏（769–1000）前 4 张、窄屏（≤768）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML，无 JS 依赖、同时移出 Tab 序与读屏；选择器只作用于 `.home-section`，目录页同用 `.grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
 
 ### 2. 歸檔 `/archives/` 及分类页 `/scenery/` 等
 - 瀑布流照片展示
 - 组照封面与内页一律作为普通卡片展示（不渲染系列图标/徽章），点击触发 Lightbox；系列入口由导航与系列页承担
-- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `page-others.html`）使用独立网格 `page-others-grid`：>1000px 4 列、0.5em 间距、3:2 封面，与瀑布流照片同尺寸；标题与张数压在封面底部渐变上（复用 `--photo-hover-overlay` 等照片悬停信息 token），封面按 `imageSizes.gallery`（800）取图、首页/目录大卡仍用 `category`（1000）；右侧带 `arrow_up_right` 大箭头标示可跳转（1.2em、跨标题/张数两行垂直居中、贴右边缘，悬停沿 ↗ 轻移；`svg.toml` 新增该图标）；列数基准由网格 `data-cols-base="2"` 声明（2/3/4 列），由 `cards-flip.js` 接管、与首页/目录卡共用同一套换列 FLIP 与滞回；档位只读 CSS 的 `--layout-tier`/`--layout-tier-exit`（不查 `innerWidth`/`matchMedia`，并监听 `orientationchange`），窄屏保持两列不退成单列大卡；首页与目录页的目录大卡不变
+- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `page-others.html`）复用首页/目录页同款卡片：同一 `.grid`（1/2/3 列）、3:2 封面、标题/张数/圆形描边带尾箭头与内边距完全一致，封面按 `imageSizes.category`（1000）取图；换列 FLIP 与滞回由 `cards-flip.js` 统一接管（档位只读 `--layout-tier`/`--layout-tier-exit`，并监听 `orientationchange`），不再使用独立的 4 列/2 列小卡网格
 - **面包屑已移除**（全站）
 
 ### 2.5 归档页筛选（仅 `/archives/`）
@@ -213,7 +214,7 @@ url = "https://example.com/source"
 | `carousel.js` | 首页轮播：srcset 响应式、首图 eager/邻居空闲预取、自动播放、圆点、箭头 |
 | `category-reveal.js` | 首页分类卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
 | `about-stats.js` | 关于页统计条与换列 FLIP（First 基准取上一帧缓存矩形——RO 回调时布局已按新视口重排，现场量测会把旧列数在新宽度下的拉伸结果当起点；拖动缩放期间过渡在途且容器宽度再变时，以当前可视矩形为 First 重新定向、用更短更快的缓动，目标始终跟随当下布局） |
-| `cards-flip.js` | 分类/系列卡片网格换列 FLIP（列数基准由网格 `data-cols-base` 声明，缺省 1） |
+| `cards-flip.js` | 分类/系列卡片网格换列 FLIP（`.grid` 统一接管，列数 1/2/3 随 CSS 档位） |
 | `card-glow.js` | 卡片边框光标跟随高亮：委托 `pointermove` 写入 `--card-glow-x/y`（逐帧合并、触屏跳过） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
 | `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API |

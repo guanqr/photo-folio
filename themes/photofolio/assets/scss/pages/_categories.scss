@@ -81,18 +81,118 @@
     .grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* 首页区块卡片数上限（2026-11-26）：宽屏 3 / 中屏 4 / 窄屏 3——超出部分由标题右侧
-   「查看全部」入口承担。只作用于首页 .home-section：目录页同用 .grid，但包在
-   .section-list-grid 内、不受影响。卡片仍全部渲染，靠 display:none 隐藏——无 JS
-   依赖，且隐藏卡片同时移出 Tab 序与读屏。断点与上方列数规则同源（769/1001，
-   JS 侧只读 --layout-tier） */
+/* 分类/系列叠字卡（2026-12-02）：首页与 /categories/、/series/ 目录页共用——封面铺满
+   卡片，标题/诗句/张数压在底部渐变上（复用照片悬停同一套 token），右侧带跳转箭头。
+   首页可见数量沿用宽屏 3 / 中屏 4 / 窄屏 3，其余由「查看全部」入口承担；卡片仍全部
+   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（769/1001，
+   JS 侧只读 --layout-tier）。页面底部「其他分類/系列」入口小卡有独立样式 */
+.grid > .category-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius-image);
+    overflow: hidden;
+    transition:
+        transform var(--transition-spring),
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background-color var(--transition-fade),
+        opacity var(--transition-reveal);
 
-/* 第 4 张卡片跨断点进出时做淡出/淡入（2026-11-26）：display 走 allow-discrete
-   过渡——元素保持渲染、透明度过渡结束后才真正 display:none，不再瞬变；
-   @starting-style 为 display:none → flex 补起始透明度。
-   过渡声明需覆盖基类全部属性（.category-card 的同款列表 + opacity/display），
-   改基类 transition 时同步这里。行数变化（第 4 张占位行的收起/展开）本身无法
-   过渡，仍在该淡出结束时一次性完成 */
+    /* 叠字卡：封面铺满卡片，标题/张数压在底部渐变上（复用照片悬停同一套 token） */
+    .category-image {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+
+        img {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+            object-fit: cover;
+        }
+    }
+
+    &:hover {
+        @include card-hover(-0.15em, var(--shadow-card));
+    }
+
+    .category-info {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--space-sm);
+        row-gap: var(--space-xs);
+        align-items: start;
+        padding: var(--space-xxl) var(--space-lg) var(--space-sm);
+        background: var(--photo-hover-overlay);
+    }
+
+    .category-title {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0; /* 允许收缩，长名称走省略号 */
+        font-family: var(--font-body);
+        font-size: var(--size-lead);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--color-photo-hover-title);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .category-count {
+        grid-column: 1;
+        grid-row: 2;
+        font-family: var(--font-meta);
+        font-size: var(--size-small);
+        font-weight: 400;
+        line-height: 1.3;
+        color: var(--color-photo-hover-meta);
+    }
+
+    /* 右侧跳转箭头：跨标题/张数两行垂直居中 */
+    .category-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+}
+
+/* 目录卡跳转箭头（与返回顶部/灯箱控件同款）：带尾箭头（arrow_up_right）+
+   圆形描边、无阴影；直径 --control-sm（2.5em / 40px）；各上下文只声明网格位置 */
+.category-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border: 0.0625em solid var(--color-photo-hover-meta);
+    border-radius: 50%;
+    color: var(--color-photo-hover-meta);
+    transition: color var(--transition-fade), border-color var(--transition-fade);
+
+    svg {
+        display: block;
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+    }
+}
+
+.category-card:hover .category-arrow {
+    color: var(--color-photo-hover-title);
+    border-color: var(--color-photo-hover-title);
+}
+
+/* 第 4 张卡片跨断点进出时做淡出/淡入（宽屏隐藏、中屏 2×2 恢复）：display 走
+   allow-discrete 过渡——元素保持渲染、透明度过渡结束后才真正 display:none，
+   不再瞬变；@starting-style 为 display:none → block 补起始透明度。过渡声明需
+   覆盖基类全部属性（.category-card 的同款列表 + opacity/display），改基类
+   transition 时同步这里。行数变化本身无法过渡，仍在该淡出结束时一次性完成 */
 .home-section .grid > .category-card:nth-child(4) {
     transition:
         transform var(--transition-spring),
@@ -110,8 +210,14 @@
 
 @media (min-width: 769px) and (max-width: 1000px) {
     /* 中屏恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
-    .home-section .grid > .category-card:nth-child(4) { display: flex; opacity: 1; }
-    .home-section .grid > .category-card:nth-child(n + 5) { display: none; }
+    .home-section .grid > .category-card:nth-child(4) {
+        display: block;
+        opacity: 1;
+    }
+
+    .home-section .grid > .category-card:nth-child(n + 5) {
+        display: none;
+    }
 }
 
 @starting-style {

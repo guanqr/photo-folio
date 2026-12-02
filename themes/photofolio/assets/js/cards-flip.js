@@ -3,10 +3,10 @@
 // - 档位信号与瀑布流同源：只读 :root 的 --layout-tier / --layout-tier-exit
 //   （CSS 媒体查询写入）。不用 window.innerWidth/matchMedia——iPad Safari 旋转后
 //   这些值可能永久陈旧，CSS 变量会随媒体查询重新求值（2026-11-14）
-// - 两档列数基准：首页/目录卡 1/2/3 列；页面底端「其他分類/系列」入口
-//   （page-others-grid）从 2 列起 → 2/3/4 列，窄屏也不退成单列大卡
-// - 滞回：升档需 exit 档位越过当前档位（比基础档位高 20px），降档按基础档位
-//   立即生效，与瀑布流 masonry.js updateTier 同一规则
+// - 列数 = CSS 档位等级：1/2/3 列（首页、目录页与底部入口卡统一 .grid，
+//   2026-12-02）
+// - 滞回：升档需 exit 档位越过当前档位（比基础档位高 20px），降档立即生效，
+//   与瀑布流 masonry.js updateTier 同一规则
 // - 档位切换时做受控 FLIP：先记 First → 改列数 → 强制回流 → 记 Last → 位移+缩放回放。
 //   First/Last 在同一同步任务内量测（布局变化由 JS 自己触发），不存在基准过期问题——
 //   这正是瀑布流照片稳定的根本原因
@@ -16,27 +16,15 @@ import { prefersReducedMotion } from './utils.js';
 import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
 import { FLIP_TRANSITION, clearFlipInline, recordFlipRects, resetFlipFinish, scheduleFlipFinish } from './flip.js';
 
-// 列数基准：由网格的 data-cols-base 声明（入口网格 2 → 2/3/4 列；缺省 1 →
-// 1/2/3 列）。入口卡必须小于瀑布流作品，窄屏退成单列会重新变成大卡（2026-11-14）
-function colsBase(grid) {
-    const base = parseInt(grid.dataset.colsBase, 10);
-    return Number.isFinite(base) ? base : 1;
+function initialCols() {
+    return readLayoutTiers().tier;
 }
 
-function colsForTier(tier, base) {
-    return base + tier - 1;
-}
-
-function initialCols(base) {
-    return colsForTier(readLayoutTiers().tier, base);
-}
-
-// 带滞回的目标列数：升档需 exit 档位 > 当前档位；降档随基础档位立即生效
-function desiredCols(current, base) {
-    const currentTier = current - base + 1;
+// 带滞回的目标列数：升档需 exit 档位 > 当前档位；降档立即生效
+function desiredCols(current) {
     const { tier, exit } = readLayoutTiers();
-    if (tier > currentTier && exit <= currentTier) return current;
-    return colsForTier(tier, base);
+    if (tier > current && exit <= current) return current;
+    return tier;
 }
 
 const observed = new Map(); // grid → { ro, cols }
@@ -103,7 +91,7 @@ function flipColumns(grid, entry, nextCols) {
 function recheckOnViewportChange() {
     for (const [grid, entry] of observed) {
         if (!grid.isConnected) continue;
-        const next = desiredCols(entry.cols, entry.base);
+        const next = desiredCols(entry.cols);
         if (next !== entry.cols) flipColumns(grid, entry, next);
     }
 }
@@ -118,11 +106,10 @@ export function initCardsFlip() {
         }
     }
 
-    document.querySelectorAll('.grid, .page-others-grid').forEach((grid) => {
+    document.querySelectorAll('.grid').forEach((grid) => {
         if (observed.has(grid)) return;
         const entry = { ro: null, cols: null, finishTimer: null };
-        entry.base = colsBase(grid);
-        entry.cols = initialCols(entry.base);
+        entry.cols = initialCols();
         applyCols(grid, entry.cols); // 立即接管列数（内联样式覆盖 CSS 媒体查询降级）
         if ('ResizeObserver' in window) {
             let pending = false;
@@ -132,7 +119,7 @@ export function initCardsFlip() {
                 requestAnimationFrame(() => {
                     pending = false;
                     if (!grid.isConnected) return;
-                    const next = desiredCols(entry.cols, entry.base);
+                    const next = desiredCols(entry.cols);
                     if (next !== entry.cols) flipColumns(grid, entry, next);
                 });
             });

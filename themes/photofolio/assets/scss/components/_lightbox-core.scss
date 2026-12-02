@@ -273,6 +273,20 @@
     }
 }
 
+/* 顶栏图标悬停响应：叉号旋转 90°（见 .lightbox-close），播放/全屏/放大镜
+   图标轻放大，与控件底色/颜色反馈同节奏（2026-12-02） */
+.lightbox-autoplay svg,
+.lightbox-fullscreen svg,
+.lightbox-magnify svg {
+    transition: transform var(--transition-spring);
+}
+
+.lightbox-autoplay:hover svg,
+.lightbox-fullscreen:hover svg,
+.lightbox-magnify:hover svg {
+    transform: scale(1.12);
+}
+
 /* 主图缩放（放大镜）：位于全屏按钮右侧、关闭按钮左侧；放大/还原图标
    交叉淡入 + 缩放，aria-pressed 同步状态 */
 .lightbox-magnify {
@@ -356,6 +370,15 @@
     /* 覆盖基类 transition：补 transform 过渡（旋转/缩放） */
     transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-layout);
     z-index: var(--z-lightbox-arrow);
+
+    svg {
+        transition: transform var(--transition-spring);
+    }
+
+    /* 与顶栏图标同一套悬停反馈（2026-12-02） */
+    &:hover svg {
+        transform: scale(1.12);
+    }
 
     &:active {
         transform: translateY(-50%) scale(0.9);

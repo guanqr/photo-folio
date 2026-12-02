@@ -1,26 +1,22 @@
-{{- /* 分类目录卡片网格（首页分类区块与分類合集页共用）：
+{{- /* 分类目录卡片网格（首页、/categories/ 目录页与页面底部「其他分類」入口共用）：
        输入：.sections（分类 Section 集合，按 weight 排序）、.allPhotos（全站展示顺序作品集）、
-       .coverMode（custom / latest-landscape，见 hugo.toml [params].categoryCover，互斥）、
-       .imageWidth（可选：封面取图宽度；底部入口卡传更小一档，见 page-others.html）、
-       .colsBase（可选：网格列数基准，写入 data-cols-base 供 cards-flip 读取） */ -}}
+       .coverMode（custom / latest-landscape，见 hugo.toml [params].categoryCover，互斥）
+       卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
+       列数由 cards-flip 按 1/2/3 列接管 */ -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}
-{{- $coverWidth := .imageWidth | default ($cfg.category | default 1000) -}}
-{{- /* gridClass：默认 .grid（首页/目录页，列数由 cards-flip 接管）；
-       底部「其他分類」入口传 page-others-grid，见 page-others.html */ -}}
-{{- $gridClass := .gridClass | default "grid" -}}
-{{- $colsBase := .colsBase -}}
-<div class="{{ $gridClass }}"{{ with $colsBase }} data-cols-base="{{ . }}"{{ end }}>
-    {{- range .sections -}}
-        {{- $sectionName := .File.ContentBaseName -}}
-        {{- $cardTitle := .Title -}}
-        {{- $cardLink := .RelPermalink -}}
+{{- $coverWidth := $cfg.category | default 1000 -}}
+<div class="grid">
+    {{- range $section := .sections -}}
+        {{- $sectionName := $section.File.ContentBaseName -}}
+        {{- $cardTitle := $section.Title -}}
+        {{- $cardLink := $section.RelPermalink -}}
         {{- $categoryPhotos := where $.allPhotos "category" $sectionName -}}
         {{- $photoCount := len $categoryPhotos -}}
         {{- $coverImg := "" -}}
         {{- $coverHash := "" -}}
         {{- $coverTime := "" -}}
         {{- if eq $.coverMode "custom" -}}
-            {{- $coverImg = .Params.cover -}}
+            {{- $coverImg = $section.Params.cover -}}
             {{- with $coverImg -}}
                 {{- $coverHash = partialCached "utils/photo-hash.html" (dict "src" .) . -}}
             {{- end -}}
@@ -47,10 +43,8 @@
             <div class="category-info">
                 <h3 class="category-title">{{ $cardTitle }}</h3>
                 <p class="category-count">{{ i18n "photo_count" (dict "Count" $photoCount) }}</p>
-                {{- /* 底部入口卡右侧箭头：标示可跳转（首页/目录大卡不加） */ -}}
-                {{- if eq $gridClass "page-others-grid" -}}
-                    <span class="category-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
-                {{- end -}}
+                {{- /* 右侧跳转箭头：首页/目录页叠字卡与底部入口卡一致 */ -}}
+                <span class="category-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
             </div>
         </a>
     {{- end -}}
