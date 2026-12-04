@@ -99,8 +99,9 @@
 }
 
 .carousel-hero-subtitle {
-    /* 窄屏字号稍小，跨断点平滑过渡 */
-    font-size: var(--size-lead);
+    /* 副标题 = 主标题 / 黄金比例（2.5em → 1.545em；大屏 3em → 1.854em），
+       字号比例 1.618 : 1 */
+    font-size: calc(var(--size-heading-primary) / var(--ratio-golden));
     font-weight: 300;
     letter-spacing: 0.08em;
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.9);
@@ -108,7 +109,7 @@
     transition: font-size var(--transition-layout);
 
     @media (min-width: 769px) {
-        font-size: var(--size-heading-tertiary);
+        font-size: calc(3em / var(--ratio-golden));
     }
 }
 

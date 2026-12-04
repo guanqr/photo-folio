@@ -5,7 +5,8 @@
 
 .gallery-header {
     position: relative;
-    padding: var(--space-huge) 0 var(--space-xxl);
+    /* 页头上下留白按黄金分割：上 = 下 × 1.618（32 → 51.8px） */
+    padding: calc(var(--space-xxl) * var(--ratio-golden)) 0 var(--space-xxl);
     border-bottom: 0.0625em solid var(--color-border);
     transition: border-color var(--transition-fade);
 }
@@ -90,7 +91,8 @@
 }
 
 .masonry-container {
-    padding: var(--space-xxl) var(--space-md) var(--space-footer-gap); /* 底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
+    /* 顶部留白 = 页头下内边距 × 1.618（32 → 51.8px）；底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
+    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
     max-width: var(--container-width);
     margin: 0 auto;
     /* 关键：卡片图片的内联像素宽度（JS 按当前视口布局写入）会把页面最小内容

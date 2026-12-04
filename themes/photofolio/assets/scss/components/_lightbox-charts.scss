@@ -20,6 +20,8 @@
     /* 虚线框提亮：灯箱内 --color-border 固定为暗色边框（暗面板上不可见），
        取与图标同调的 --color-text-muted */
     border-color: var(--color-text-muted);
+    /* 提示框圆角随卡片收窄（原继承 .empty-state 的卡片档 0.75em/12px） */
+    border-radius: var(--radius-sm);
     grid-column: 1 / -1; /* 中屏双列网格：提示占满整行 */
 
     .empty-icon {

@@ -24,7 +24,8 @@
 /* 区块标题：H1 字号（外边距由 .home-section-head 统一控制） */
 .home-section-title {
     @extend %section-heading;
-    font-size: var(--size-heading-primary);
+    /* 区块标题 = 卡片标题 × 黄金比例（1.25em × 1.618 ≈ 2.02em） */
+    font-size: calc(var(--size-lead) * var(--ratio-golden));
     margin: 0;
 }
 

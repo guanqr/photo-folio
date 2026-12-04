@@ -233,6 +233,9 @@ body {
     --space-giant: 4em;  /* 64px */
     --space-mega: 6em;   /* 96px */
 
+    /* 黄金分割比例：标题层级/留白比例的统一系数（2026-12-03） */
+    --ratio-golden: 1.618;
+
     /* ═══ 字号标尺（唯一源头；倍率固定，不开放配置）═══
        H1 2.5 / H2 2 / H3 1.5 / lead 1.25 / body 1 / small 0.875 / meta 0.75
        （footer 与 small 同值）。em 随根字号 --base-font-size（hugo.toml 唯一
