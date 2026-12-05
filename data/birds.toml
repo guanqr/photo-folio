@@ -13,7 +13,7 @@ family = "八色鶇科"
 family_latin = "Pittidae"
 genus = "八色鶇屬"
 genus_latin = "Pitta"
-distribution = "繁殖於日本、朝鮮半島、中國東部與臺灣；冬季南遷至東南亞，主要越冬地為婆羅洲的低地森林。"
+distribution = "繁殖於日本、朝鮮半島、中國東部與臺灣地區；冬季南遷至東南亞，主要越冬地為婆羅洲的低地森林。"
 habitat = "繁殖季棲於低海拔潮濕闊葉林與混合林，偏好林下植被茂密、落葉層深厚的環境；越冬地亦以低地森林為主。"
 habits = "多在地面翻找落葉層覓食，主食蚯蚓、甲蟲與其他昆蟲，也取食小型無脊椎動物；性情隱蔽，為長距離遷徙候鳥。"
 conservation_level = "vu"
@@ -67,7 +67,7 @@ family = "鴨科"
 family_latin = "Anatidae"
 genus = "鴨屬"
 genus_latin = "Anas"
-distribution = "繁殖於東亞與俄羅斯遠東地區，冬季南遷至中國南方、臺灣與東南亞；日本與朝鮮半島部分族群為留鳥。"
+distribution = "繁殖於東亞與俄羅斯遠東地區，冬季南遷至中國南方、臺灣地區與東南亞；日本與朝鮮半島部分族群為留鳥。"
 habitat = "棲於湖泊、水庫、河流、池塘、沼澤與水田等淡水濕地，遷徙與越冬期也利用河口、海灣與農田。"
 habits = "以水生植物的葉、莖、根與種子為主食，也取食水生昆蟲與軟體動物；多以浮游方式在水面覓食，晨昏與夜間較活躍。"
 conservation_level = "lc"
@@ -111,3 +111,57 @@ url = "https://datazone.birdlife.org/species/factsheet/swan-goose-anser-cygnoid"
 [[bird.source]]
 label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/Chinese_goose"
+
+[[bird]]
+id = "black-throated-bushtit"
+name = "紅頭長尾山雀"
+latin = "Aegithalos concinnus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "長尾山雀科"
+family_latin = "Aegithalidae"
+genus = "長尾山雀屬"
+genus_latin = "Aegithalos"
+distribution = "分布於喜馬拉雅山脈、印度東北部、緬甸、越南、中國中部與南部（含海南）及臺灣地區；多為留鳥，山區族群冬季會向低海拔遷移。"
+habitat = "棲於中低海拔的闊葉林、松林、林緣與灌叢，也常利用公園與城市綠地；非繁殖期多在林間成群活動。"
+habits = "性活潑，常成群在樹冠與枝葉間跳躍覓食，主食昆蟲、蜘蛛等小型無脊椎動物，也取食少量植物種子；冬季常與其他小型鳥類混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/black-throated-tit-aegithalos-concinnus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Black-throated_bushtit"
+
+[[bird]]
+id = "black-bulbul"
+name = "黑短腳鵯"
+latin = "Hypsipetes leucocephalus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鵯科"
+family_latin = "Pycnonotidae"
+genus = "短腳鵯屬"
+genus_latin = "Hypsipetes"
+distribution = "分布於阿富汗東北部、巴基斯坦、喜馬拉雅山脈、印度、緬甸、中南半島至中國南部（含海南）及臺灣地區；山區族群有垂直遷移現象。"
+habitat = "棲於中低海拔的常綠闊葉林、混合林、林緣與次生林，也常見於公園、果園與村落周邊。"
+habits = "常成小群或大群在樹冠層活動，主食果實、昆蟲與花蜜，叫聲響亮多變；非繁殖期常與其他鳥類混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/black-bulbul-hypsipetes-leucocephalus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Black_bulbul"
