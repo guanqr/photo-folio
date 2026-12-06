@@ -37,7 +37,6 @@ lng = "100.1812"                   # 经度（同上）
 hash = "a1b2c3d4"                  # 输出图内容哈希（管线自动生成；图片 URL 以 ?v= 拼接，换图即刷新缓存）
 source_hash = "…"                 # 输入图内容 MD5 全 32 位（管线自动生成；换图检测用，站点不消费）
 published = "2026-11-12T10:00:00+08:00"  # 发布时间（管线新建条目时写入一次，重跑/换图不变；RSS 排序用，旧条目缺失回退 time）
-description = "照片描述"            # Lightbox 展示
 series = "割蔺草"                   # 组照名称（同组照片填相同值，单张留空）
 species = "fairy-pitta"            # 鸟种 id（选填；对应 data/birds.toml，灯箱显示觀鳥圖鑑）
 is_cover = false                   # 是否为组照封面（同组仅一张为 true）
@@ -55,7 +54,7 @@ name = "HONOR 30 Pro"     # 展示用商用名
 ```
 
 - 未收录的机型代码原样展示（如 `NIKON Z 8` 的 EXIF 值本身即商用名，无需登记）
-- 唯一查表实现 `utils/camera-name.html`（调用方用 `partialCached`、variant 取机型代码）；关于页机身排行与照片卡 `data-camera`（灯箱「機身」行）共用，未收录时回退原值
+- 唯一查表实现 `utils/camera-name.html`（调用方用 `partialCached`、variant 取机型代码）；拍攝檔案頁机身排行与照片卡 `data-camera`（灯箱「機身」行）共用，未收录时回退原值
 
 ### 足迹地图与地点页（`data/locations.toml`）
 
@@ -131,8 +130,7 @@ url = "https://example.com/source"
 ### 2.5 归档页筛选（仅 `/archives/`）
 - 四组胶囊按钮（`作品範圍 / 拍摄年份 / 拍摄地點 / 作品類型`），行首文字标签 + 「全部」按钮，可组合，默认全部；範圍选项为 `featured / landscape / portrait`（精選/橫構圖/豎構圖，可与年份等维度组合）
 - 年份/地点/类型选项从网格渲染集（`$gridPhotos`，含组照内页——与卡片 data 属性同源）推导：年份降序、地点/类型按照片数降序；类型显示中文标题（風光/人文/花木/動物，分类页经 `site.GetPage (printf "/categories/%s" ...)` 绝对路径取标题）
-- 早于 `params.yearMergeBefore` 的年份合并为一个「<分界年> 前」档（标签显示分界年本身，如分界 2024 → 「2024 前」、覆盖 2023 及更早；data-value `before-<分界年>`、`gallery-filter.js` 按数值区间匹配；0/缺省不合并），与关于页「拍摄档案」年度走势共用同一配置
-- **年份干支背景**：选中具体拍摄年份时，页头标题区右侧淡入该年的天干地支（篆书竖排、浅灰背景，右侧与页面内容同边距；`utils/ganzhi.html` 按公曆年计算，i18n 取 10 天干/12 地支；`gallery-filter.js` 切条目 `is-visible` 与容器 `is-leaving`（隐藏时保留 `is-visible` 至淡出结束，篆书字体不提前回落），CSS 负责淡入/交叉淡入/淡出并支持减弱动态）；「全部」与合并档不显示，窄屏保持大字号、文字在上层。篆书字体只在水印 `is-visible` 时应用，未选年份不下载 woff2；`galleryFilters.year` 关闭时不生成干支 DOM，页头裁剪只作用于带水印的画廊页
+- 早于 `params.yearMergeBefore` 的年份合并为一个「<分界年> 前」档（标签显示分界年本身，如分界 2024 → 「2024 前」、覆盖 2023 及更早；data-value `before-<分界年>`、`gallery-filter.js` 按数值区间匹配；0/缺省不合并），与拍攝檔案頁年度走势共用同一配置
 - 每组横向滚动（窄屏）+ 左右渐隐遮罩（深度分别随已滚动距离 / 右侧剩余可滚动距离连续变化：两侧各 48px 内由无渐隐平滑加深到满格，滚到对应端点时该侧完全消失）；切换后选中项自动滚入可视区
 - **任何筛选状态都按整页容器渐进加载**：`restartMasonryGrid` 重启网格（集合外隐藏、集合内重建整组行计划与页面高度、先揭示当前视口内的行，之后滚动逐行补载）；无匹配显示空状态文案
 - URL 同步（`pushState`；加载恢复/过期参数清理走 `replaceState`）：`?s=` 範圍、`?y=` 年份（合并档值形如 `before-2024`）、`?l=` 地点英文 slug（= 足迹页文件名，如 guangdong/japan）、`?c=` 类型；默认值不写入；直接打开带参链接 / 浏览器后退自动恢复筛选
@@ -143,6 +141,12 @@ url = "https://example.com/source"
 - 列表页展示所有组照封面；卡片排序 = 各系列全部照片（含内页）拍摄时间最大值降序——刚更新过最新照片的系列排最前，同刻按系列名升序（首页「系列」区块与详情页「其他系列」同源同序，共用 `series-cards.html`）
 - 详情页直接按照片数据的 `series` 字段取图（含内页），按展示顺序（分片内条目顺序，手动调序优先）排列，与其他瀑布流一致；无需 front matter `photos` 列表，不支持自定义系列内顺序
 - 构建期校验：每个系列 `is_cover` 恰好 1 张；`series-url.html` 找不到同名内容页时 errorf（不再回退 urlize 死链）
+
+### 3.5 拍攝日誌 `/journal/` 及 `/journal/{slug}/`
+- **列表頁**：`/journal/` 為按年份分組的歸檔列表（標題「日誌」，參考博客歸檔頁：行首小圓點 + 標題 + 右側 MM.DD 日期（月/日零填充、等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖，直接顯示，不做滾動入場），頂欄「日誌」直接進入；不再有總覽、標籤、歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
+- **文章頁**：42em 居中單欄閱讀；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 2em / h2 1.8em / h3 1.6em / h4 1.4em；正文行高 2、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img
+- **標籤**：標籤 taxonomy、標籤目錄、term 頁、文章/列表標籤全部移除
+- **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` 等）；`content/journal/archives/` 與 `content/journal/tags/` 僅留草稿空殼；樣式單源 `pages/_journal.scss`
 
 ### 4. 足迹 `/footprint/` 及地区页 `/footprint/{slug}/`
 - **足迹世界地图**：自绘 SVG 等距圆柱投影（零外部库/瓦片），视图 = 照片点迹 ∪ **有照片省份的完整包围盒**（省份完整可见；海外国家不并入包围盒）；**省份/国家为独立填充区块**（高精度省/国填充 + 描边；高精度区块用单层深色实色，边缘即高精度轮廓；低精度陆地填充与描边在省/国区域内由 mask 挖掉、区域外保留低精度海岸线，两套线在边界处直接衔接，无缺口；海外国家主岛（跨度 >2° 且落在国界 bbox 内）的低精度填充与描边整条隐藏，由高精度国界提供轮廓；实心小岛保留填充和描边，长条/退化 sliver 整条不绘制（保留小岛轮廓、消除东海的细直线闭合轮廓）；悬停/聚焦提亮、点击跳转地点详情页；无照片地区 pointer-events none）；全部照片坐标形成**点迹**（光环为 `--color-accent` 径向渐变辉光 + 核心两层、纯展示）；鼠标/触控笔悬停与键盘聚焦显示弹层（地名/张数/年份跨度），**触屏不显示弹层、点按直接跳转地点详情页**（footprint-tooltip.js 按 pointerType 判定）；区块须声明 `cursor: pointer`（iOS 只向可交互或 cursor:pointer 元素派发 click）；陆地/省界/国家几何静态数据 + 同源 fetch 记忆化（失败降级为网格+点迹）；IntersectionObserver 懒加载（rootMargin 600px）；`prefers-reduced-motion` 完整降级；带边框圆角框架（内容裁剪到 viewBox，区块宽度与导航栏一致）
@@ -158,9 +162,9 @@ url = "https://example.com/source"
 - **SVG 图标统一管理**：所有 SVG 图标必须定义在 `data/svg.toml` 中，模板通过 `{{ $.Site.Data.svg.xxx | safeHTML }}` 引用，**严禁在 HTML 模板中直接硬编码 `<svg>` 标签**
 - 新增图标时先在 `svg.toml` 添加定义（含 `xmlns`、`viewBox` 等完整属性），再在模板中引用
 - **共享数据管线用 partial**：`utils/photo-sorted.html`（展示顺序）、`utils/location-registry.html`（地点注册表）、`utils/camera-name.html`（机身商用名映射）——新模板不得重复实现
-- **页面骨架单源**：页面头与空状态骨架用 `components/page-header.html`、`components/empty-state.html`（2026-10-18 自 13 处复制收敛），新页面不得复制骨架
-- **灯箱壳分块**：`lightbox-shell.html` 只保留容器骨架（图片区/面板底栏/箭头/缩略图条/气泡容器），顶栏、地点日期+EXIF、图像分析、故事、觀鳥圖鑑拆为 `components/lightbox-{topbar,meta-exif,analysis,story,bird}.html`；区块开关 `lbCfg` 与鸟种注册表经 dict 传入分块
-- **瀑布流网格单源**：网格标记与卡片循环统一由 `components/masonry-grid.html` 渲染，新列表页不得复制网格骨架
+- **页面骨架单源**：页面头与空状态骨架用 `components/page-header.html`（全站照片栏目）、`journal/list-head.html`（日誌列表类页面）、`components/empty-state.html`（2026-10-18 自 13 处复制收敛；日誌页头 2026-12-06 收敛），新页面不得复制骨架；`page-header` 的标题/描述/计数居中，标题字号/字重与日志页一致（2em / 600），描述（分类/系列诗句）与计数统一为 LXGW（`--font-meta`）+ `--size-small` + `--color-text-muted`，底边线按 78em 容器内容宽（约 76em）；页头纵向节奏与日志页统一：顶部 φ × 2em、底部 2em、分隔线到内容 φ × 2em，照片页与日志页标题顶部队齐；正文内容底边距为 φ × 2em，加页脚 `margin-top` 2em 后页尾为 φ² × 2em，内容顶 : 页尾 ≈ 1 : φ
+- **灯箱壳分块**：`lightbox-shell.html` 只保留容器骨架（图片区/面板底栏/箭头/缩略图条/气泡容器），顶栏、地点日期+EXIF、图像分析、觀鳥圖鑑拆为 `components/lightbox-{topbar,meta-exif,analysis,bird}.html`；区块开关 `lbCfg` 与鸟种注册表经 dict 传入分块
+- **瀑布流网格单源**：照片网格标记与卡片循环统一由 `components/masonry-grid.html` 渲染；日誌列表统一由 `journal/archive-list.html` 渲染，新列表页不得复制骨架
 - 页面注入 JSON 数据用 `<script type="application/json">` + `jsonify | safeJS`（Hugo 会把 script 内容转义成带引号字符串，漏 safeJS 会导致 JSON.parse 得到字符串）
 - 构建期 `errorf`/`warnf` 文案同样走 `i18n`（`error_*` 键），分隔符走 i18n（`list_separator` / `error_list_separator`）；模板里不拼中文标点或句子
 
@@ -212,9 +216,10 @@ url = "https://example.com/source"
 | `back-to-top.js` | 返回顶部按钮 |
 | `theme-toggle.js` | 明暗主题切换 |
 | `carousel.js` | 首页轮播：srcset 响应式、首图 eager/邻居空闲预取、自动播放、圆点、箭头 |
-| `category-reveal.js` | 首页分类卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
-| `about-stats.js` | 关于页统计条与换列 FLIP（First 基准取上一帧缓存矩形——RO 回调时布局已按新视口重排，现场量测会把旧列数在新宽度下的拉伸结果当起点；拖动缩放期间过渡在途且容器宽度再变时，以当前可视矩形为 First 重新定向、用更短更快的缓动，目标始终跟随当下布局） |
-| `cards-flip.js` | 分类/系列卡片网格换列 FLIP（`.grid` 统一接管，列数 1/2/3 随 CSS 档位） |
+| `category-reveal.js` | 分类/系列卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
+| `about-stats.js` | 拍攝檔案頁统计条与换列 FLIP（First 基准取上一帧缓存矩形——RO 回调时布局已按新视口重排，现场量测会把旧列数在新宽度下的拉伸结果当起点；拖动缩放期间过渡在途且容器宽度再变时，以当前可视矩形为 First 重新定向、用更短更快的缓动，目标始终跟随当下布局） |
+| `cards-flip.js` | 分类/系列卡片网格换列 FLIP（`.grid` 统一接管，列数随 CSS 档位） |
+| `journal-anchor.js` | 日誌/關於本站小标题锚点：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash |
 | `card-glow.js` | 卡片边框光标跟随高亮：委托 `pointermove` 写入 `--card-glow-x/y`（逐帧合并、触屏跳过） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
 | `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API |
@@ -243,7 +248,7 @@ url = "https://example.com/source"
     lightboxAutoplay = 5000                # 灯箱自动播放间隔（毫秒；0 禁用并隐藏按钮；默认关闭）
     yearMergeBefore = 2024                 # 早于此年的年份合并为一档（如 2024 → 「2024 前」，即 2023 及更早；0 = 不合并）
     jsonldPhotoLimit = 24                  # 列表页 JSON-LD 最多输出的照片条数（0 = 不限；EXIF 明细不进 JSON-LD）
-    feedCount = 20                         # RSS 最近发布作品条数
+    feedCount = 20                         # RSS 照片、日誌各自最近条目数
     enableFooterRss = true                 # 页脚版权行末尾「·RSS」订阅入口（false 隐藏）
     categoryCover = "latest-landscape"     # 分类卡片封面：custom / latest-landscape
 
@@ -264,7 +269,6 @@ url = "https://example.com/source"
         meta = true            # 地點/日期简行
         exif = true            # EXIF 分行（焦距/光圈/快門/感光度）
         palette = true         # 色卡
-        story = true           # 背後的故事
         tonal = true           # 影調
         saturation = true      # 飽和度
         hue = true             # 色相
@@ -279,6 +283,7 @@ url = "https://example.com/source"
         carouselQuality = 85                  # 轮播画质（与社交预览 ogQuality 解耦）
         strip = 240                           # 灯箱底部缩略图条小图宽度（lazy 加载）
         lightboxNarrow = 1280                 # 窄屏（≤1000px）灯箱主图宽度
+        journal = 1344                        # 日誌正文圖片（42em 欄寬的 2×）
         ogWidth = 1200                        # Open Graph 宽度
         ogHeight = 630                        # Open Graph 高度
         quality = 80                          # 默认质量

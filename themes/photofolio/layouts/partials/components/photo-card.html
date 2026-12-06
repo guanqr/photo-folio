@@ -29,7 +29,6 @@
 {{ $aperture := $photo.aperture }}
 {{ $shutter := $photo.shutter }}
 {{ $iso := $photo.iso }}
-{{ $description := $photo.description }}
 {{ $categoryKey := $photo.category }}
 {{ $seriesName := $photo.series }}
 {{/* 观鸟图鉴开关：带 species 或属于 birds.toml 配置的观鸟系列（缺 species 也显示，
@@ -87,7 +86,6 @@
         data-slug="{{ $slug }}"
         {{ with $photo.hash }}data-hash="{{ . }}"{{ end }}
         data-title="{{ $displayTitle }}"
-        {{ with $description }}data-description="{{ . }}"{{ end }}
         {{ with $place }}data-place="{{ . }}"{{ end }}
         {{ with $categoryTitle }}data-category="{{ . }}"{{ end }}
         {{ with $categoryPage }}data-category-url="{{ .RelPermalink }}"{{ end }}

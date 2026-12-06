@@ -1,26 +1,49 @@
-{{- /* 摄影作品订阅源（RSS 2.0，/index.xml）：每张作品一条，按发布时间倒序，
-       只输出最近 feedCount 条（hugo.toml [params].feedCount，默认 20）。
-       published 由管线在条目首次写入时记录，旧数据缺该字段时回退拍摄时间。
-       GUID 用作品 src（稳定唯一）——此前按拍摄日期分组、GUID=日期，已有日期
-       或早于最近 20 天窗口的新作品永远不会成为新条目，订阅器收不到更新
-       （2026-11-12）。
-       描述在「地點 · 日期」后接拍摄参数与作品源地址（灯箱深链）——读者端只
-       渲染描述、看不到 item link，需把地址写成文本（2026-11-15）。 */ -}}
+{{- /* 綜合訂閱源（RSS 2.0，/index.xml）：攝影作品每張一條、日誌每篇一條，
+       照片與日誌各自取最近 feedCount 條（hugo.toml [params].feedCount，默認 20），
+       合併後按發布時間倒序輸出（最多 2 × feedCount 條）。
+       照片 published 由管線在條目首次寫入時記錄，舊數據缺該字段時回退拍攝時間；
+       日誌取 date。GUID：作品用 src、日誌用 Permalink（穩定唯一）——此前按拍攝
+       日期分組、GUID=日期，已有日期或早於最近 20 天窗口的新作品永遠不會成為
+       新條目，訂閱器收不到更新（2026-11-12）。
+       照片描述在「地點 · 日期」後接拍攝參數與作品源地址（燈箱深鏈）——讀者端只
+       渲染描述、看不到 item link，需把地址寫成文本（2026-11-15）。
+       日誌輸出純文本摘要與原文鏈接：正文圖片走 data-src 懶加載、閱讀器不會顯示，
+       HTML 正文也未必被渲染，故不輸出全文（2026-12-06）。 */ -}}
 {{- $feedCount := site.Params.feedCount | default 20 -}}
 {{- $sorted := partialCached "utils/photo-sorted.html" . "display" -}}
-{{- /* 排序键 = 发布时间 Unix 秒 + 拍摄时间：整数/字符串比较，避免模板 sort
-       直接比较 time 类型；同批次内按拍摄时间降序保持稳定 */ -}}
-{{- $entries := slice -}}
+{{- /* 排序鍵 = 發布時間 Unix 秒 + 拍攝時間/日期：整數/字符串比較，避免模板 sort
+       直接比較 time 類型；同批次內按拍攝時間降序保持穩定 */ -}}
+{{- $photoEntries := slice -}}
 {{- range $sorted -}}
     {{- $at := .time | time.AsTime -}}
     {{- with .published -}}
         {{- $at = . | time.AsTime -}}
     {{- end -}}
     {{- $key := printf "%020d|%s" $at.Unix .time -}}
-    {{- $entries = $entries | append (dict "photo" . "at" $at "key" $key) -}}
+    {{- $photoEntries = $photoEntries | append (dict "kind" "photo" "photo" . "at" $at "key" $key) -}}
+{{- end -}}
+{{- $photoEntries = sort $photoEntries "key" "desc" -}}
+{{- $journalEntries := slice -}}
+{{- range where site.RegularPages "Section" "journal" -}}
+    {{- /* 日誌缺日期已由 /journal/ 列表構建期 errorf 攔截；此處跳過零日期，
+           避免輸出 0001 年 pubDate */ -}}
+    {{- if not .Date.IsZero -}}
+        {{- $at := .Date -}}
+        {{- $key := printf "%020d|%s" $at.Unix ($at.Format "2006-01-02 15:04:05") -}}
+        {{- $journalEntries = $journalEntries | append (dict "kind" "journal" "page" . "at" $at "key" $key) -}}
+    {{- end -}}
+{{- end -}}
+{{- $journalEntries = sort $journalEntries "key" "desc" -}}
+{{- /* 兩類各自取最近 feedCount 條後合併排序；日誌不會被照片批次擠出上限 */ -}}
+{{- $entries := slice -}}
+{{- range first $feedCount $photoEntries -}}
+    {{- $entries = $entries | append . -}}
+{{- end -}}
+{{- range first $feedCount $journalEntries -}}
+    {{- $entries = $entries | append . -}}
 {{- end -}}
 {{- $entries = sort $entries "key" "desc" -}}
-{{- /* 深链目标是归档页（/archives/，2026-11-26 由 /gallery/ 更名）；按 section 页取 Permalink，不写死路径 */ -}}
+{{- /* 深鏈目標是歸檔頁（/archives/，2026-11-26 由 /gallery/ 更名）；按 section 頁取 Permalink，不寫死路徑 */ -}}
 {{- $archivesURL := (site.GetPage "/archives").Permalink -}}
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -31,7 +54,8 @@
     <language>{{ site.Language.Lang }}</language>
     <lastBuildDate>{{ now.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
     <atom:link href="{{ "index.xml" | absURL }}" rel="self" type="application/rss+xml" />
-    {{- range first $feedCount $entries -}}
+    {{- range $entries -}}
+        {{- if eq .kind "photo" -}}
         {{- $p := .photo -}}
         {{- $slug := $p.src | path.Base | strings.TrimSuffix (path.Ext $p.src) -}}
         {{- /* 展示文本一律走 i18n；空标题回退 i18n 占位 */ -}}
@@ -57,6 +81,29 @@
         <pubDate>{{ .at.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
         <description>{{ $desc | transform.XMLEscape }}</description>
     </item>
+        {{- else -}}
+        {{- $pg := .page -}}
+        {{- /* 摘要：front matter description 優先；否則從正文提取——先剝離
+               圖片 figure（含圖注文字），再去標籤、收攏空白，最後按字符截斷。
+               Hugo 的自動摘要對中文按整段計詞，常等於全文，不能直接用
+               （2026-12-06）。 */ -}}
+        {{- $summary := $pg.Description -}}
+        {{- if not $summary -}}
+            {{- $summary = $pg.Content | replaceRE `(?s)<figure\b.*?</figure>` "" | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+            {{- $summary = $summary | truncate 120 -}}
+        {{- end -}}
+        {{- $desc := i18n "feed_journal_meta" (dict
+            "Date" ($pg.Date | time.Format "2006-01-02")
+            "Summary" $summary
+            "Link" (i18n "feed_journal_link" (dict "Url" $pg.Permalink))) -}}
+    <item>
+        <title>{{ $pg.Title | transform.XMLEscape }}</title>
+        <link>{{ $pg.Permalink }}</link>
+        <guid isPermaLink="true">{{ $pg.Permalink }}</guid>
+        <pubDate>{{ .at.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+        <description>{{ $desc | transform.XMLEscape }}</description>
+    </item>
+        {{- end -}}
     {{- end -}}
 </channel>
 </rss>

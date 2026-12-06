@@ -1,0 +1,8 @@
+{{ define "main" }}
+<section class="about-stats-page">
+    {{ partial "components/page-header.html" (dict "title" .Title) }}
+    <div class="container about-stats-body">
+        {{ partial "components/about-stats.html" . }}
+    </div>
+</section>
+{{ end }}

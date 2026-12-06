@@ -25,13 +25,48 @@
     user-select: none;
 }
 
+.lightbox-caption-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xxs);
+}
+
 .lightbox-caption {
     color: var(--color-text);
     font-family: var(--font-heading);
     font-size: var(--size-lead);
     font-weight: 400;
-    margin-bottom: var(--space-xxs);
+    flex: 1;
+    min-width: 0;
     transition: opacity var(--transition-fade);
+}
+
+/* 标题最右侧的日誌入口：仅照片命中日誌反查表时由 JS 取消 hidden */
+.lightbox-journal-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    color: var(--color-text-muted);
+    border-radius: var(--radius-xs);
+    transition: color var(--transition-fade);
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-accent);
+    }
+
+    svg {
+        width: var(--icon-md);
+        height: var(--icon-md);
+    }
 }
 
 /* 日期行左侧的节气标识：与日期值同处右对齐文本组；间距为标签胶囊的
@@ -424,7 +459,7 @@
             margin-top: auto;
         }
 
-        /* 末**可见**子块接剩余空间：末子块被 hidden（无描述的故事块）时，
+        /* 末**可见**子块接剩余空间：末子块被 hidden（如无鸟种的图鉴块）时，
            display:none 不参与边距分配、只剩首子块 margin-top:auto 把整块
            内容推到详情区底部——顺延给其前一个兄弟 */
         > *:last-child:not([hidden]) {

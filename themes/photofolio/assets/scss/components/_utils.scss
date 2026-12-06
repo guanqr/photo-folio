@@ -1,3 +1,12 @@
+/* ===== 页头描述/计数行 =====
+   分类/系列诗句与照片页/日志页计数统一：LXGW（--font-meta）+ small + muted */
+.page-description,
+.page-count {
+    font-family: var(--font-meta);
+    font-size: var(--size-small);
+    color: var(--color-text-muted);
+}
+
 /* ===== Empty State & Placeholder ===== */
 .empty-state {
     text-align: center;
@@ -49,7 +58,7 @@
     height: var(--control-md);
     border-radius: 50%;
     background-color: var(--color-bg-card);
-    color: var(--color-text);
+    color: var(--color-text-secondary);
     border: 0.0625em solid var(--color-border);
     box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.3);
     display: flex;
@@ -61,12 +70,17 @@
     /* 初始隐藏状态 */
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-fade), visibility var(--transition-fade), bottom var(--transition-spring), background-color var(--transition-fade), color var(--transition-fade);
+    transition: opacity var(--transition-fade), visibility var(--transition-fade), bottom var(--transition-spring), color var(--transition-fade);
 
-    &:hover {
-        background-color: var(--color-accent);
-        color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 1);
-        border-color: var(--color-accent);
+    /* hover 仅图标转强调色，不填充背景 */
+    &:hover,
+    &:focus-visible {
+        color: var(--color-accent);
+    }
+
+    &:focus-visible {
+        outline: 0.125em solid var(--color-accent);
+        outline-offset: -0.125em;
     }
 
     /* 激活状态（滚动后显示） */

@@ -7,86 +7,30 @@
     position: relative;
     /* 页头上下留白按黄金分割：上 = 下 × 1.618（32 → 51.8px） */
     padding: calc(var(--space-xxl) * var(--ratio-golden)) 0 var(--space-xxl);
-    border-bottom: 0.0625em solid var(--color-border);
-    transition: border-color var(--transition-fade);
+    /* 标题/描述/计数居中，与日志页统一；底边线改到容器内容宽（约 76em），
+       不再贯穿整页（2026-12-06） */
+    text-align: center;
 }
 
-/* 只有带干支水印的画廊页头需要裁剪；分类/系列/足迹等共享页头不承担画廊专属裁剪 */
-.gallery-header.has-year-ganzhi {
-    overflow: hidden;
-}
-
-/* 页头内容在水印之上；水印只作背景 */
-.gallery-header .page-title,
-.gallery-header .page-description,
-.gallery-header .photo-count {
-    position: relative;
-    z-index: 1;
-}
-
-/* 年份筛选中具体年份时，标题区右侧淡入该年天干地支。
-   条目由模板预渲染、JS 只切 is-visible；grid 叠放实现切年交叉淡入。
-   字号 6em 为展示级例外；窄屏保持 6em、不缩小（2026-11-23） */
-.gallery-header .container {
-    position: relative;
-}
-
-.gallery-year-ganzhi {
-    /* 页边距按根字号（跨 6em 字号恒等，不能用 em 间距 token）；
-       0.08em 为篆书字形右侧固有留白，扣掉后墨迹与内容右缘对齐 */
-    --ganzhi-page-margin: 1rem;
-    --ganzhi-rsb: 0.08em;
+/* 页头底边线：与 78em 容器内容同宽（扣除左右各 1em 内边距），窄屏跟随容器；
+   画在伪元素上，保持原 border 的垂直位置与主题过渡 */
+.gallery-header::after {
+    content: "";
     position: absolute;
-    top: 50%;
-    right: calc(var(--ganzhi-page-margin) - var(--ganzhi-rsb));
-    display: grid;
-    transform: translateY(-50%);
-    font-size: 6em;
-    line-height: 1;
-    color: var(--color-text-muted);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    user-select: none;
-    transition: opacity var(--transition-fade), visibility var(--transition-fade);
-}
-
-/* 篆书字体只在水印可见时才应用：未选年份不触发 woff2 下载 */
-.gallery-year-ganzhi.is-visible {
-    font-family: "LXGW Seal", var(--font-heading);
-    opacity: 0.12;
-    visibility: visible;
-}
-
-/* 隐藏方向：保留 is-visible（篆书字体不提前回落），由 is-leaving 淡出；
-   过渡结束后 JS 再移除两类（gallery-filter.js）——先撤字体会在淡出中闪回宋体（2026-12-01） */
-.gallery-year-ganzhi.is-visible.is-leaving {
-    opacity: 0;
-    visibility: hidden;
-}
-
-.gallery-year-ganzhi-item {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0;
-    transition: opacity var(--transition-fade);
-}
-
-.gallery-year-ganzhi-item.is-visible {
-    opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .gallery-year-ganzhi,
-    .gallery-year-ganzhi-item { transition: none; }
+    left: 50%;
+    bottom: 0;
+    width: min(calc(var(--container-width) - 2 * var(--space-md)), calc(100% - 2 * var(--space-md)));
+    height: 0;
+    border-top: 0.0625em solid var(--color-border);
+    transform: translateX(-50%);
+    transition: border-color var(--transition-fade);
 }
 
 .page-title {
     @extend %section-heading;
-    font-size: var(--size-heading-primary);
-    font-weight: 700;
+    /* 页 H1 与日志页一致为 2em；其下的「其他分類/系列」等 H2 收到 1.8em，
+       保持 H1 : H2 = 2 : 1.8 的层级（2026-12-06） */
+    font-size: var(--size-heading-secondary);
     margin-bottom: var(--space-sm);
 }
 
@@ -99,8 +43,11 @@
        宽度钉在旋转前的值——iOS 的 shrink-to-fit 据此拒绝收缩布局视口（iPad
        横转竖后视口钉在 ~1006、媒体查询全部按宽值评估的根源）。此处裁掉页面级
        横向溢出：视口不再被内容撑住、可收缩到目标宽度，随后媒体查询翻转、
-       resize 触发重排恢复列数 */
-    overflow-x: hidden;
+       resize 触发重排恢复列数。
+       用 clip 而不是 hidden：hidden 会让 overflow-y 退化为 auto，虚拟网格高度
+       的像素取整余量会在容器内部生成一条纵向滚动条，滚动条出现/消失又改变
+       网格可用宽度，形成抖动（2026-12-06） */
+    overflow-x: clip;
 }
 
 /* 作品网格：引擎行 = 视觉行，杜绝 flex 自动换行与行划分不一致导致的错位；

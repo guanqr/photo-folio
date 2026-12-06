@@ -1,10 +1,10 @@
 # i18n/zh-hant.toml
 
 [photo_count]
-other = "{{ .Count }} 張作品"
+other = "{{ .Count }} 張照片"
 
 [total_photos]
-other = "共 {{ .Count }} 張作品"
+other = "共 {{ .Count }} 張照片"
 
 [photo_hover_place_date]
 other = "{{ if .Place }}{{ .Place }}{{ end }}{{ if and .Place .Date }} · {{ end }}{{ if .Date }}{{ .Date }}{{ end }}"
@@ -17,6 +17,24 @@ other = "關閉"
 
 [lightbox_dialog]
 other = "照片檢視器"
+
+[journal_link_label]
+other = "閱讀日誌《{{ .Title }}》"
+
+[journal_figure_caption]
+other = "{{ .Mark }} {{ .Title }}"
+
+[error_journal_date_missing]
+other = "日誌《{{ .Title }}》缺少日期"
+
+[journal_prev]
+other = "上一篇"
+
+[journal_next]
+other = "下一篇"
+
+[journal_post_nav]
+other = "日誌導航"
 
 [lightbox_counter]
 other = "{{ .Current }} / {{ .Total }}"
@@ -131,9 +149,6 @@ other = "展開詳情"
 
 [lightbox_bottom]
 other = "查看其餘詳情"
-
-[lightbox_story]
-other = "背後的故事"
 
 [lightbox_tonal]
 other = "影調"
@@ -283,10 +298,10 @@ other = "紅|橙|黃|綠|青|藍|紫|品紅"
 other = "黑白"
 
 [hero_view_gallery]
-other = "查看全部作品"
+other = "查看全部照片"
 
 [hero_about_me]
-other = "關於我"
+other = "關於本站"
 
 [filter_photos]
 other = "篩選作品"
@@ -321,6 +336,9 @@ other = "沒有符合條件的作品"
 [date_format_full]
 other = "{{ .Year }}年{{ .Month }}月{{ .Day }}日"
 
+[date_format_month_day]
+other = "{{ .Month }}.{{ .Day }}"
+
 [footprint_map_sites]
 other = "已點亮 {{ .Count }} 處區域"
 
@@ -341,6 +359,15 @@ other = "未找到屬於《{{ .Title }}》的作品"
 
 [no_series_match_hint]
 other = "請檢查照片數據（data/photos/）中作品的 series 字段是否與當前頁面的標題完全一致（注意空格和大小寫）。"
+
+[journal_count]
+other = "共 {{ .Count }} 篇日誌"
+
+[no_journal_entries]
+other = "暫無日誌"
+
+[journal_heading_anchor]
+other = "連結到此段落"
 
 [copyright_notice]
 other = "本站所有作品均由本人拍攝，歡迎轉發與分享，禁止商用或二次創作。"
@@ -373,7 +400,7 @@ other = "下一張"
 other = "返回首頁"
 
 [feed_description]
-other = "最新發布的攝影作品：按發布時間倒序，每張作品一條，附拍攝地點、拍攝日期、拍攝參數與作品連結"
+other = "最新發布的攝影作品與日誌：按發布時間倒序，照片附拍攝地點、拍攝日期、拍攝參數與作品連結，日誌附日期、摘要與原文連結"
 
 [feed_untitled]
 other = "未命名作品"
@@ -384,17 +411,23 @@ other = "{{ if .Place }}{{ .Place }}{{ end }}{{ if and .Place .Date }} · {{ end
 [feed_photo_link]
 other = "來源：{{ .Url }}"
 
+[feed_journal_meta]
+other = "{{ .Date }}{{ if .Summary }} · {{ .Summary }}{{ end }}{{ if .Link }}\n{{ .Link }}{{ end }}"
+
+[feed_journal_link]
+other = "閱讀全文：{{ .Url }}"
+
 [categories_title]
-other = "分類"
+other = "照片分類"
 
 [home_more_categories]
-other = "查看全部分類"
+other = "查看全部"
 
 [series_title]
-other = "系列"
+other = "系列組照"
 
 [home_more_series]
-other = "查看全部系列"
+other = "查看全部"
 
 [category_count]
 other = "共 {{ .Count }} 個分類"
@@ -404,9 +437,6 @@ other = "其他系列"
 
 [other_categories]
 other = "其他分類"
-
-[about_stats_title]
-other = "拍攝檔案"
 
 [stats_camera]
 other = "機身"
@@ -571,9 +601,6 @@ other = "照片數據的地點 {{ .Names }} 未登记进 locations.toml（地点
 [error_solar_term_i18n_missing]
 other = "節氣「{{ .Key }}」缺少對應的 i18n 文案"
 
-[error_ganzhi_i18n_missing]
-other = "干支「{{ .Key }}」缺少對應的 i18n 文案"
-
 # 二十四節氣（燈箱日期標識；data/solar_terms.toml 的 key → 繁體名）
 [solar_term_xiaohan]
 other = "小寒"
@@ -624,48 +651,3 @@ other = "大雪"
 [solar_term_dongzhi]
 other = "冬至"
 
-# 天干地支（畫廊年份背景；按公曆年計算）
-[ganzhi_stem_jia]
-other = "甲"
-[ganzhi_stem_yi]
-other = "乙"
-[ganzhi_stem_bing]
-other = "丙"
-[ganzhi_stem_ding]
-other = "丁"
-[ganzhi_stem_wu]
-other = "戊"
-[ganzhi_stem_ji]
-other = "己"
-[ganzhi_stem_geng]
-other = "庚"
-[ganzhi_stem_xin]
-other = "辛"
-[ganzhi_stem_ren]
-other = "壬"
-[ganzhi_stem_gui]
-other = "癸"
-[ganzhi_branch_zi]
-other = "子"
-[ganzhi_branch_chou]
-other = "丑"
-[ganzhi_branch_yin]
-other = "寅"
-[ganzhi_branch_mao]
-other = "卯"
-[ganzhi_branch_chen]
-other = "辰"
-[ganzhi_branch_si]
-other = "巳"
-[ganzhi_branch_wu]
-other = "午"
-[ganzhi_branch_wei]
-other = "未"
-[ganzhi_branch_shen]
-other = "申"
-[ganzhi_branch_you]
-other = "酉"
-[ganzhi_branch_xu]
-other = "戌"
-[ganzhi_branch_hai]
-other = "亥"

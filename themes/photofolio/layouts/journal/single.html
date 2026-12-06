@@ -1,0 +1,47 @@
+{{ define "main" }}
+<article class="journal-page journal-shell">
+    <div class="container journal-layout">
+        <div class="journal-article-column">
+            <header class="journal-head">
+                <h1 class="journal-title">{{ .Title }}</h1>
+                {{/* 日志元信息行：只展示文章的写作时间 */}}
+                <div class="journal-meta">
+                    {{ with .Date }}{{ if not .IsZero }}
+                    <time class="journal-date" datetime="{{ .Format "2006-01-02" }}">
+                        {{ partial "utils/icon.html" (dict "name" "calendar") }}
+                        <span>{{ i18n "date_format_full" (dict "Year" .Year "Month" (int .Month) "Day" .Day) }}</span>
+                    </time>
+                    {{ end }}{{ end }}
+                </div>
+            </header>
+            <div class="journal-content">
+                {{ .Content }}
+            </div>
+            {{/* 上一篇/下一篇：与 /journal/ 列表同序（日期倒序，上=较新、下=较旧） */}}
+            {{ $pages := where site.RegularPages "Section" "journal" }}
+            {{ $sorted := $pages.ByDate.Reverse }}
+            {{ $idx := -1 }}
+            {{ range $i, $p := $sorted }}{{ if eq $p $ }}{{ $idx = $i }}{{ end }}{{ end }}
+            {{ $prev := "" }}{{ $next := "" }}
+            {{ if gt $idx 0 }}{{ $prev = index $sorted (sub $idx 1) }}{{ end }}
+            {{ if and (ge $idx 0) (lt (add $idx 1) (len $sorted)) }}{{ $next = index $sorted (add $idx 1) }}{{ end }}
+            {{ if or $prev $next }}
+            <nav class="journal-post-nav" aria-label="{{ i18n "journal_post_nav" }}">
+                {{ with $prev }}
+                <a class="journal-post-nav-item" href="{{ .RelPermalink }}">
+                    <span class="journal-post-nav-label">{{ i18n "journal_prev" }}</span>
+                    <span class="journal-post-nav-title">{{ .Title }}</span>
+                </a>
+                {{ else }}<span class="journal-post-nav-item is-empty" aria-hidden="true"></span>{{ end }}
+                {{ with $next }}
+                <a class="journal-post-nav-item journal-post-nav-next" href="{{ .RelPermalink }}">
+                    <span class="journal-post-nav-label">{{ i18n "journal_next" }}</span>
+                    <span class="journal-post-nav-title">{{ .Title }}</span>
+                </a>
+                {{ end }}
+            </nav>
+            {{ end }}
+        </div>
+    </div>
+</article>
+{{ end }}

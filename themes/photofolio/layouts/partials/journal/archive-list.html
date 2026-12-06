@@ -1,0 +1,25 @@
+{{/* 日誌歸檔式時間線（/journal/ 與單標籤頁共用；2026-12-06）：
+     按年份分組的緊湊列表（月日 + 標題 + 標籤），年份標題復用 .journal-year 的
+     錨點/生肖與滾動揭示；不使用圖片與內容概覽。
+     參數：pages（日誌 RegularPages 集合） */}}
+{{- $pages := .pages -}}
+<div class="journal-archive">
+    {{ $zodiacs := hugo.Data.chinese_zodiac }}
+    {{ range $pages.ByDate.Reverse.GroupByDate "2006" }}
+    {{ $zodiac := index $zodiacs (string (mod (int .Key) 12)) }}
+    <section class="journal-archive-group">
+        <h2 class="journal-year" id="journal-year-{{ .Key }}">
+            <span class="journal-year-label">{{ .Key }}</span>
+            {{ with $zodiac }}<span class="journal-zodiac" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" .) }}</span>{{ end }}
+        </h2>
+        <ul class="journal-archive-list">
+            {{ range .Pages }}
+            <li class="journal-archive-item">
+                <a class="journal-archive-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                <time class="journal-archive-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ i18n "date_format_month_day" (dict "Month" (printf "%02d" (int .Date.Month)) "Day" (printf "%02d" .Date.Day)) }}</time>
+            </li>
+            {{ end }}
+        </ul>
+    </section>
+    {{ end }}
+</div>

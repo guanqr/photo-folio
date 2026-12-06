@@ -20,17 +20,25 @@
                 </div>
                 <aside class="lightbox-panel" id="lightbox-panel">
                     {{/* 灯箱信息区块开关（hugo.toml [params.lightbox]，缺省全开） */}}
-                    {{ $lbCfg := merge (dict "meta" true "exif" true "palette" true "story" true "tonal" true "saturation" true "hue" true) (default dict site.Params.lightbox) }}
+                    {{ $lbCfg := merge (dict "meta" true "exif" true "palette" true "tonal" true "saturation" true "hue" true) (default dict site.Params.lightbox) }}
                     {{/* aria-live：切图后标题变化需被读屏播报；aria-atomic 保证整段重读 */}}
-                    <div class="lightbox-caption" id="lightbox-caption" aria-live="polite" aria-atomic="true"></div>
+                    <div class="lightbox-caption-row">
+                        <div class="lightbox-caption" id="lightbox-caption" aria-live="polite" aria-atomic="true"></div>
+                        {{/* 标题最右侧：照片被日誌引用时的日誌入口（JS 按照片标题/系列填充） */}}
+                        <a class="lightbox-journal-link" id="lightbox-journal-link" hidden
+                           data-label-format="{{ i18n "journal_link_label" (dict "Title" "%TITLE%") }}">
+                            {{ partial "utils/icon.html" (dict "name" "external_link") }}
+                        </a>
+                    </div>
                     {{/* 标题下方：分类/系列胶囊行（JS 填充，点击跳转对应页面） */}}
                     <div class="lightbox-tags" id="lightbox-tags">
                         <div class="lightbox-tags-inner" id="lightbox-tags-inner"></div>
                     </div>
+                    {{/* 日誌反查表：照片标题/系列 → 日誌 URL/标题（构建期生成，灯箱 JS 读取） */}}
+                    <script type="application/json" id="journal-photo-links">{{ partialCached "journal/photo-links.html" . "journal-photo-links" | jsonify | safeJS }}</script>
                     <div class="lightbox-panel-details" id="lightbox-panel-details">
                         {{ partial "components/lightbox-meta-exif.html" (dict "lbCfg" $lbCfg) }}
                         {{ partial "components/lightbox-analysis.html" (dict "lbCfg" $lbCfg) }}
-                        {{ partial "components/lightbox-story.html" (dict "lbCfg" $lbCfg) }}
                         {{ partial "components/lightbox-bird.html" (dict "birdRegistry" $birdRegistry) }}
                     </div>
                     {{/* 窄屏详情滚动条：抽屉原生滚动条被手势模型隐藏，这里用覆盖层常显

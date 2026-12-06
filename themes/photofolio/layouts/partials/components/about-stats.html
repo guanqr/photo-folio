@@ -1,4 +1,4 @@
-{{/* ===== 關於頁「拍攝檔案」統計（構建期聚合，零 JS）=====
+{{/* ===== 拍攝檔案頁統計（構建期聚合，零 JS）=====
      照片取數與全站一致：photo-sorted.html 返回照片分片全部記錄（含組照內頁）。
      機身排行：EXIF 機型代碼經 data/camera_models.toml 映射為商用名後聚合、數量 desc
      （同數按名稱 asc 保證構建穩定）；
@@ -159,7 +159,6 @@
 {{/* ===== 渲染 ===== */}}
 {{ if $photos }}
 <section class="about-stats">
-    <h2 class="about-stats-title">{{ i18n "about_stats_title" }}</h2>
     {{ partial "components/about-stats-panel.html" (dict "title" (i18n "stats_camera") "icon" "camera" "rows" $camList "max" $camMax "foldId" "camera") }}
     {{ partial "components/about-stats-panel.html" (dict "title" (i18n "stats_focus") "icon" "focal" "rows" $focusRows "max" $focusMax "foldId" "focus") }}
     {{ partial "components/about-stats-panel.html" (dict "title" (i18n "stats_aperture") "icon" "aperture" "rows" $aperRows "max" $aperMax "foldId" "aperture") }}

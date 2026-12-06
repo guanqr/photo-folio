@@ -7,6 +7,7 @@ import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
 import { initCardsFlip } from './cards-flip.js';
 import { initCardGlow } from './card-glow.js';
+import { initJournalAnchors } from './journal-anchor.js';
 import { initCategoryReveal } from './category-reveal.js';
 import { initPageTransition } from './page-transition.js';
 import { initAvifFallback } from './avif-fallback.js';
@@ -125,6 +126,7 @@ function initGlobalModules() {
     initMobileNav();
     initNavDropdown();
     initThemeToggle();
+    initJournalAnchors(); // 日志小标题锚点平滑滚动（全局委托一次）
     initLightboxBoot(); // 首次点击作品时再拉取灯箱骨架与 JS
 }
 

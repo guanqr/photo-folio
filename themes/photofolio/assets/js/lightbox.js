@@ -36,6 +36,15 @@ export function initLightbox() {
     const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-img-area') : null; // 辉光层插入点（主图之前；lightbox 缺失时保持 null——下方守卫兜底）
     const lightboxImgLoading = document.getElementById('lightbox-img-loading');
     const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxJournalLink = document.getElementById('lightbox-journal-link');
+    // 日誌反查表：照片标题/系列 → 日誌 URL/标题（构建期由 journal/photo-links.html 生成）
+    const journalLinks = (() => {
+        try {
+            return JSON.parse(document.getElementById('journal-photo-links')?.textContent || '{}');
+        } catch {
+            return {};
+        }
+    })();
     const lightboxSolarTerm = document.getElementById('lightbox-solar-term');
     const tagsEl = document.getElementById('lightbox-tags');
     const lightboxMeta = document.getElementById('lightbox-meta');
@@ -64,8 +73,6 @@ export function initLightbox() {
     const histLegendEl = document.getElementById('lightbox-hist-legend');
     const paletteWrap = document.getElementById('lightbox-palette-wrap');
     const paletteEl = document.getElementById('lightbox-palette');
-    const storyWrap = document.getElementById('lightbox-story-wrap');
-    const storyEl = document.getElementById('lightbox-story');
     const tonalWrap = document.getElementById('lightbox-tonal-wrap');
     const tonalName = document.getElementById('lightbox-tonal-name');
     const tonalZoneStrip = document.getElementById('lightbox-zone-strip');
@@ -107,10 +114,10 @@ export function initLightbox() {
     const narrowWidth = parseInt(lightbox.dataset.narrowWidth, 10) || 1280;
 
     // 随图片同步淡入的元信息元素：打开时全部隐藏，图片加载完成后统一揭示——
-    // 标题 / 分类与系列胶囊 / 地点日期简行 / EXIF / 分析触发行 / 直方图与色卡 / 影调与色彩 / 故事
+    // 标题 / 分类与系列胶囊 / 地点日期简行 / EXIF / 分析触发行 / 直方图与色卡 / 影调与色彩
     const revealSynced = [
-        lightboxCaption, tagsEl, lightboxMeta, exifList, analysisTrigger,
-        paletteWrap, tonalWrap, satWrap, hueWrap, storyWrap, analysisErrorEl,
+        lightboxCaption, lightboxJournalLink, tagsEl, lightboxMeta, exifList, analysisTrigger,
+        paletteWrap, tonalWrap, satWrap, hueWrap, analysisErrorEl,
         lightboxBirdSlot,
     ].filter(Boolean);
 
@@ -163,7 +170,7 @@ export function initLightbox() {
                 block: lightboxBird, trigger: lightboxBirdTrigger, body: lightboxBirdBody,
                 nameEl: lightboxBirdName, sourceList: lightboxBirdSources, drawer,
                 // 桌面收起居中补偿与图像分析共用（标题/胶囊/详情区 + 面板）
-                panel, panelDetails, caption: lightboxCaption, tagsEl,
+                panel, panelDetails, caption: lightboxCaption, tagsEl, journalLink: lightboxJournalLink,
                 // 切到无图鉴的照片时，块内聚焦节点被隐藏，焦点交给常显的关闭按钮
                 fallbackFocus: lightboxClose
             });
@@ -280,26 +287,31 @@ export function initLightbox() {
         }
     });
 
-    // 渲染整个元信息面板（标题 / 分类与系列胶囊 / 简行 / EXIF 分行 / 直方图与色卡 / 故事）
+    // 渲染整个元信息面板（标题 / 分类与系列胶囊 / 简行 / EXIF 分行 / 直方图与色卡）
     function renderPanel(p) {
         if (lightboxCaption) lightboxCaption.textContent = p.title;
+        // 标题最右侧的日誌入口：照片标题或系列命中反查表时显示对应日誌
+        if (lightboxJournalLink) {
+            const ref = Object.hasOwn(journalLinks, p.title) ? journalLinks[p.title] : null;
+            if (ref) {
+                lightboxJournalLink.href = ref.url;
+                const label = (lightboxJournalLink.dataset.labelFormat || '').replace('%TITLE%', ref.title);
+                lightboxJournalLink.setAttribute('aria-label', label);
+                lightboxJournalLink.title = label;
+                lightboxJournalLink.hidden = false;
+            } else {
+                lightboxJournalLink.hidden = true;
+                lightboxJournalLink.removeAttribute('href');
+                lightboxJournalLink.removeAttribute('aria-label');
+                lightboxJournalLink.removeAttribute('title');
+            }
+        }
         // 日期行左侧的节气标识：模板按日期查表，空值隐藏（2026-11-23）
         if (lightboxSolarTerm) {
             lightboxSolarTerm.textContent = p.solarTerm || '';
             lightboxSolarTerm.hidden = !p.solarTerm;
         }
         meta.render(p);
-        // 故事块与图鉴/标签同规则：有/无描述时只折叠该块（grid 行 + 内层淡入），
-        // 文字直接更新；移除时保留旧文本随内层淡出，隐藏后 aria-hidden/inert
-        const hasStory = !!p.description;
-        if (storyWrap) {
-            if (hasStory && storyEl) storyEl.textContent = p.description;
-            storyWrap.classList.toggle('is-present', hasStory);
-            storyWrap.inert = !hasStory;
-            storyWrap.setAttribute('aria-hidden', hasStory ? 'false' : 'true');
-        } else if (storyEl) {
-            storyEl.textContent = p.description || '';
-        }
         // 分析只在展开态渲染（收起态只由切换管线预取数据、不绘制）；展开切图
         // 时旧图表保持显示，新数据就绪后按既有形变过渡替换
         analyzeCurrent();
@@ -398,7 +410,7 @@ export function initLightbox() {
     // 管线预取就绪；缓存未命中时现场拉取，由本文件注入）
     const analysisControl = initLightboxAnalysisControl({
         trigger: analysisTrigger, wrap: analysisWrap,
-        caption: lightboxCaption, tagsEl, panelDetails, panel,
+        caption: lightboxCaption, tagsEl, journalLink: lightboxJournalLink, panelDetails, panel,
         reducedMotion, drawer,
         analyze: analyzeCurrent
     });

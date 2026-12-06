@@ -83,20 +83,10 @@
 {{ end }}
 
 <section class="gallery-page">
-    {{/* 筛选开关解析一次：页头干支与筛选栏共用；年份关闭时不生成不可达的干支 DOM */}}
+    {{/* 筛选开关解析一次：筛选栏使用 */}}
     {{ $filtersCfg := merge (dict "year" true "location" false "category" false "scope" false) (default dict site.Params.galleryFilters) }}
-    {{/* 年份筛选的干支背景：只为全部作品页的数值年份生成；合并档 before-* 跨多年，无单一年份干支 */}}
-    {{ $yearMarks := slice }}
-    {{ if and (eq $sectionName "archives") $filtersCfg.year }}
-        {{ range $yearOptions }}
-            {{ if not (strings.HasPrefix .value "before-") }}
-                {{ $gz := partialCached "utils/ganzhi.html" (int .value) (string (int .value)) }}
-                {{ $yearMarks = $yearMarks | append (dict "year" .value "stem" $gz.stem "branch" $gz.branch) }}
-            {{ end }}
-        {{ end }}
-    {{ end }}
     {{/* 真实作品总数统计（含组照内页）；数字包 span 供筛选后滚动动画更新（countId） */}}
-    {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "total_photos" "count" $totalRealCount "countId" "photo-count-num" "yearMarks" $yearMarks) }}
+    {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "total_photos" "count" $totalRealCount "countId" "photo-count-num") }}
 
     <div class="masonry-container">
         {{ if gt (len $gridPhotos) 0 }}

@@ -1,6 +1,6 @@
 ﻿@use "../base/primitives" as *;
 
-/* ===== Lightbox 分析图表（影調 / 色卡 / 飽和度 / 色相）与故事 ===== */
+/* ===== Lightbox 分析图表（影調 / 色卡 / 飽和度 / 色相） ===== */
 
 /* 分析加载失败/观鸟图鉴缺少资料提示：借用 .empty-state 的虚线框与图标/标题配色、无底色，
    图标与文字上下居中排布（与全站空状态同构，面板内收紧）；
@@ -61,33 +61,6 @@
 .lightbox-palette-wrap {
     margin-top: var(--space-md);
     transition: opacity var(--transition-fade); /* 随图片同步淡入 */
-}
-
-/* 故事块：有无描述时由外层 grid 行/上边距折叠 + 内层淡入淡出；文字本身
-   不淡出，居中位置随高度连续移动（2026-11-06） */
-.lightbox-story-wrap {
-    display: grid;
-    grid-template-rows: 0fr;
-    margin-top: 0;
-    transition: grid-template-rows var(--transition-reveal-fast),
-                margin-top var(--transition-fade),
-                opacity var(--transition-fade);
-}
-
-.lightbox-story-wrap.is-present {
-    grid-template-rows: 1fr;
-    margin-top: var(--space-md);
-}
-
-.lightbox-story-inner {
-    min-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity var(--transition-fade);
-}
-
-.lightbox-story-wrap.is-present .lightbox-story-inner {
-    opacity: 1;
 }
 
 /* 名称标签与标题的间距由 .lightbox-section-title 的 flex gap 统一提供，
@@ -284,7 +257,7 @@
     text-overflow: ellipsis;
 }
 
-/* 作品背后的故事 / 直方图 等区块标题（与 EXIF 标签同款：白色、同字号）；
+/* 直方图等区块标题（与 EXIF 标签同款：白色、同字号）；
    标题行是 flex：名称居中、右端留给说明问号（margin-left: auto 顶到右缘） */
 .lightbox-section-title {
     display: flex;
@@ -295,11 +268,6 @@
     font-weight: 400;
     color: var(--color-text);
     margin-bottom: var(--space-xs);
-    transition: color var(--transition-fade);
-}
-
-.lightbox-story {
-    @include lightbox-detail-text;
     transition: color var(--transition-fade);
 }
 

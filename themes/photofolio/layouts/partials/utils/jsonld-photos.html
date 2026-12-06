@@ -21,7 +21,6 @@
     {{- with .series }}{{ $keywords = $keywords | append . }}{{ end -}}
     {{- with .location }}{{ $keywords = $keywords | append . }}{{ end -}}
     {{- $img := dict "@type" "Photograph" "name" (.alt | default (path.Base .src)) "creator" $person -}}
-    {{- with .description }}{{ $img = merge $img (dict "description" .) }}{{ end -}}
     {{- with .time }}{{ $img = merge $img (dict "dateCreated" (. | time.Format "2006-01-02")) }}{{ end -}}
     {{- $loc := or .place .location -}}
     {{- with $loc }}{{ $img = merge $img (dict "contentLocation" .) }}{{ end -}}

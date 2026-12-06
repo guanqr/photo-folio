@@ -1,4 +1,4 @@
-﻿baseURL = "https://photo.guanqr.com/"
+baseURL = "https://photo.guanqr.com/"
 locale = "zh-hant"
 title = "啼鳥怨年華"
 theme = "photofolio"
@@ -45,6 +45,7 @@ defaultContentLanguage = "zh-hant"
     description = "用鏡頭記錄生活的每一個瞬間"
     heroTitle = "風阡尋影"
     heroSubtitle = "沿漫野之途，收錄散於厚土間的煙火舊事"
+    journalCaptionMark = "※"   # 日誌正文圖註前綴符號（journal render hook 使用）
     # 首页轮播图数量（1-12 张，超出范围自动钳制到边界值）
     carouselCount = 6
     # 首页轮播自动播放间隔（毫秒；0 禁用自动播放，其余最小 1200——与淡入淡出时长一致）
@@ -55,7 +56,7 @@ defaultContentLanguage = "zh-hant"
     # 自定义底部版权文字 (支持 HTML 标签，如 <a> 链接)
     copyrightText = ""
 
-    # 摄影作品订阅源（/index.xml，RSS 2.0）：最近发布的作品条数（按发布时间倒序）
+    # 订阅源（/index.xml，RSS 2.0）：照片、日誌各自保留的最近条目数（合并后按发布时间倒序）
     feedCount = 20
     # 页脚订阅入口：true 在版权行末尾接「· RSS」链接（指向 /index.xml），false 隐藏
     enableFooterRss = true
@@ -74,7 +75,7 @@ defaultContentLanguage = "zh-hant"
     enableServiceWorker = true
 
     # 年份合并分界：早于此年份的年份合并为一档（如 2024 → 「2024 前」，即 2023 及更早；0 = 不合并）
-    # 同时作用于全部作品页年份筛选与关于页「拍摄档案」年度走势
+    # 同时作用于全部作品页年份筛选与拍攝檔案頁年度走势
     yearMergeBefore = 2024
     # 列表页 JSON-LD 最多输出的照片条数（0 = 不限制；EXIF 明细不进 JSON-LD）
     jsonldPhotoLimit = 24
@@ -91,6 +92,7 @@ defaultContentLanguage = "zh-hant"
         category = 1000        # 分类卡片封面
         lightbox = 1920        # 灯箱大图
         lightboxNarrow = 1280  # 窄屏（≤1000px）灯箱主图宽度
+        journal = 1344         # 日誌正文圖片（42em 欄寬的 2×）
         ogWidth = 1200         # Open Graph 宽度
         ogHeight = 630         # Open Graph 高度
         quality = 80           # 默认质量
@@ -120,7 +122,6 @@ defaultContentLanguage = "zh-hant"
         meta = true          # 地點/日期简行
         exif = true          # EXIF 分行（焦距/光圈/快門/感光度）
         palette = true       # 色卡
-        story = true         # 背後的故事
         tonal = true        # 影調（高/中/低調 × 長/中/短調 + 合并直方圖/區域系統/三区占比）
         saturation = true    # 飽和度分布
         hue = true           # 色相分布
@@ -132,18 +133,22 @@ defaultContentLanguage = "zh-hant"
 
 [params.typography]
     # 字体外链对象数组（支持 preconnect 与 stylesheet 混排）：只指向自建字体库的
-    # I.MingCP / LXGW，不再引入思源宋体或 Google Fonts 镜像；统一 fonts.min.css
-    # 会连带引入未使用的 JetBrains Mono / Amstelvar，故按需分别加载
+    # I.MingCP / LXGW / Amstelvar（拉丁文），不再引入思源宋体或 Google Fonts 镜像；
+    # 统一 fonts.min.css 会连带引入未使用的 JetBrains Mono，故按需分别加载
     fontLinks = [
         { rel = "preconnect", href = "https://cdn.jsdelivr.net", crossorigin = true },
         { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/imingcp.min.css" },
-        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/lxgwwenkaitc.min.css" }
+        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/lxgwwenkaitc.min.css" },
+        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/amstelvar.min.css" }
     ]
 
     # 【重要】字体名称不要加引号，不要加逗号，只写核心字体名
-    # 标题与正文同用 I.MingCP（仅提供 400 字重，600/700 由浏览器合成粗体）
-    headingFont = "Glyph Correction, I.MingCP"
-    bodyFont = "Glyph Correction, I.MingCP"
+    # Glyph Correction 必须排在 Amstelvar 之前：它只有 · — • … 四个纠正字形，
+    # 放在首位才能让这些标点用纠正字形（Amstelvar 同样覆盖这些码位）；
+    # 拉丁字母/数字落到 Amstelvar（可变字体，轴设置见 _base.scss / _primitives.scss），
+    # 中文回落 I.MingCP（仅提供 400 字重，600/700 由浏览器合成粗体）
+    headingFont = "Glyph Correction, Amstelvar, I.MingCP"
+    bodyFont = "Glyph Correction, Amstelvar, I.MingCP"
     footerFont = "Glyph Correction, LXGW WenKai TC"
     metaFont = "Glyph Correction, LXGW WenKai TC"
 
@@ -169,38 +174,69 @@ defaultContentLanguage = "zh-hant"
         icon = "grid"
 
     [[menu.main]]
-        name = "分類"
+        name = "照片分類"
         url = "/categories/"
         weight = 1
         parent = "works"
+        identifier = "works-categories"
         [menu.main.params]
         icon = "tag"
 
     [[menu.main]]
-        name = "系列"
+        name = "系列組照"
         url = "/series/"
         weight = 2
         parent = "works"
+        identifier = "works-series"
         [menu.main.params]
         icon = "layers"
 
     [[menu.main]]
-        name = "歸檔"
+        name = "全部照片"
         url = "/archives/"
         weight = 3
         parent = "works"
+        identifier = "works-archive"
         [menu.main.params]
         icon = "images"
+
+    [[menu.main]]
+        name = "日誌"
+        url = "/journal/"
+        weight = 3
+        [menu.main.params]
+        icon = "calendar"
+
     [[menu.main]]
         name = "足跡"
         url = "/footprint/"
-        weight = 3
+        weight = 4
         [menu.main.params]
         icon = "footprints"
+
     [[menu.main]]
         name = "關於"
         url = "/about/"
         weight = 7
+        identifier = "about"
+        [menu.main.params]
+        icon = "book_open"
+
+    [[menu.main]]
+        name = "拍攝檔案"
+        url = "/exif/"
+        weight = 1
+        parent = "about"
+        identifier = "about-stats"
+        [menu.main.params]
+        icon = "camera"
+
+    [[menu.main]]
+        name = "關於本站"
+        url = "/about/"
+        weight = 2
+        parent = "about"
+        identifier = "about-site"
         [menu.main.params]
         icon = "user"
     # [[menu.main]]
@@ -214,3 +250,7 @@ defaultContentLanguage = "zh-hant"
     changeFreq = "weekly"
     priority = 0.5
 
+
+# 日誌正文小标题锚点需要自动标题 ID
+[markup.goldmark.parser]
+    autoHeadingIDs = true

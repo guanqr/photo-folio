@@ -53,6 +53,7 @@
 
 ### 修改原则
 
+- 本站不使用 `aliases` / 重定向：旧页面拆除或改址后旧地址直接 404，不保留跳转
 - 改代码前先输出对需求/现象/方案的理解，等用户确认后再改；只读诊断不受限，小改动（拼写、笔误）不适用
 - 值等价优先：重构/整理类修改不得改变渲染结果，完成后必须构建并对比验证，差异逐项解释
 - 改原规则而非追加覆盖；配置驱动（设计常量收编 hugo.toml）；一功能一文件；删除功能要删干净；不使用冗余抽象
@@ -64,7 +65,7 @@
 - 注释用「为什么 + 实测日期」的因果式写法；模板内注释一律 `{{/* */}}`，HTML 注释会输出进管线
 - 颜色规范：严禁硬编码颜色值（`#hex`、`rgb(数字)`），一律经 `var(--color-*)` / `var(--dark-*)` 引用；新增颜色先在 `:root` 经 `defineColorHSL` 定义为 HSL 四元组（主值 + -h/-s/-l 分量），再引用
 - SCSS：长度以 em 为单位（**rem 仅两类正当例外、须附因果注释**：视口锚定的固定偏移如轮播指示器；跨字号恒等的容器级间距如灯箱 EXIF 双列网格——无注释的 rem 一律转 em 或补注释，注意 em 转换可能改变渲染值、须核对值等价）；`transition` 不写 `all` 明确列出属性；`animation` 与 `transition` 互斥；入场动画仅 `opacity`；须支持 `prefers-reduced-motion` 降级
-- JS 断点单源：断点常量收敛 `breakpoints.js`（`BP_DESKTOP_MIN`=769、`BP_LIGHTBOX_NARROW`=1000）与 `readLayoutTiers()`（读 `:root` 的 `--layout-tier`/`--layout-tier-exit`）；窄屏互补侧经 `BP_DESKTOP_MIN−1` 推导；CSS 侧对应值注释互指；FLIP 常量/四件套收敛 `flip.js`；**卡片网格与关于页统计不持像素阈值/滞回常量**，统一读 CSS 档位（升档看 exit 档位、降档随基础档位），并监听 `orientationchange` 复核，规避 iPad 视口陈旧；瀑布流档位阈值唯一源在 `_base.scss`（masonry 只读，不持数组）
+- JS 断点单源：断点常量收敛 `breakpoints.js`（`BP_DESKTOP_MIN`=769、`BP_LIGHTBOX_NARROW`=1000）与 `readLayoutTiers()`（读 `:root` 的 `--layout-tier`/`--layout-tier-exit`）；窄屏互补侧经 `BP_DESKTOP_MIN−1` 推导；CSS 侧对应值注释互指；FLIP 常量/四件套收敛 `flip.js`；**卡片网格与拍攝檔案頁统计不持像素阈值/滞回常量**，统一读 CSS 档位（升档看 exit 档位、降档随基础档位），并监听 `orientationchange` 复核，规避 iPad 视口陈旧；瀑布流档位阈值唯一源在 `_base.scss`（masonry 只读，不持数组）
 - 不写旧浏览器降级路径（目标受众使用现代浏览器）
 - 模板 dict 一律字符串键（整数键会转字符串）；`{{ with .X | default Y }}` 把 0/false/空 视为无值；partialCached 的 dict 输入必须传显式 variant（依赖默认缓存键会跨调用串内容）；页面无关 partial（site-style/site-fonts/site-meta/img-url-cached/photo-hash/photo-sorted/location-registry）一律 partialCached
 

@@ -5,7 +5,7 @@
 ## 无障碍
 
 - skip-to-content 跳转链接（`.skip-link`），`:focus-visible` 全局焦点样式
-- 内容页面每页恰好一个 `h1`：首页主标题用 `h1`，详情/列表页标题由 `page-header` 输出 `h1`
+- 内容页面每页恰好一个 `h1`：首页主标题用 `h1`，详情/列表页标题由 `page-header` 输出 `h1`，日誌页由自身主栏页头输出 `h1`；「關於本站」由头像旁的作者名（`.about-name`）输出 `h1`
 - 所有 aria-label 通过 `{{ i18n }}` 引用，严禁硬编码（JS 动态构建的 aria-label 用 i18n 格式串占位符替换，如地图光点）
 - 灯箱标题（`#lightbox-caption`）带 `aria-live="polite"` + `aria-atomic`：切图后标题变化由读屏播报，同时仍作为对话框的 accessible name
 - 筛选胶囊、地图光点支持键盘聚焦/回车
@@ -14,8 +14,8 @@
 
 - `head.html` 包含 meta description、canonical、Open Graph（`og:*`）、Twitter Card；SPA 导航后 `page-transition.js` 从新页面 head 同步这些页面级标签（canonical/OG/Twitter/description/RSS alternate），字体/样式/站点级 JSON-LD 不动
 - OG/Twitter 图片：页面 `.Params.cover` 优先；无 cover 的首页/全部作品/系列/足迹/关于回退展示顺序最前的精选（无则作品首张）
-- RSS 只保留首页摄影 feed（`/index.xml`）；section 输出设为仅 HTML，不再生成空的 `/section/index.xml` 与 `rel=alternate`；页脚版权行末尾以「·RSS」链接指向该 feed（`params.enableFooterRss` 开关，文案与分隔符走 i18n）；链接以新窗口打开（`target="_blank" rel="noopener"`，避免离开站内页面去显示 XML，且 SPA 导航拦截会放行该链接）
-- 订阅源每张作品一条、按 `published`（缺失回退 `time`）倒序取最近 `feedCount` 条；`guid` 用作品 `src`（稳定唯一），链接指向灯箱深链 `/archives/?p=<slug>`——补发旧拍摄日期的作品也会成为新条目；描述文本给出「地點 · 日期 · 焦距 · 光圈 · 快門 · 感光度」并另起一行附「來源：」+ 同一深链（读者端通常只渲染描述、看不到 item link）
+- RSS 只保留首页合并 feed（`/index.xml`，照片 + 日誌）；section 输出设为仅 HTML，不再生成空的 `/section/index.xml` 与 `rel=alternate`；页脚版权行末尾以「·RSS」链接指向该 feed（`params.enableFooterRss` 开关，文案与分隔符走 i18n）；链接以新窗口打开（`target="_blank" rel="noopener"`，避免离开站内页面去显示 XML，且 SPA 导航拦截会放行该链接）
+- 订阅源每张作品、每篇日誌各一条，照片与日誌各自取最近 `feedCount` 条后按发布时间倒序合并输出（最多 2 × `feedCount` 条）：作品用 `published`（缺失回退 `time`），日誌用 `date`；`guid` 作品用 `src`、日誌用 `Permalink`（稳定唯一）。作品链接指向灯箱深链 `/archives/?p=<slug>`——补发旧拍摄日期的作品也会成为新条目；描述文本给出「地點 · 日期 · 焦距 · 光圈 · 快門 · 感光度」并另起一行附「來源：」+ 同一深链（读者端通常只渲染描述、看不到 item link）。日誌条目给出日期、纯文本摘要（front matter `description` 优先，否则 `Summary` 去标签）并另起一行附「閱讀全文：」+ 原文链接；正文不输出（图片走 `data-src` 懒加载，阅读器不显示）
 - sitemap 由 Hugo 自动生成
 
 ---
@@ -23,6 +23,7 @@
 ## 链接规范
 
 - 所有站内链接使用相对路径：`RelPermalink`、`/`
+- 本站不使用 `aliases` / 重定向：旧页面拆除或改址后旧地址直接 404，不保留跳转
 - 外部链接（博客等）使用绝对 URL
 - 筛选 URL 参数：`?s=` 範圍、`?y=` 年份、`?l=` 地点英文 slug、`?c=` 类型
 

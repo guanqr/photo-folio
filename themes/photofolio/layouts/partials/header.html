@@ -49,7 +49,9 @@
                         <div class="nav-dropdown">
                             <div class="nav-dropdown-inner">
                                 {{ range .Children }}
-                                <a href="{{ .URL }}" {{ if strings.HasPrefix $.RelPermalink .URL }}class="active"{{ end }}>
+                                {{/* 子項高亮：精確匹配，或前綴匹配；'/' 只精確匹配 */}}
+                                {{ $childActive := or (eq $.RelPermalink .URL) (and (ne .URL "/") (strings.HasPrefix $.RelPermalink .URL)) }}
+                                <a href="{{ .URL }}" {{ if $childActive }}class="active"{{ end }}>
                                     {{ with .Params.icon }}
                                         <span class="nav-icon">{{ partial "utils/icon.html" (dict "name" .) }}</span>
                                     {{ end }}

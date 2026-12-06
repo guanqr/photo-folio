@@ -1,0 +1,24 @@
+{{- /* 日誌 → 照片反查（照片燈箱標題右側的日誌入口）：
+       只看正文 Markdown 图片——图片 src 文件名与本站照片数据比对，命中后按该照片
+       标题（灯箱标题）映射到日誌。不依赖 front matter photos，series 只是照片分组；
+       同一张照片只在一篇日誌中引用一次。 */ -}}
+{{- $photoIndex := partialCached "utils/photo-index.html" site "index" -}}
+{{- $links := dict -}}
+{{- range (where site.RegularPages "Section" "journal").ByDate.Reverse -}}
+    {{- $entry := dict "url" .RelPermalink "title" .Title -}}
+    {{- $keys := slice -}}
+    {{- range findRESubmatch `!\[[^\]]*\]\(([^)\s]+)` .RawContent -}}
+        {{- $base := path.Base (urls.Parse (index . 1)).Path -}}
+        {{- with index $photoIndex $base -}}
+            {{- with .alt -}}
+                {{- $keys = $keys | append . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- range $keys -}}
+        {{- if not (index $links .) -}}
+            {{- $links = merge $links (dict . $entry) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $links -}}

@@ -21,6 +21,7 @@
 @use "pages/footprint";
 @use "pages/series";
 @use "pages/about";
+@use "pages/journal";
 
 // 4. 交互与工具
 // （灯箱组件已拆到 scss/lightbox.scss 单独打包：首次启动灯箱时才由

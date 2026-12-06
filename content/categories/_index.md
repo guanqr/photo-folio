@@ -1,5 +1,4 @@
 +++
-title = "分類"
-description = "萬物靜觀皆自得，四時佳興與人同"
+title = "照片分類"
 layout = "directory"
 +++

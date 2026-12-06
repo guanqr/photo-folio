@@ -1,0 +1,517 @@
+@use "../base/base" as *;
+
+/* ===== 拍攝日誌（/journal/ 列表與詳情頁）=====
+   全站容器統一 78em；日誌頁為居中窄單欄 42em；無目錄/側欄/標籤 */
+.journal-shell {
+    margin-top: var(--space-page-top);
+    /* 列表頁與詳情頁共用頁 H1 2em；正文 H2 1.8em（2026-12-04 / 2026-12-06） */
+    --size-journal-h1: var(--size-heading-secondary);
+    --size-journal-h2: var(--size-heading-sub);
+    /* 錨點跳轉預留固定導航高度（歸檔年份錨點與正文小標題共用） */
+    --journal-scroll-margin: 4.5rem;
+    --journal-column: 42em;
+}
+
+/* 僅日誌詳情頁使用正文閱讀變量 */
+.journal-page {
+    /* 正文行高：图片上下留白 = 一行行高（2026-12-03） */
+    --journal-line-height: 2;
+    /* 图片上下留白（一行行高）；图注与图片的间距取其 1/φ */
+    --journal-media-gap: calc(1em * var(--journal-line-height));
+    /* 窄屏右侧锚点预留的标题右内边距（按根字号恒等） */
+    --journal-anchor-space: 2rem;
+}
+
+/* 日誌頁容器：與站內 .container 同寬；內容在主欄窄欄內居中。
+   頂部留白与照片页头一致：φ × 2em（2026-12-06） */
+.journal-layout {
+    margin: 0 auto;
+    padding-top: calc(var(--space-xxl) * var(--ratio-golden));
+}
+
+/* 詳情頁正文尾部留白与其他页面统一：φ × 2em（页尾 φ² × 2em） */
+.journal-page .journal-layout {
+    padding-bottom: var(--space-footer-gap);
+}
+
+/* 列表頁底部留白沿用站內列表頁 */
+.journal-list-page .journal-layout {
+    padding-bottom: var(--space-footer-gap);
+}
+
+/* 文章主欄：標題/日期/分隔線在卡片外，正文 42em 居中；無目錄/側欄 */
+.journal-article-column {
+    min-width: 0;
+    max-width: var(--journal-column);
+    margin: 0 auto;
+}
+
+/* 文章底部：上一篇/下一篇（与 /journal/ 列表同序：上=较新、下=较旧） */
+.journal-post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    margin-top: calc(var(--space-xxl) * var(--ratio-golden));
+    padding-top: var(--space-xl);
+    border-top: 0.0625em solid var(--color-border);
+}
+
+.journal-post-nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    min-width: 0;
+}
+
+.journal-post-nav-next {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.journal-post-nav-label {
+    font-family: var(--font-meta);
+    font-size: var(--size-small);
+    color: var(--color-text-muted);
+}
+
+.journal-post-nav-title {
+    font-size: var(--size-body);
+    color: var(--color-text);
+    /* 长标题自然换行；无空格长串也不撑出半栏 */
+    overflow-wrap: anywhere;
+    transition: color var(--transition-fade);
+}
+
+.journal-post-nav-item:hover .journal-post-nav-title {
+    color: var(--color-accent);
+}
+
+/* 窄屏不併為單列：上一篇/下一篇始终分居左右两侧；只有一側有链接时，
+   空占位 span 仍占住另一侧网格，避免另一侧滑到左邊（2026-12-06） */
+
+/* 列表主欄：頁頭與卡片/時間線直接落在頁面背景，不再外包一層卡片 */
+.journal-list-main {
+    min-width: 0;
+    max-width: var(--journal-column);
+    margin: 0 auto;
+}
+
+/* 日誌頁頭（詳情頁 / 列表類頁面）：居中 + 底部分隔线；
+   与照片页头同一黄金比节奏：底部留白 2em、分隔线到内容 φ × 2em */
+.journal-head {
+    text-align: center;
+    padding-bottom: var(--space-xxl);
+    border-bottom: 0.0625em solid var(--color-border);
+    margin-bottom: calc(var(--space-xxl) * var(--ratio-golden));
+}
+
+.journal-title {
+    @extend %section-heading;
+    font-size: var(--size-heading-primary);
+    margin-bottom: var(--space-xs);
+}
+
+/* 所有日誌頁 H1 統一用閱讀階梯 */
+.journal-shell .journal-title {
+    font-size: var(--size-journal-h1);
+    margin-bottom: var(--space-sm);
+}
+
+/* 日誌元信息行：只展示文章的寫作時間 */
+.journal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-bottom: 0;
+}
+
+/* 列表類頁頭的描述與計數：與正文同寬、次要色 */
+.journal-description {
+    margin-bottom: var(--space-sm);
+    color: var(--color-text-secondary);
+}
+
+/* 「共 N 篇」統計行與照片頁 .photo-count 共用正文 1em / 正文色；
+   不再覆蓋為 meta 小字，保持兩類頁面計數行一致（2026-12-06） */
+
+/* 列表頁：年份分組 + 「小圓點 + 標題 + 日期」行（參考博客歸檔頁）；
+   虛線分隔，懸停時圓點與分隔線轉強調色 */
+.journal-archive-group + .journal-archive-group {
+    margin-top: var(--space-xxl);
+}
+
+.journal-archive-list {
+    margin: 0;
+    padding: 0;
+}
+
+.journal-archive-item {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    line-height: 2;
+    margin-top: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 0.0625em dashed var(--color-border);
+    transition: border-color var(--transition-fade);
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--size-body) / var(--ratio-golden));
+        top: calc(var(--size-body) / var(--ratio-golden));
+        width: calc(var(--size-body) / 3);
+        height: calc(var(--size-body) / 3);
+        background: var(--color-border);
+        border: 0.0625em solid var(--color-bg);
+        border-radius: 50%;
+        transition: background-color var(--transition-fade);
+    }
+
+    &:hover {
+        border-bottom-color: var(--color-accent);
+
+        &::before {
+            background: var(--color-accent);
+        }
+    }
+}
+
+.journal-archive-title {
+    flex: 1;
+    margin: 0 calc(var(--size-body) / var(--ratio-golden)) 0 var(--space-xxl);
+    font-size: var(--size-lead);
+    line-height: 1.5;
+    color: var(--color-text);
+    transition: color var(--transition-fade);
+}
+
+.journal-archive-date {
+    margin-left: auto;
+    text-align: right;
+    font-family: var(--font-meta);
+    font-size: var(--size-small);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 整行悬停：圆点、分隔线与标题文字一起转强调色 */
+.journal-archive-item:hover .journal-archive-title {
+    color: var(--color-accent);
+}
+
+
+/* 列表頁（/journal/）：頁頭由 journal/list-head.html 輸出
+   （標題 + 描述 + 篇數 + 分隔線），直接落在頁面背景；年份標題 + 右側生肖圖標 */
+
+.journal-year {
+    @extend %section-heading;
+    @include amstelvar-list-year;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 var(--space-md);
+    /* 与詳情頁 h2 同档 1.8em */
+    font-size: var(--size-journal-h2);
+    /* 歸檔年份錨點跳轉避開固定導航 */
+    scroll-margin-top: var(--journal-scroll-margin);
+    /* 年份标题不做滚动入场，页面加载即显示（2026-12-06） */
+    transition: color var(--transition-fade);
+}
+
+.journal-zodiac {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+
+    svg {
+        /* 生肖图形在 1024 视框内的墨迹约为盒子的 0.6 高；1.25em 盒子
+           视觉上与年份文字相称（2026-12-04） */
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+        /* 12 个生肖的墨迹中心在视框内整体偏下约 8.6%（实测 6.8%–10.6%），
+           上移使墨迹与年份文字垂直居中 */
+        transform: translateY(-8.6%);
+    }
+}
+
+/* 詳情：標題/日期與正文同欄，正文按閱讀節奏排 */
+.journal-date {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-meta);
+    font-size: var(--size-small);
+    color: var(--color-text-muted);
+
+    svg {
+        flex: none;
+        width: var(--icon-sm);
+        height: var(--icon-sm);
+        /* 光学上下居中：与列表日期同口径 */
+        transform: translateY(-0.1em);
+    }
+}
+
+.journal-content {
+    font-size: var(--size-body);
+    line-height: var(--journal-line-height);
+    color: var(--color-text);
+    transition: color var(--transition-fade);
+
+    /* 正文段落两端对齐（中日韩按字距分配）；末行按排版惯例自然收尾，
+       不强制拉伸（2026-12-06） */
+    p,
+    ul,
+    ol,
+    blockquote {
+        text-align: justify;
+        text-justify: distribute;
+    }
+
+    p {
+        margin-bottom: var(--space-lg);
+    }
+
+    /* 小標題上方留白按黃金分割收窄：上 : 下 ≈ 1.618 : 1（下方取 --space-md） */
+    h2,
+    h3,
+    h4 {
+        @extend %section-heading;
+        position: relative;
+        margin: calc(var(--space-md) * var(--ratio-golden)) 0 var(--space-md);
+        scroll-margin-top: var(--journal-scroll-margin); /* 锚点跳转避开固定导航 */
+    }
+
+    /* 小标题锚点（参考站样式）：位于标题文字左侧，默认隐藏，
+       hover 标题或锚点本身时淡入；链接图标 0.75em。
+       右内边距同时充当与标题的间距和 hover 命中桥：图标盒右缘接到标题左缘，
+       鼠标从标题移向图标时不会落入两者之间的空隙而导致图标提前消失
+       （2026-12-06 实测：空隙中断 hover，图标不可达）；锚点始终可命中，
+       否则隐形锚点永远无法被 hover 到 */
+    /* 锚点是 flex 盒、盒高即图标高：若沿用正文行高 2，锚点行盒高 2em、
+       图标贴着基线落在行盒底部，会比标题视觉中心低约 18px（2026-12-06 实测） */
+    .journal-anchor {
+        position: absolute;
+        /* 窄屏锚点叠在标题右内边距上；h2 同为定位元素且后绘制，
+           不抬高层级会盖住锚点，导致无法 hover/点击（2026-12-06） */
+        z-index: 1;
+        top: 50%;
+        display: flex;
+        transform: translate(-100%, -50%);
+        padding-right: var(--space-xs);
+        opacity: 0;
+        /* 与标题同色（抵消正文链接的强调色）；悬停图标本身才变绿 */
+        color: inherit;
+        text-decoration: none;
+        transition: opacity var(--transition-fast), color var(--transition-fade);
+
+        svg {
+            width: var(--icon-xs);
+            height: var(--icon-xs);
+            vertical-align: baseline;
+            /* link 图标是填充型（数据 fill="currentColor"）：颜色直接落在
+               fill/stroke 上，不依赖 currentColor 随 color 过渡重绘（2026-12-06） */
+            fill: var(--color-text);
+            stroke: var(--color-text);
+            transition: fill var(--transition-fade), stroke var(--transition-fade);
+        }
+
+        &:hover,
+        &:focus {
+            opacity: 1;
+            color: var(--color-accent);
+
+            svg {
+                fill: var(--color-accent);
+                stroke: var(--color-accent);
+            }
+        }
+    }
+
+    .journal-heading-wrap:hover .journal-anchor {
+        opacity: 1;
+    }
+
+    /* 窄屏（≤1000 折疊為單列）：锚点移到标题右侧，显隐与宽屏一致
+       （默认隐藏，hover 标题/锚点或聚焦时淡入）；右侧内边距为其留位 */
+    @media (max-width: 1000px) {
+        h2,
+        h3,
+        h4 {
+            padding-right: var(--journal-anchor-space);
+        }
+
+        .journal-anchor {
+            left: auto;
+            right: 0;
+            /* 只取消水平位移，垂直居中保持；不需 hover 命中桥，
+               右内边距归零，图标仍贴标题右侧内边距 */
+            transform: translateY(-50%);
+            padding-right: 0;
+        }
+
+        /* 触屏设备没有 hover：仅在无 hover 能力的设备上常显，保证可点 */
+        @media (hover: none) {
+            .journal-anchor {
+                opacity: 1;
+            }
+        }
+    }
+
+    /* 标题锚点置于标题外（避免进入标题无障碍名），以 wrapper 为定位锚点；
+       垂直位置按各级标题行盒中心对齐（行高 2 来自 .journal-content） */
+    .journal-heading-wrap {
+        position: relative;
+    }
+
+    /* 锚点字号跟随标题字号，图标尺寸/偏移与移动前（锚点在标题内时）一致 */
+    .journal-heading-wrap--h2 .journal-anchor {
+        font-size: var(--size-journal-h2);
+    }
+
+    .journal-heading-wrap--h3 .journal-anchor {
+        font-size: var(--size-journal-h3);
+    }
+
+    .journal-heading-wrap--h4 .journal-anchor {
+        font-size: var(--size-journal-h4);
+    }
+
+    h2 {
+        font-size: var(--size-journal-h2);
+    }
+
+    h3 {
+        font-size: var(--size-journal-h3);
+    }
+
+    h4 {
+        font-size: var(--size-journal-h4);
+    }
+
+    /* 分割线：三个点（参考站样式）；上下留白按黄金比（上 = 下 × φ） */
+    hr {
+        border: none;
+        margin: calc(var(--space-xl) * var(--ratio-golden)) 0 var(--space-xl);
+        text-align: center;
+
+        &::after {
+            content: "···";
+            letter-spacing: 2em; /* 点间距（参考站 2em） */
+            padding-left: var(--space-xxl); /* 抵消末位字距，三点视觉居中 */
+        }
+    }
+
+    /* 全站 ul 被 reset 为 list-style:none；正文列表恢复浏览器默认标记
+       （UL 圆点 / OL 数字，嵌套自动 circle/square 与 lower-alpha），
+       左缩进给标记留位（参考博客正文列表，2026-12-06） */
+    ul,
+    ol {
+        margin: 0 0 var(--space-lg);
+        padding-left: var(--space-xxl);
+        list-style: revert;
+    }
+
+    li {
+        margin-bottom: var(--space-xs);
+    }
+
+    blockquote {
+        margin: var(--space-xl) 0;
+        padding-left: var(--space-md);
+        border-left: 0.125em solid var(--color-border);
+        color: var(--color-text-secondary);
+        font-family: var(--font-meta); /* 引用用霞鶩文楷（楷体）；随字体配置 */
+        transition: border-color var(--transition-fade);
+    }
+
+    /* 图片上下留白 = 一行行高（随 --journal-line-height 同步） */
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: var(--journal-media-gap) auto;
+        border-radius: var(--radius-image);
+    }
+
+    figure {
+        margin: var(--journal-media-gap) 0;
+    }
+
+    /* 独立图片渲染为块级 figure 时，Markdown 外层 <p> 会被浏览器闭合为空段落；
+       隐藏它，避免在图片上方多出一段段距 */
+    p:empty {
+        display: none;
+    }
+
+    figure img {
+        margin: 0 auto; /* 图注 figure 的上下留白由 figure 统一控制 */
+    }
+
+    /* 正文圖片與照片卡同策略：LQIP 模糊占位墊底，主圖 data-src 由
+       lazy-load.js 接近視口時賦值並打 is-loaded，slowFadeIn 顯形；
+       width/height 屬性（照片數據）預留比例，避免加載時撐開內容 */
+    .journal-figure-media {
+        position: relative;
+        isolation: isolate; /* 為 LQIP 偽元素建立層疊上下文 */
+        overflow: hidden;
+        border-radius: var(--radius-image);
+        background-color: var(--color-bg-secondary);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image: var(--photo-blur, none);
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(1);
+            opacity: 1;
+            transition: opacity var(--transition-image-reveal) linear;
+        }
+
+        &:has(> img.is-loaded)::before {
+            opacity: 0;
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            margin: 0;
+            border-radius: inherit;
+            opacity: 0;
+            filter: grayscale(1) brightness(0.8) contrast(0.9);
+            transition: none;
+
+            &.is-loaded {
+                opacity: 1;
+                filter: none;
+            }
+
+            &.is-loaded:not(.is-animated) {
+                animation: slowFadeIn var(--transition-image-reveal) linear both;
+            }
+        }
+    }
+
+    figcaption {
+        /* 图注与图片间距 = 图片上下留白 / φ（32 → 19.8px） */
+        margin-top: calc(var(--journal-media-gap) / var(--ratio-golden));
+        /* 图注是 meta 文本：用 --font-meta（Glyph Correction 在前 + 霞鶩文楷），
+           图注符号（· / ※ 等）才会走修正字体（2026-12-06） */
+        font-family: var(--font-meta);
+        font-size: var(--size-small); /* 比正文小一档 */
+        color: var(--color-text-muted); /* 浅色 */
+        text-align: center;
+    }
+
+    a {
+        color: var(--color-accent);
+        transition: color var(--transition-fade);
+    }
+}

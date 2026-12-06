@@ -69,9 +69,9 @@
 {{ end }}
 
 <section class="footprint-page">
-    {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description) }}
+    {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "footprint_map_sites" "count" (len $previewData)) }}
 
-    {{/* 全宽地图 + 底部图例；无坐标照片时地图整块不渲染。
+    {{/* 全宽地图；无坐标照片时地图整块不渲染。
         点击省/国区块直接跳转地点详情页 */}}
     <div class="footprint-layout">
     {{ if gt (len $photoPoints) 0 }}
@@ -92,8 +92,6 @@
         </div>
         <script type="application/json" id="footprint-map-data">{{ $photoPoints | jsonify | safeJS }}</script>
     </section>
-    {{/* 图例：已点亮的区域数 = 有照片的地点数（每个地点均有对应省/国区块） */}}
-    <p class="footprint-map-legend"><span class="legend-dot"></span>{{ i18n "footprint_map_sites" (dict "Count" (len $previewData)) }}</p>
     {{ end }}
 
     {{/* 地点数据（区块点击跳转详情页 URL）与年份统计（悬停弹层） */}}

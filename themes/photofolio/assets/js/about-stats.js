@@ -1,4 +1,4 @@
-// 關於頁「拍攝檔案」統計卡片：跨 769px 斷點的兩列↔單列 FLIP（與分類/系列卡片同款機制，
+// 拍攝檔案頁統計卡片：跨 769px 斷點的兩列↔單列 FLIP（與分類/系列卡片同款機制，
 // 參考 cards-flip.js / masonry.js 的檔位經驗）：
 // - 列數由 JS 驅動（內聯樣式覆蓋 CSS 媒體查詢——後者保留為無 JS 降級）
 // - 檔位信號與瀑布流/卡片网格同源：只讀 :root 的 --layout-tier / --layout-tier-exit
@@ -9,7 +9,7 @@
 // - First 基准取「上一帧缓存」而非回调现场量测：RO 回调在布局切换（视口宽度已变、
 //   列数尚未换）之后执行，现场量测会把旧列数在新宽度下的拉伸结果当起点——宽化时
 //   卡片先被拉成近整页宽再缩回（「变形过头再弹回来」，2026-11-26）。缓存每帧刷新，
-//   动画期间暂停（避免把变换中的位置当基准）——与顶部头像/信息 FLIP 同款经验
+//   动画期间暂停（避免把变换中的位置当基准）——与卡片 FLIP 同款经验
 // - 拖动缩放期间（容器宽度每帧变化）：动画在途就以「当前可视矩形」为 First 重新
 //   定向（retarget），目标始终跟随当下布局——否则 350ms 的过渡会停在跨越那一刻的
 //   目标上（逐帧实测：720px 钉住约 400ms 后跳回 660px）。重定向用更短、前段更快
@@ -20,7 +20,7 @@ import { prefersReducedMotion } from './utils.js';
 import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
 import { FLIP_DURATION, FLIP_EASE, clearFlipInline, recordFlipRects, resetFlipFinish, scheduleFlipFinish } from './flip.js';
 
-const observed = new Map(); // grid → { ro, two, headerNarrow, headerRects, headerAnimating }
+const observed = new Map(); // grid → { ro, two, ... }
 
 function applyCols(grid, two) {
     grid.style.gridTemplateColumns = two ? '1fr 1fr' : '1fr';
@@ -97,63 +97,7 @@ function flipColumns(grid, entry, nextTwo, firstRects, timing) {
     }, durationS * 1000 + 50);
 }
 
-/* ===== 顶部头像/信息的横排↔竖排 FLIP（CSS 已切换布局，用上一帧基准回放） =====
-   头像（图片）位移 + 缩放；文字块只平移不缩放——文字宽度跨断点变化大，
-   FLIP 的缩放会把字形拉伸变形（头像等图片缩放无感，文字必须豁免） */
-function headerEls(container) {
-    return [
-        { el: container.querySelector('.about-avatar'), scale: true },
-        { el: container.querySelector('.about-header-text'), scale: false },
-    ].filter((item) => item.el);
-}
-
-function rectsOf(els) {
-    return els.map((item) => item.el.getBoundingClientRect());
-}
-
-function flipHeader(container, entry, fromRects, els, timing) {
-    if (prefersReducedMotion()) return;
-    const durationS = ((timing && timing.duration) || FLIP_DURATION) / 1000;
-    const ease = (timing && timing.ease) || FLIP_EASE;
-    // 清掉在途内联样式后量测目标布局（重定向时 fromRects 是清理前的可视矩形）
-    clearFlipInline(els.map((item) => item.el));
-    void container.offsetWidth;
-    const lasts = rectsOf(els);
-    els.forEach((item, i) => {
-        const el = item.el;
-        const dx = fromRects[i].left - lasts[i].left;
-        const dy = fromRects[i].top - lasts[i].top;
-        const sx = item.scale && lasts[i].width ? fromRects[i].width / lasts[i].width : 1;
-        const sy = item.scale && lasts[i].height ? fromRects[i].height / lasts[i].height : 1;
-        if (!dx && !dy && Math.abs(sx - 1) <= 0.001 && Math.abs(sy - 1) <= 0.001) return;
-        el.style.transition = 'none';
-        el.style.transformOrigin = '0 0';
-        el.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    });
-    void container.offsetWidth;
-    els.forEach((item) => {
-        const el = item.el;
-        if (el.style.transform) {
-            el.style.transition = `transform ${durationS}s ${ease}`;
-            el.style.transform = '';
-        }
-    });
-    entry.headerAnimating = true;
-    // 收尾定时器入槽位：快速二次翻转时先作废旧收尾——否则旧定时器会在第二次
-    // 动画中途清掉在途内联样式、且 headerAnimating 提前复位（2026-10-18）
-    if (entry.headerFinishTimer) {
-        clearTimeout(entry.headerFinishTimer);
-        entry.headerFinishTimer = null;
-    }
-    entry.headerFinishTimer = setTimeout(() => {
-        entry.headerFinishTimer = null;
-        entry.headerAnimating = false;
-        clearFlipInline(els.map((item) => item.el)); // 恢复头像自身的 hover 过渡
-    }, durationS * 1000 + 50);
-}
-
-/* 网格列数与头部布局的复核：ResizeObserver 与 orientationchange 共用。
-   头部横排/竖排由 CSS 切换，这里只比对档位并回放上一帧基准 */
+/* 网格列数的复核：ResizeObserver 与 orientationchange 共用 */
 function recheck(grid, entry) {
     if (!grid.isConnected) return;
     // 容器宽度变化检测（拖动缩放时每帧都会命中）
@@ -177,19 +121,6 @@ function recheck(grid, entry) {
     // 面板基准每帧刷新（动画期间暂停，避免把变换中的位置当基准）——
     // FLIP 的 First 取的就是这份「上一帧」矩形，而非 RO 回调时的现场量测
     if (!entry.finishTimer) entry.panelRects = recordFlipRects(grid, '.stats-panel');
-    const container = grid.closest('.about-container');
-    if (!container) return;
-    const els = headerEls(container);
-    const nowNarrow = tiers.tier < 2;
-    if (entry.headerAnimating && widthChanged) {
-        // 头部回放动画途中容器又变：以当前可视状态重新定向（与面板同口径）
-        flipHeader(container, entry, rectsOf(els), els, RETARGET_TIMING);
-    } else if (nowNarrow !== entry.headerNarrow && !entry.headerAnimating) {
-        flipHeader(container, entry, entry.headerRects || rectsOf(els), els);
-    }
-    entry.headerNarrow = nowNarrow;
-    // 基准位置每帧刷新（动画期间暂停，避免把变换中的位置当基准）
-    if (!entry.headerAnimating) entry.headerRects = rectsOf(els);
 }
 
 // 旋转等视口变化：CSS 档位已重估，但 ResizeObserver 可能因 iPad 视口陈旧未触发
@@ -216,11 +147,7 @@ export function initAboutStats() {
             two: null,
             panelRects: null,    // 面板上一帧基准矩形（FLIP 的 First，回放用）
             gridWidth: grid.clientWidth, // 上一次容器宽度（拖动缩放检测）
-            headerNarrow: tiers.tier < 2,
-            headerRects: null,   // 头部元素上一帧基准位置（回放用）
-            headerAnimating: false,
-            finishTimer: null,       // 列翻转收尾定时器槽位
-            headerFinishTimer: null, // 头部翻转收尾定时器槽位
+            finishTimer: null,   // 列翻转收尾定时器槽位
         };
         entry.two = tiers.tier >= 2;
         applyCols(grid, entry.two); // 立即接管列数（内联样式覆盖 CSS 媒体查询降级）

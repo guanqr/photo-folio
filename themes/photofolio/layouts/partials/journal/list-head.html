@@ -1,0 +1,13 @@
+{{/* 日誌列表類頁面（標籤索引 / 單標籤 / 歸檔）共用頁頭（2026-12-06）：
+     H1 + 可選描述 + 計數行 + 分隔線，位於頁面背景（與詳情頁 H1 同列）。
+     參數：title、description（可選）、meta（已格式化的計數文案，可選） */}}
+{{- $ctx := . -}}
+<header class="journal-head journal-list-head">
+    <h1 class="journal-title">{{ $ctx.title }}</h1>
+    {{ with $ctx.description }}<p class="journal-description">{{ . }}</p>{{ end }}
+    {{ with $ctx.meta }}
+    <div class="journal-meta">
+        <span class="journal-count page-count">{{ . }}</span>
+    </div>
+    {{ end }}
+</header>

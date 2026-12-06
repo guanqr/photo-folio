@@ -39,6 +39,16 @@ html {
 
 body {
     font-family: var(--font-body);
+    /* Amstelvar 拉丁字形轴（参考实现手调值，2026-12-03）：不写 wght，
+       font-weight 仍按样式表生效；中文回退字形不受影响 */
+    font-variation-settings:
+        'wdth' 100,
+        'opsz' 40,
+        'XOPQ' 145,
+        'YTLC' 480,
+        'YTUC' 710,
+        'YTAS' 726,
+        'YTFI' 720;
     font-size: var(--size-body);
     background-color: var(--color-bg);
     color: var(--color-text);
@@ -194,7 +204,8 @@ body {
     --transition-layout: 0.35s var(--ease-standard);    /* 尺寸/展开/轮播几何/FLIP */
     --transition-spring: 0.5s var(--ease-spring);       /* hover/按压抬升 */
     --transition-reveal: 0.6s ease;                     /* 图片/占位图/面板入场 */
-    --transition-reveal-fast: 0.4s ease;                /* 行/小元素入场 */
+    --transition-reveal-fast-duration: 0.4s;            /* 小元素入场时长（供 transition-delay 等拆用） */
+    --transition-reveal-fast: var(--transition-reveal-fast-duration) ease; /* 行/小元素入场 */
     --transition-image-reveal: 1.0s;                    /* 照片 slowFadeIn 显形/占位退场时长（2026-11-13 由 1.4s 压缩：入场整体偏长） */
     --transition-page: 0.35s var(--ease-expo);          /* 页面/菜单滑动 */
     --transition-chart: 0.4s var(--ease-chart);         /* 图表 */
@@ -211,9 +222,10 @@ body {
     --z-lightbox-pop: 10001; /* 灯箱图表说明气泡（高于箭头：气泡可能伸到箭头下方） */
     --z-skip-link: 10000;    /* 无障碍跳转链接 */
 
-    --container-width: 87.5em;
-    /* 正文底部留白单源：与页脚 margin-top 2em 合计 3.5em（与首页区块间距一致） */
-    --space-footer-gap: 1.5em;
+    --container-width: 78em; /* 全站统一内容宽度（含导航/页脚/各栏目与日誌详情） */
+    /* 正文底部留白单源：φ × 2em；与页脚 margin-top 2em 合计 φ² × 2em，
+       形成页尾比页首更大的 1 : φ 节奏（2026-12-06） */
+    --space-footer-gap: calc(var(--space-xxl) * var(--ratio-golden));
     /* 页面头与固定导航栏的间距（画廊/关于/足迹等页面统一） */
     --space-page-top: 4.5em;
 
@@ -243,7 +255,12 @@ body {
        为仅有的例外，在使用处直接声明（2026-11-15） */
     --size-heading-primary: 2.5em;
     --size-heading-secondary: 2em;
+    /* 二级区块标题（日志 h2、其他分類/系列）：比 secondary 小一档 */
+    --size-heading-sub: 1.8em;
     --size-heading-tertiary: 1.5em;
+    /* 日誌正文 H3/H4 閱讀階梯（H1 2 / h2 1.8 / h3 1.6 / h4 1.4） */
+    --size-journal-h3: 1.6em;
+    --size-journal-h4: 1.4em;
     --size-lead: 1.25em;
     --size-body: 1em;
     --size-small: 0.875em;

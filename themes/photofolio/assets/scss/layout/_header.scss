@@ -210,7 +210,19 @@
             height: var(--icon-sm);
             margin-right: var(--space-xs); /* 图标与文字间距 */
             flex: none;
+
+            /* 摄影机图标描边贴着 24×24 视口右缘，默认 overflow:hidden 会裁掉
+               半个描边（直观是图标右侧被遮挡）；放出视口让描边完整（2026-12-06） */
+            svg {
+                overflow: visible;
+            }
         }
+    }
+
+    /* 最后一项（關於）的下拉面板右对齐：导航贴近窗口右缘时不超出视口 */
+    > ul > li:last-child .nav-dropdown {
+        left: auto;
+        right: 0;
     }
 
     .has-dropdown {

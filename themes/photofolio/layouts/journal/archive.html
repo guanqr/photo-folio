@@ -1,0 +1,19 @@
+{{/* 日誌列表（/journal/；2026-12-06）：
+     按年份分組的緊湊時間線（月日 + 標題），與日誌詳情頁共用年份標題；
+     年份標題復用 .journal-year 的錨點/生肖與滾動揭示。 */}}
+{{ define "main" }}
+{{ $entries := where site.RegularPages "Section" "journal" }}
+{{ range $entries }}{{ if .Date.IsZero }}{{ errorf "%s" (i18n "error_journal_date_missing" (dict "Title" .Title)) }}{{ end }}{{ end }}
+<section class="journal-list-page journal-shell">
+    <div class="container journal-layout">
+        <div class="journal-list-main">
+            {{ partial "journal/list-head.html" (dict "title" .Title "description" .Params.description "meta" (i18n "journal_count" (dict "Count" (len $entries)))) }}
+            {{ if $entries }}
+                {{ partial "journal/archive-list.html" (dict "pages" $entries) }}
+            {{ else }}
+                {{ partial "components/empty-state.html" (dict "icon" "calendar" "titleKey" "no_journal_entries") }}
+            {{ end }}
+        </div>
+    </div>
+</section>
+{{ end }}

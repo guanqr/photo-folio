@@ -8,7 +8,8 @@
 .footprint-layout {
     max-width: var(--container-width);
     margin: 0 auto;
-    padding: var(--space-xxl) var(--space-md) var(--space-footer-gap); /* 顶部与页头分隔线留空隙；底部与页脚间距统一（--space-footer-gap）；横向与窄屏一致 */
+    /* 顶部与全站页头统一：φ × 2em；底部与页脚间距统一；横向与窄屏一致 */
+    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
 
     .footprint-map-section {
         padding: 0;
@@ -205,29 +206,6 @@
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
-    }
-}
-
-.footprint-map-legend {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-xs);
-    margin-top: var(--space-xxl); /* 与地图的间距（宽窄屏一致） */
-    margin-bottom: 0; /* 底部留白由 .footprint-layout 的 padding 提供 */
-    font-family: var(--font-meta);
-    font-size: var(--size-small);
-    letter-spacing: 0.15em;
-    color: var(--color-text-muted);
-    transition: color var(--transition-fade);
-
-    .legend-dot {
-        width: 0.625em; /* style-lint-ignore：图例圆点尺寸 */
-        height: 0.625em; /* style-lint-ignore：图例圆点尺寸 */
-        border-radius: 50%;
-        background: var(--color-accent);
-        box-shadow: 0 0 0.6em var(--color-accent-subtle);
-        transition: background-color var(--transition-fade);
     }
 }
 

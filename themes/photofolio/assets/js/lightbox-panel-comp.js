@@ -41,14 +41,14 @@ function releaseHold(drawer, panelDetails) {
 }
 
 export function createPanelCenterComp({
-    panel, panelDetails, caption, tagsEl, drawer,
+    panel, panelDetails, caption, tagsEl, journalLink, drawer,
     slideTransition = 'var(--transition-reveal)'
 }) {
     if (!panel || !panelDetails) {
         return { begin: () => 0, finish() {}, cancel() {} };
     }
 
-    const compEls = [caption, tagsEl, panelDetails].filter(Boolean);
+    const compEls = [caption, journalLink, tagsEl, panelDetails].filter(Boolean);
     let held = false;
 
     function cancel() {

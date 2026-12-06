@@ -22,7 +22,7 @@ import { anchorWhile } from './utils.js';
 import { createPanelCenterComp } from './lightbox-panel-comp.js';
 
 export function initLightboxAnalysisControl({
-    trigger, wrap, caption, tagsEl, panelDetails, panel,
+    trigger, wrap, caption, tagsEl, journalLink, panelDetails, panel,
     reducedMotion, drawer, analyze
 }) {
     // 四项分析区块全关时模板不渲染 trigger/wrap：调用方仍会构造控制器，
@@ -34,7 +34,7 @@ export function initLightboxAnalysisControl({
     // 收起居中补偿与觀鳥圖鑑共用（见 lightbox-panel-comp.js）：标题/胶囊/
     // 详情区的 transform 下滑与翻转残余补偿都收在 helper 内，本模块只负责
     // 计算最终详情区高度并调用 begin/finish
-    const centerComp = createPanelCenterComp({ panel, panelDetails, caption, tagsEl, drawer });
+    const centerComp = createPanelCenterComp({ panel, panelDetails, caption, tagsEl, journalLink, drawer });
     // 切图/展开/重置前作废在途收起：除清除补偿 transform 外，必须同时摘掉
     // 收起收尾监听/定时器；冻结/输入挂起/顶对齐由 panel-comp 的引用计数释放，
     // 不在此直接清零（否则会提前解冻另一侧仍在进行的收起，2026-11-10 #20）

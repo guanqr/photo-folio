@@ -57,10 +57,31 @@
     }
 }
 
+/* Amstelvar 可变字体轴（拉丁字形，参考实现的手调值，2026-12-03）：
+   标题统一 wght 550 并收紧光学尺寸；中文回退字体不受这些轴影响 */
+@mixin amstelvar-title {
+    font-variation-settings:
+        'wght' 550,
+        'opsz' 30,
+        'YOPQ' 100,
+        'YTLC' 570,
+        'YTUC' 710;
+}
+
+/* 日誌年份的轴（与参考实现的 list-year 一致）：常规宽度、小光学尺寸（2026-12-03） */
+@mixin amstelvar-list-year {
+    font-variation-settings:
+        'wdth' 100,
+        'opsz' 20,
+        'YOPQ' 100,
+        'YTUC' 710;
+}
+
 /* 区块标题基类：字体栈/字重/颜色/过渡统一（home-section-title / page-others-title 共用，
    字号与间距由使用方按 h1/h2 档位声明） */
 %section-heading {
     font-family: var(--font-heading);
+    @include amstelvar-title;
     font-weight: 600;
     color: var(--color-text);
     transition: color var(--transition-fade);
@@ -136,7 +157,7 @@
     }
 }
 
-/* 详情区正文：背後的故事与觀鳥圖鑑正文共用 */
+/* 详情区正文：觀鳥圖鑑正文 */
 @mixin lightbox-detail-text {
     margin: 0;
     font-size: var(--size-small);

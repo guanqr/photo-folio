@@ -1,6 +1,7 @@
 /**
  * 导航下拉菜单（「作品」子导航）
- * - 窄屏：手风琴——点击父项展开/收起（sub-open），收起菜单时由 resetSubMenus 重置
+ * - 窄屏：手风琴——点击父项展开/收起（sub-open），同一时间只允许展开一个；
+ *   展开一个子菜单时自动收起其他已展开项；收起菜单时由 resetSubMenus 重置
  * - 桌面：hover-ready 门控悬停展开——防触屏粘性 :hover 从窄屏带到宽屏后误展开；
  *   进入宽屏时禁用门控，首次真实鼠标移动（pointermove）或键盘聚焦（focusin）后恢复
  * - 跨断点进入宽屏时自动重置展开态与门控（避免回到窄屏时菜单残留打开）
@@ -35,7 +36,9 @@ export function initNavDropdown() {
     nav.querySelectorAll('.nav-parent').forEach((el) => {
         el.addEventListener('click', () => {
             if (mqDesktop.matches && !touchOnly.matches) return; // 桌面鼠标：悬停展开，点击不处理
-            el.closest('li').classList.toggle('sub-open');
+            const li = el.closest('li');
+            if (!li.classList.contains('sub-open')) resetSubMenus(nav); // 互斥：展开新项前收起其他
+            li.classList.toggle('sub-open');
             syncExpanded(el);
         });
         // 键盘：Enter/Space 与点击同管线切换（桌面鼠标模式下点击被悬停路径
@@ -48,7 +51,9 @@ export function initNavDropdown() {
             }
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
-            el.closest('li').classList.toggle('sub-open');
+            const li = el.closest('li');
+            if (!li.classList.contains('sub-open')) resetSubMenus(nav); // 互斥：展开新项前收起其他
+            li.classList.toggle('sub-open');
             syncExpanded(el);
         });
     });

@@ -4,30 +4,19 @@
     count（计数行数字）、countId（可选：数字包 span 供筛选滚动动画，
     见 gallery-filter.js） */}}
 {{ $ctx := . }}
-<div class="gallery-header{{ if $ctx.yearMarks }} has-year-ganzhi{{ end }}">
+<div class="gallery-header">
     <div class="container">
         <h1 class="page-title">{{ $ctx.title }}</h1>
         {{ with $ctx.description }}<p class="page-description">{{ . }}</p>{{ end }}
         {{ with $ctx.countKey }}
             {{ $count := $ctx.count | default 0 }}
-            <p class="photo-count">
+            <p class="photo-count page-count">
             {{- with $ctx.countId -}}
                 {{ i18n $ctx.countKey (dict "Count" (printf "<span class=\"photo-count-num\" id=\"%s\">%d</span>" . $count)) | safeHTML }}
             {{- else -}}
                 {{ i18n $ctx.countKey (dict "Count" $count) }}
             {{- end -}}
             </p>
-        {{ end }}
-        {{/* 年份筛选的干支背景（仅全部作品页传入 yearMarks）：竖排两字、淡灰、绝对定位在标题区右侧；
-             aria-hidden——筛选状态由年份按钮的 aria-pressed 表达（2026-11-23） */}}
-        {{ with $ctx.yearMarks }}
-        <div class="gallery-year-ganzhi" id="gallery-year-ganzhi" aria-hidden="true">
-            {{ range . }}
-            <span class="gallery-year-ganzhi-item" data-year="{{ .year }}">
-                <span>{{ .stem }}</span><span>{{ .branch }}</span>
-            </span>
-            {{ end }}
-        </div>
         {{ end }}
     </div>
 </div>

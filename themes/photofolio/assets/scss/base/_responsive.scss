@@ -210,18 +210,6 @@
         }
     }
 
-    .back-to-top {
-        right: var(--space-xl);
-        width: var(--control-md);
-        height: var(--control-md);
-    }
-
-    /* 可见位置只挂 active：挂在基础规则上会压过隐藏态的 bottom:-4em、
-       入场动画退化为原地浮出 */
-    .back-to-top.active {
-        bottom: var(--space-xl);
-    }
-
     .header-actions {
         gap: var(--space-sm);
     }
@@ -235,13 +223,4 @@
         }
     }
 
-    .about-header {
-        flex-direction: column;
-        text-align: center;
-        gap: var(--space-md);
-    }
-    .about-avatar {
-        width: 5em; /* style-lint-ignore：移动端头像尺寸 */
-        height: 5em; /* style-lint-ignore：移动端头像尺寸 */
-    }
 }

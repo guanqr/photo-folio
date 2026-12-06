@@ -1,0 +1,66 @@
+{{- /* 日誌/關於本站正文图片：渲染为 figure，图注「配置符号 + 空格 + 标题」。
+       标题优先取 Markdown 图片 title，缺省回落 alt（文件名式 alt 不生成图注）。
+       符号取 hugo.toml [params].journalCaptionMark（默认 ※）；日誌與關於本站正文共用。
+
+       图片走与照片卡一致的加载策略（2026-12-06）：src 可写照片数据同款的
+       /images/... 短路径，也接受同一 imageCDN 的完整 URL——按文件名匹配照片
+       数据后经 imageCDN 管道缩放（imageSizes.journal）转 AVIF 并带 ?v= 哈希；
+       LQIP 模糊占位 + width/height 预留比例 + data-src 懒加载（lazy-load.js
+       接近视口时赋 src 并打 is-loaded）+ slowFadeIn 显形。外部图片保持普通
+       img（不重写 URL/不加占位） */ -}}
+{{- $alt := .Text -}}
+{{- $caption := .Title -}}
+{{- if not $caption -}}
+    {{- if not (findRE `(?i)\.(jpe?g|png|webp|avif)$` $alt 1) -}}
+        {{- $caption = $alt -}}
+    {{- end -}}
+{{- end -}}
+{{- $mark := site.Params.journalCaptionMark | default "※" -}}
+
+{{- $dest := .Destination -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $isSiteImage := false -}}
+{{- if strings.HasPrefix $parsed.Path "/images/" -}}
+    {{- if $parsed.Host -}}
+        {{- $cdnHost := (urls.Parse (site.Params.imageCDN | default "")).Host -}}
+        {{- if and $cdnHost (eq $parsed.Host $cdnHost) -}}
+            {{- $isSiteImage = true -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $isSiteImage = true -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $src := $dest -}}
+{{- $blurUrl := "" -}}
+{{- $imgWidth := "" -}}
+{{- $imgHeight := "" -}}
+{{- if $isSiteImage -}}
+    {{- $base := path.Base $parsed.Path -}}
+    {{- $photo := index (partialCached "utils/photo-index.html" site "index") $base -}}
+    {{- $hash := "" -}}
+    {{- with $photo -}}
+        {{- $hash = .hash | default "" -}}
+        {{- $imgWidth = .width -}}
+        {{- $imgHeight = .height -}}
+    {{- end -}}
+    {{- $cfg := site.Params.imageSizes | default dict -}}
+    {{- $journalWidth := $cfg.journal | default 1344 -}}
+    {{- $src = partial "utils/img-url-cached.html" (dict "src" $parsed.Path "site" site "hash" $hash "width" $journalWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) -}}
+    {{- $blurUrl = partial "utils/photo-blur-url.html" (dict "photo" (dict "src" $parsed.Path "hash" $hash) "site" site) -}}
+{{- end -}}
+
+{{- if in (slice "journal" "about") .Page.Section -}}
+<figure class="journal-figure">
+    {{- if $isSiteImage -}}
+    <div class="journal-figure-media"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
+        <img data-src="{{ $src }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $imgWidth }} width="{{ . }}"{{ end }}{{ with $imgHeight }} height="{{ . }}"{{ end }}>
+    </div>
+    {{- else -}}
+    <img src="{{ $dest | safeURL }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+    {{- end -}}
+    {{- with $caption }}<figcaption>{{ i18n "journal_figure_caption" (dict "Mark" $mark "Title" .) }}</figcaption>{{ end }}
+</figure>
+{{- else -}}
+<img src="{{ $src }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

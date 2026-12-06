@@ -15,7 +15,7 @@ import { createPanelCenterComp } from './lightbox-panel-comp.js';
 
 export function initLightboxBird({
     block, trigger, body, nameEl, sourceList, drawer, fallbackFocus,
-    panel, panelDetails, caption, tagsEl
+    panel, panelDetails, caption, tagsEl, journalLink
 }) {
     if (!block || !trigger || !body) return { render() {}, reset() {}, cancelAnchor() {}, cancelCenterComp() {} };
 
@@ -59,7 +59,7 @@ export function initLightboxBird({
     // 收起用 --transition-reveal-fast（0.4s），下滑同长、收尾定时器同步对齐
     //（2026-11-10 审查 #29）
     const centerComp = createPanelCenterComp({
-        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, drawer,
+        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, journalLink, drawer,
         slideTransition: 'var(--transition-reveal-fast)'
     });
     let open = false;

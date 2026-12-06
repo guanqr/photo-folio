@@ -88,15 +88,12 @@ function updateProjection(root, prNew) {
     root.style.aspectRatio = `${prNew.W} / ${prNew.H}`; // 框高由纵横比决定
 }
 
-// 旋转时布局 FLIP（地图尺寸/图例位置变化）：与卡片换行同款——
+// 旋转时布局 FLIP（地图尺寸变化）：与卡片换行同款——
 // 基准位置每帧持续刷新（动画期间暂停），RO 检测到模式翻转时从上一帧基准回放。
 // 不依赖 MQL change 事件「先于布局」的时序（不同环境下并不可靠）
 function layoutEls() {
-    // FLIP 作用于地图框/图例本身，而非容器 section
-    return [
-        document.getElementById('footprint-map'),
-        document.querySelector('.footprint-map-legend'),
-    ].filter(Boolean);
+    // FLIP 作用于地图框本身，而非容器 section
+    return [document.getElementById('footprint-map')].filter(Boolean);
 }
 
 function rectsOf(els) {

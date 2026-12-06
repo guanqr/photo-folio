@@ -1,0 +1,14 @@
+{{- /* 照片文件名 → 照片数据（同名多张保留展示顺序中的第一张）。
+       日誌正文圖片解析與燈箱日誌反查共用；页面无关，按 "index" 缓存。
+       Usage: {{ $index := partialCached "utils/photo-index.html" site "index" }} */ -}}
+{{- $index := dict -}}
+{{- range partialCached "utils/photo-sorted.html" . "display" -}}
+    {{- $photo := . -}}
+    {{- with .src -}}
+        {{- $base := path.Base . -}}
+        {{- if not (index $index $base) -}}
+            {{- $index = merge $index (dict $base $photo) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $index -}}

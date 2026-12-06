@@ -1,0 +1,15 @@
+{{- /* 日誌/關於本站正文小标题：带 id 锚点与链接图标（参考站样式：锚点在标题文字左侧，
+       默认隐藏、悬停/聚焦淡入）；锚点由 Goldmark autoHeadingIDs 生成；日誌與關於本站正文共用。
+       锚点置于标题外，避免进入标题无障碍名与多一个标题内 Tab 停靠点（2026-12-06） */ -}}
+{{- $anchor := .Anchor -}}
+{{- $useAnchor := and $anchor (in (slice "journal" "about") .Page.Section) (ge .Level 2) (le .Level 4) -}}
+{{- if $useAnchor -}}
+<div class="journal-heading-wrap journal-heading-wrap--h{{ .Level }}">
+    <a class="journal-anchor" href="#{{ $anchor }}" aria-label="{{ i18n "journal_heading_anchor" }}">
+        {{ partial "utils/icon.html" (dict "name" "link") }}
+    </a>
+    <h{{ .Level }} id="{{ $anchor }}">{{ .Text }}</h{{ .Level }}>
+</div>
+{{- else -}}
+<h{{ .Level }}{{ with $anchor }} id="{{ . }}"{{ end }}>{{ .Text }}</h{{ .Level }}>
+{{- end -}}

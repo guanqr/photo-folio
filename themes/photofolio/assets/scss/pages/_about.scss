@@ -6,15 +6,18 @@
 .about-container {
     max-width: var(--container-width); /* 与全站其他页面同宽（不再限 40em 窄栏） */
     margin: 0 auto;
-    padding: var(--space-giant) var(--space-md) var(--space-footer-gap); /* 底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
+    /* 顶部与全站内容顶统一 φ × 2em；页尾由页脚 margin-top 2em 承担 */
+    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
 }
 
-/* ===== 交错入场动画 ===== */
-.about-header {
+/* ===== 關於本站：頭像/名字/簡介居中 ===== */
+.about-profile {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--space-xxl);
-    margin-bottom: var(--space-huge);
+    gap: var(--space-xs);
+    margin-bottom: calc(var(--space-xxl) * var(--ratio-golden));
+    text-align: center;
     animation: fadeIn var(--transition-reveal) both;
 }
 
@@ -34,16 +37,12 @@
     }
 }
 
-.about-header-text {
-    flex: 1;
-    min-width: 0;
-}
-
 .about-name {
     @extend %section-heading;
-    font-size: var(--size-heading-primary);
+    /* 页面不再显示「關於本站」大标题，作者名作为 h1（2em），下方内容 h2 为 1.8em */
+    font-size: var(--size-heading-secondary);
     font-weight: 700;
-    margin-bottom: var(--space-xxs);
+    margin: 0;
 }
 
 .about-bio {
@@ -54,25 +53,25 @@
     transition: color var(--transition-fade);
 }
 
-/* ===== 拍攝檔案統計（條形圖，構建期數據、零 JS） ===== */
+/* ===== 拍攝檔案頁：共享頁頭 + 統計面板 ===== */
+.about-stats-page {
+    margin-top: var(--space-page-top);
+}
+
+.about-stats-body {
+    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
+}
+
 /* 兩列卡片、同行等高（grid 行内 stretch）；窄屏（≤768px，與全站斷點一致）切單列 */
 .about-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: var(--space-md);
     row-gap: var(--space-md); /* 上下卡片间距与列间距一致 */
-    margin-bottom: var(--space-xxxl);
 
     @media (max-width: 768px) {
         grid-template-columns: 1fr;
     }
-}
-
-.about-stats-title {
-    @extend %section-heading;
-    grid-column: 1 / -1;
-    font-size: var(--size-heading-tertiary);
-    margin: 0;
 }
 
 /* 面板错峰入场（沿用原设备区交错入场风格）；卡片样式与全站分类卡片一致 */
@@ -243,6 +242,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .about-profile,
     .stats-panel,
     .stats-bar { animation: none; }
 }

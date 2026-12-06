@@ -6,7 +6,7 @@
    点击触发行展开；开合状态跨切图保持、关闭灯箱复位（lightbox-bird.js）。
    展开后触发行隐藏、收起入口移到内容最底部（与图像分析一致）。 */
 .lightbox-bird {
-    /* 与上一块（图像分析触发行/故事块）的间距由触发行自身的 padding-top 提供，
+    /* 与上一块（图像分析触发行）的间距由触发行自身的 padding-top 提供，
        不再额外加 margin-top——否则两行文字之间会多出一大段空白 */
     &[hidden] {
         display: none;
@@ -157,7 +157,7 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 }
 
 .lightbox-bird-text {
-    /* 与「背後的故事」正文共用字号/行高/颜色（见 lightbox-detail-text mixin） */
+    /* 与图像分析正文共用字号/行高/颜色（见 lightbox-detail-text mixin） */
     @include lightbox-detail-text;
 }
 

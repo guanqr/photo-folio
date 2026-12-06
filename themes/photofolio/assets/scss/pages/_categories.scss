@@ -6,7 +6,7 @@
 .home-section {
     /* 顶部间距 = 页脚 margin-top（2em）+ 底部留白（1.5em），与页面底端节奏一致 */
     margin-top: calc(var(--space-xxl) + var(--space-xl));
-    padding-bottom: var(--space-footer-gap); /* 与页脚 margin-top 2em 合计 3.5em（--space-footer-gap），底部间距与区间距一致 */
+    padding-bottom: var(--space-footer-gap); /* φ×2em + 页脚 margin-top 2em = 页尾 φ²×2em */
 }
 
 /* 区块标题行：标题在左、「查看全部」胶囊在右；上下留白一致（各 1.25em，2026-11-26

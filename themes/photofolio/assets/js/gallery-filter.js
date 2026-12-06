@@ -77,36 +77,6 @@ export function initGalleryFilter() {
         return b && b.dataset.value ? b.textContent : '';
     };
 
-    /* 页头年份干支背景：仅数值年份显示对应条目；「全部」与 before-* 合并档隐藏。
-       条目由模板按年份预渲染，这里只切 is-visible（CSS 负责淡入/交叉淡入）。
-       隐藏方向先加 is-leaving 淡出、保留 is-visible——篆书字体随 is-visible 撤销
-       会提前回落宋体，淡出过程中出现字体闪变（2026-12-01） */
-    const yearGanzhi = document.getElementById('gallery-year-ganzhi');
-    const yearGanzhiItems = yearGanzhi
-        ? Array.from(yearGanzhi.querySelectorAll('.gallery-year-ganzhi-item'))
-        : [];
-    let yearGanzhiLeaveTimer = 0;
-    const syncYearGanzhi = (year) => {
-        if (!yearGanzhi) return;
-        const item = /^\d{4}$/.test(year)
-            ? (yearGanzhiItems.find((el) => el.dataset.year === year) || null)
-            : null;
-        yearGanzhiItems.forEach((el) => el.classList.toggle('is-visible', el === item));
-        window.clearTimeout(yearGanzhiLeaveTimer);
-        if (item || !yearGanzhi.classList.contains('is-visible')) {
-            yearGanzhi.classList.remove('is-leaving');
-            yearGanzhi.classList.toggle('is-visible', !!item);
-            return;
-        }
-        // 淡出期间保留 is-visible，过渡结束再整体撤销；时长取计算值，
-        // 与 CSS --transition-fade 同源（减弱动态时为 0，随即撤销）
-        yearGanzhi.classList.add('is-leaving');
-        const fade = parseFloat(getComputedStyle(yearGanzhi).transitionDuration) || 0;
-        yearGanzhiLeaveTimer = window.setTimeout(() => {
-            yearGanzhi.classList.remove('is-visible', 'is-leaving');
-        }, fade * 1000 + 50);
-    };
-
     const activate = (group, btn) => {
         group.querySelectorAll('button').forEach((b) => {
             const on = b === btn;
@@ -164,7 +134,6 @@ export function initGalleryFilter() {
         // 每轮筛选只解析一次各维度值（避免在匹配谓词中逐项重复查询 DOM）
         const scope = valueOf('scope');
         const year = valueOf('year');
-        syncYearGanzhi(year);
         // 合并档按数值区间匹配；普通年份仍精确相等（分界年由模板写入 token）
         const yearCutoff = year.startsWith(YEAR_BUCKET_PREFIX)
             ? parseInt(year.slice(YEAR_BUCKET_PREFIX.length), 10) || 0
