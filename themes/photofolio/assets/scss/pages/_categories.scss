@@ -92,6 +92,8 @@
     position: relative;
     display: block;
     aspect-ratio: 3 / 2;
+    /* 流體排版的查詢容器：資訊層的 cqi 以單卡寬度為基準，不再讀視口寬度 */
+    container-type: inline-size;
     border-radius: var(--radius-xs);
     overflow: hidden;
     transition:
@@ -128,45 +130,18 @@
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
         /* 流体排版：下限 = 瀑布流悬停信息（标题/地点小字与内边距），
-           上限 = 分类卡原有宽屏设计；500–1000px 线性过渡，两端由 clamp 钳制。
+           上限 = 分类卡原有宽屏设计；以单卡宽度为基准（cqi = 卡片宽度的 1%），
+           约 384px 宽卡取上限，更窄的卡片自然钳制在下限。
            下限：title --size-small / count --size-meta；padding space-xl/sm/xs；
            gap space-xxs。上限：title --size-lead / count --size-small；
            padding space-xxl/lg/sm；gap space-xs（2026-12-07） */
-        --category-title-size: clamp(
-            var(--size-small),
-            calc(var(--size-small) + (100vw - 500px) * 0.011733),
-            var(--size-lead)
-        );
-        --category-count-size: clamp(
-            var(--size-meta),
-            calc(var(--size-meta) + (100vw - 500px) * 0.004444),
-            var(--size-small)
-        );
-        --category-pad-top: clamp(
-            var(--space-xl),
-            calc(var(--space-xl) + (100vw - 500px) * 0.009216),
-            var(--space-xxl)
-        );
-        --category-pad-side: clamp(
-            var(--space-sm),
-            calc(var(--space-sm) + (100vw - 500px) * 0.0144),
-            var(--space-lg)
-        );
-        --category-pad-bottom: clamp(
-            var(--space-xs),
-            calc(var(--space-xs) + (100vw - 500px) * 0.008),
-            var(--space-sm)
-        );
-        --category-row-gap: clamp(
-            var(--space-xxs),
-            calc(var(--space-xxs) + (100vw - 500px) * 0.008),
-            var(--space-xs)
-        );
-        --category-col-gap: clamp(
-            var(--space-xs),
-            calc(var(--space-xs) + (100vw - 500px) * 0.008),
-            var(--space-sm)
-        );
+        --category-title-size: clamp(var(--size-small), 5cqi, var(--size-lead));
+        --category-count-size: clamp(var(--size-meta), 3.4722cqi, var(--size-small));
+        --category-pad-top: clamp(var(--space-xl), 7.2cqi, var(--space-xxl));
+        --category-pad-side: clamp(var(--space-sm), 5cqi, var(--space-lg));
+        --category-pad-bottom: clamp(var(--space-xs), 3.125cqi, var(--space-sm));
+        --category-row-gap: clamp(var(--space-xxs), 2.0833cqi, var(--space-xs));
+        --category-col-gap: clamp(var(--space-xs), 3.125cqi, var(--space-sm));
         gap: var(--category-row-gap) var(--category-col-gap);
         padding: var(--category-pad-top) var(--category-pad-side) var(--category-pad-bottom);
         background: var(--photo-hover-overlay);

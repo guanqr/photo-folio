@@ -118,7 +118,7 @@ url = "https://example.com/source"
 - **分类卡片网格**（`categories-grid`）位于轮播图下方、下拉后可见：滚动进入视口时交错渐入（60ms/张）
 - 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（叠字样式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
-- **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距为流体排版——500px 以下取瀑布流悬停信息下限（标题 `--size-small`、张数 `--size-meta`、内边距 `space-xl/sm/xs`），1000px 以上取分类卡原宽屏上限（`--size-lead/small`、`space-xxl/lg/sm`），中间按视口线性过渡
+- **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距为流体排版——以单卡宽度为基准（容器查询 `cqi`，不再读视口宽度）：窄卡钳制在瀑布流悬停信息下限（标题 `--size-small`、张数 `--size-meta`、内边距 `space-xl/sm/xs`），约 384px 宽卡到达分类卡原宽屏上限（`--size-lead/small`、`space-xxl/lg/sm`）
 - **首页分类/系列区块卡片上限**：宽屏（>1000，3 列）只显示前 3 张、两列区间（501–1000）前 4 张、单列区间（≤500）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML，无 JS 依赖、同时移出 Tab 序与读屏；选择器只作用于 `.home-section`，目录页同用 `.grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
 
 ### 2. 歸檔 `/archives/` 及分类页 `/scenery/` 等
