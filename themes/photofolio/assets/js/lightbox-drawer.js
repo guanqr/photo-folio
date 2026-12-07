@@ -13,7 +13,7 @@
  * 早退，旧手势惯性尾不接管在途回滚/抽屉 level。
  */
 import { prefersReducedMotion } from './utils.js';
-import { BP_LIGHTBOX_NARROW, BP_DESKTOP_MIN } from './breakpoints.js';
+import { BP_LIGHTBOX_NARROW } from './breakpoints.js';
 
 export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle, metaEl, dirVerdict, reservedBottom }) {
     const narrowMedia = window.matchMedia(`(max-width: ${BP_LIGHTBOX_NARROW}px)`);
@@ -78,7 +78,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
 
     function apply(px, animate) {
         panelDetails.style.transition = animate
-            ? 'max-height var(--transition-reveal-fast), opacity var(--transition-fade)'
+            ? 'max-height var(--transition-reveal-fast), opacity var(--transition)'
             : 'none';
         panelDetails.style.maxHeight = px + 'px';
         // 溢出始终 hidden（窄屏滚动完全由手势/滚轮模型接管，程序化 scrollTop 不受影响）——
@@ -312,29 +312,11 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         updateArrowState();
     }
 
-    // 断点切换入场动画类的收尾：动画用 fill: both，类若常驻，动画值会一直
-    // 覆盖面板/图片区的 opacity/transform——缩放时面板的 opacity 0/1 被动画值
+    // 图片区断点切换动画类的收尾：动画用 fill: both，类若常驻，动画值会一直
+    // 覆盖图片区的 opacity/transform——缩放时图片区的 opacity 0/1 被动画值
     // 压住、淡出淡入失效（2026-11-09）。动画结束后按类名摘除，下一次切换再重挂。
+    // 面板本身不再播放断点动画（见 _lightbox-core.scss），768px 内层切换无动画。
     let layoutSwitchTimer = null;
-    let innerLayoutSwitchTimer = null;
-
-    // 窄屏抽屉内的双列↔单列转换（768px 边界）：面板轻量淡入滑动柔化内部重排跳变；
-    // 高度重测由 resize 处理器覆盖（媒体查询变化伴随 window resize）；
-    // 768 = BP_DESKTOP_MIN - 1（与全站窄屏上限严格互补，经单源推导不写死）
-    const singleColMedia = window.matchMedia(`(max-width: ${BP_DESKTOP_MIN - 1}px)`);
-    singleColMedia.addEventListener('change', () => {
-        if (!lightbox.classList.contains('active')) return;
-        if (isFullscreen()) return; // 隐藏态（display:none）不做入场动画
-        if (isZoomed()) return; // 缩放中面板 visibility:hidden：跳过只为柔化可见布局的动画
-        lightbox.classList.remove('is-layout-switching-inner');
-        void lightbox.offsetWidth; // 强制回流，重新触发动画
-        lightbox.classList.add('is-layout-switching-inner');
-        clearTimeout(innerLayoutSwitchTimer);
-        innerLayoutSwitchTimer = setTimeout(() => {
-            innerLayoutSwitchTimer = null;
-            lightbox.classList.remove('is-layout-switching-inner');
-        }, layoutAnimMs('--layout-switch-inner-duration', 400));
-    });
 
     // 灯箱打开期间跨断点：进窄屏重置抽屉、回宽屏清除内联样式恢复桌面布局；
     // 面板触发一次淡入动画柔化布局跳变（prefers-reduced-motion 时由 CSS 关闭）

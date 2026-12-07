@@ -1,7 +1,8 @@
 ﻿{{- /* Lightbox 壳分块：由 lightbox-shell.html 调用（结构拆分，渲染结果不变；2026-11-15） */ -}}
 {{- $birdRegistry := .birdRegistry -}}
-                        {{/* 觀鳥圖鑑：仅带 species 的照片显示；空 slot 恒为详情区末子块，
-                            让「末子块 auto 边距」居中规则无需改动（块隐藏时 slot 高度为 0） */}}
+                        {{/* 觀鳥圖鑑：仅带 species 的照片显示；空 slot 恒存在于详情区
+                            （其后为日誌引用 slot），块隐藏时 slot 高度为 0，保持
+                            「末子块 auto 边距」居中规则无需改动 */}}
                         <div class="lightbox-bird-slot" id="lightbox-bird-slot">
                             <div class="lightbox-bird-slot-inner">
                             <section class="lightbox-bird" id="lightbox-bird" hidden>

@@ -6,7 +6,7 @@
  *   进入宽屏时禁用门控，首次真实鼠标移动（pointermove）或键盘聚焦（focusin）后恢复
  * - 跨断点进入宽屏时自动重置展开态与门控（避免回到窄屏时菜单残留打开）
  */
-import { BP_DESKTOP_MIN } from './breakpoints.js';
+import { BP_DESKTOP_MIN, onOrientationChange } from './breakpoints.js';
 
 // 待命恢复 hover-ready 的监听：pointermove/focusin 共用 AbortController，
 // 任一触发即作废另一个，跨断点不残留 once 监听（旧写法只把变量置空，
@@ -32,14 +32,30 @@ export function initNavDropdown() {
         parent.setAttribute('aria-expanded', li.classList.contains('sub-open') ? 'true' : 'false');
     };
 
+    // 窄屏手风琴展开高度：读内容真实高度写入 --nav-dropdown-h，取代固定的
+    // 10em 上限（子项增减/换行都自适应；2026-12-07）
+    const measurePanel = (li) => {
+        const dropdown = li.querySelector(':scope > .nav-dropdown');
+        const inner = dropdown && dropdown.querySelector('.nav-dropdown-inner');
+        if (!dropdown || !inner) return;
+        dropdown.style.setProperty('--nav-dropdown-h', `${inner.scrollHeight}px`);
+    };
+
+    const toggleSubMenu = (el) => {
+        const li = el.closest('li');
+        if (!li.classList.contains('sub-open')) {
+            resetSubMenus(nav); // 互斥：展开新项前收起其他
+            measurePanel(li); // 先量高度再展开，max-height 过渡有终点
+        }
+        li.classList.toggle('sub-open');
+        syncExpanded(el);
+    };
+
     // 窄屏手风琴 / 触屏桌面点击：切换子导航展开态
     nav.querySelectorAll('.nav-parent').forEach((el) => {
         el.addEventListener('click', () => {
             if (mqDesktop.matches && !touchOnly.matches) return; // 桌面鼠标：悬停展开，点击不处理
-            const li = el.closest('li');
-            if (!li.classList.contains('sub-open')) resetSubMenus(nav); // 互斥：展开新项前收起其他
-            li.classList.toggle('sub-open');
-            syncExpanded(el);
+            toggleSubMenu(el);
         });
         // 键盘：Enter/Space 与点击同管线切换（桌面鼠标模式下点击被悬停路径
         // 接管、键盘仍需可用），Escape 收起并保持焦点在父项
@@ -51,12 +67,16 @@ export function initNavDropdown() {
             }
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
-            const li = el.closest('li');
-            if (!li.classList.contains('sub-open')) resetSubMenus(nav); // 互斥：展开新项前收起其他
-            li.classList.toggle('sub-open');
-            syncExpanded(el);
+            toggleSubMenu(el);
         });
     });
+
+    // 视口/方向变化后重测已展开项（换行或字号变化会改变内容高度）
+    const remeasureOpen = () => {
+        nav.querySelectorAll('.has-dropdown.sub-open').forEach(measurePanel);
+    };
+    window.addEventListener('resize', remeasureOpen);
+    onOrientationChange(remeasureOpen);
 
     // 焦点进出同步 aria-expanded（span 聚焦 → :focus-within 展开；焦点在
     // span 与子链接之间移动不算收起）

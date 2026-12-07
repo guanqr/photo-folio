@@ -10,15 +10,19 @@
  *   无跨层状态可翻转，快速连切/关闭重开不会串层
  * - 层栈（数组/剪枝定时/全清）与辉光层共用 createLayerStack 工具
  */
-import { isImageReady, createLayerStack } from './utils.js';
+import { isImageReady, createLayerStack, prefersReducedMotion } from './utils.js';
 
-export function initLightboxBackdrop({ container, insertBefore, reducedMotion }) {
+export function initLightboxBackdrop({ container, insertBefore }) {
+    const reducedMotion = prefersReducedMotion();
     const BACKDROP_MS = reducedMotion ? 0 : 700;
     const backdropTransition = reducedMotion
         ? 'opacity 0s'
         : `opacity ${BACKDROP_MS}ms var(--ease-standard)`;
     const backdropStack = createLayerStack(BACKDROP_MS + 50);
     const backdropLayers = backdropStack.layers;
+    // 层的 shown/stale 状态用 WeakSet 管理，不写元素下划线属性（2026-12-07）
+    const shownLayers = new WeakSet();
+    const staleLayers = new WeakSet();
 
     const createBackdropEl = () => {
         const el = document.createElement('img');
@@ -41,14 +45,14 @@ export function initLightboxBackdrop({ container, insertBefore, reducedMotion })
         el.src = src;
         el.offsetHeight; // 强制 reflow：让 opacity 走 CSS 过渡淡入
         el.style.opacity = '1';
-        el._shown = true;
+        shownLayers.add(el);
         backdropLayers.push(el);
     }
 
     // 切图（主图就绪后由调用方触发）：旧层淡出 0.7s、新层就绪后淡入 0.7s——
     // 未就绪期间调用方已先 fadeOut 到黑，此处从黑淡入新层；
     // 新层加载失败时丢弃该层并让上一层淡回显示。
-    // 层模型为裸元素数组（最新层即数组末位），唯一状态标志是元素的 _shown
+    // 层模型为裸元素数组（最新层即数组末位），唯一状态标志是 shown 集合
     // （是否已完成过淡入）——show 守卫 = 「仍是最新层且未显示过」，被更新的
     // 切换取代或已被剪枝的层自然失效
     // 主图未就绪：只把现有层淡化到黑，不创建/加载新层——新层等主图就绪后
@@ -59,7 +63,7 @@ export function initLightboxBackdrop({ container, insertBefore, reducedMotion })
         backdropLayers.forEach((layerEl) => {
             // 作废仍在加载的层的 show：否则主图未就绪期间旧的 load 完成后
             // 会把上一张背景从黑场重新淡回（2026-11-10 审查 #21）
-            layerEl._stale = true;
+            staleLayers.add(layerEl);
             layerEl.style.transition = backdropTransition;
             layerEl.style.opacity = '0';
         });
@@ -77,8 +81,8 @@ export function initLightboxBackdrop({ container, insertBefore, reducedMotion })
         const show = () => {
             // 守卫：已被更新的切换取代（不再是末位）、已被 fadeOut 作废、或已
             // 显示过（首开/同步 complete 路径）则不再执行——被剪枝的层同样不在数组中
-            if (el._stale || el._shown || backdropLayers[backdropLayers.length - 1] !== el) return;
-            el._shown = true;
+            if (staleLayers.has(el) || shownLayers.has(el) || backdropLayers[backdropLayers.length - 1] !== el) return;
+            shownLayers.add(el);
             // 强制 reflow 让 opacity 0 先生效：缓存图 complete 同步为真时（同一帧内
             // 0→1 变化不触发过渡）同样走 0.7s 淡入
             el.offsetHeight;
@@ -99,7 +103,7 @@ export function initLightboxBackdrop({ container, insertBefore, reducedMotion })
                     // 仍挂在元素上——此时它已成为最新层、守卫放行，解码完成后
                     // 自然走 show 的淡入与剪枝，无需在这里重复触发
                     const prev = backdropLayers[backdropLayers.length - 1];
-                    if (prev && prev._shown) {
+                    if (prev && shownLayers.has(prev)) {
                         prev.style.transition = backdropTransition;
                         prev.style.opacity = '1';
                         backdropStack.schedulePrune();

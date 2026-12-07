@@ -5,7 +5,7 @@
 ## 布局实现
 
 ### 架构
-- **两端对齐行布局（自然行高，零裁切）**：行高 = (行宽 − 间距 − 边框) / 宽高比之和，由本行照片内容自然决定、恰好铺满容器；唯一实现为 `masonry-layout.js` 的 `rowHeight()`（纯函数，masonry.js 引入）
+- **两端对齐行布局（自然行高，零裁切）**：行高 = (行宽 − 间距 − 边框) / 宽高比之和，由本行照片内容自然决定、恰好铺满容器；唯一实现为 `masonry-layout.js` 的 `rowHeight()`（纯函数，masonry.js 与 masonry-flip.js 引入）
 - 布局容器 `.masonry-grid`：初始化后加 `.is-virtual`（`position: relative; display: block`，高度由 JS 设为行计划总高），**每个引擎行一个显式绝对定位 `.masonry-row` 容器**（`display: flex`，水平 gap 0.5em，`top` 取计划位置）——引擎行 = 视觉行；`.masonry-item` 行内左→右 = 展示顺序（分片内新→旧，手动调序优先）
 - 行高参考值：以「每行 N 张 3:2 宽幅照片（长边 3、宽边 2）」反推；**档位由 CSS 变量驱动**（`--layout-tier` 基础档位，`--layout-tier-exit` 为已越过的最高出口档位；升档需 exitTier > 当前档位、降档按基础档位立即生效）：**≤500px 每行 1–2 张**（3:2 横构图独占一行；正方形只与竖构图并排，与横构图/正方形分行；竖构图绝不落单、与相邻照片同行；尾行竖构图并入前一张横构图）、501–768px 每行 2 张基准、769–1000px 每行 3 张基准、>1000px 每行 4 张基准
 - 照片间距 `gap: 0.5em`，全断点统一（JS 读取计算后的 columnGap/rowGap 并缓存——**勿硬编码回退值**）
@@ -19,7 +19,7 @@
 - 网格图片 `max-width: none`（宽度由 JS 精确给定，避免 flex 循环尺寸依赖）；img 引用缓存于 item 上（resize 逐帧避免子树查询）
 
 ### 加载策略（整页容器 + 渐进加载）
-- **整组行计划 + 完整页面高度**：初始化按 `width/height` 与当前宽度一次算完整组行计划（`_planItems` / `_plan`）与每行 top（`_rowLayout`），网格高度设为总高——滚动条长度从一开始就覆盖全部照片，可直接拖到底
+- **整组行计划 + 完整页面高度**：初始化按 `width/height` 与当前宽度一次算完整组行计划（`planItems` / `plan`）与每行 top（`rowLayout`），网格高度设为总高——滚动条长度从一开始就覆盖全部照片，可直接拖到底
 - **初始化前两行占位**：baseof/SPA 换页给网格加 `is-masonry-pending`，按当前档位以 `aspect-ratio` 预留两行 3:2 照片高度（4/3/2/1 列 → `3/1`、`9/4`、`3/2`、`3/4`）；masonry-ready 或 4s 兜底后移除。用于避免空网格高度 0 把页尾 `page-others` 标题顶进视口；不隐藏 page-others，保持其原有懒加载/淡入；无 JS 时无该标记
 - **首屏只揭示可见窗口**：`initialRowCount` 累计行高到当前可见高度即停，不额外预载；网格在首屏下方时初始为 0，滚近后由补载逻辑处理。首屏行进入串行渲染队列，一次只建立一行（图片请求与入场都逐行）；行容器绝对定位（`.masonry-grid.is-virtual`，`top` 取计划位置）
 - **刷新恢复滚动位置**：网格顶部已在视口上方时，首屏只揭示当前视口内的行并逐行建立（不从顶部前缀开始，避免恢复位置走 instant 分支而无动画）
@@ -27,16 +27,16 @@
 - **首行 LCP 预载**：`[params.grid].lcpPreload`（默认 4）把前 N 张卡片的 `img` 在 HTML 里直接写 `src`（仍保留 `data-src` 供灯箱/懒载），首张 `fetchpriority=high`；preload scanner 不再等 defer bundle 执行才看到图片，`0` 关闭
 - **跳到未渲染区域只补视口内的行**：拖滚动条越过已渲染内容时只把视口内的行加入队列；队列一次只建立一行（图片请求与入场都逐行），不把中间空档全部加载
 - **已渲染行保留**：滚过的行不回收（滚回不闪）；行内逐张 60ms 淡入，图片未到时由 LQIP 模糊底图占位
-- **筛选重启 / 深链稳定**：`restartMasonryGrid` 重建整组行计划与页面高度（120ms 淡出衔接），按当前视口揭示后交回逐行补载；`grid._restartPromise` 在重启完成后释放，`?p=` 深链等待稳定后直接渲染目标所在行（instant）、滚入视口打开，目标不在筛选集合时静默放弃；SPA 换页清理未执行的筛选重启定时器
+- **筛选重启 / 深链稳定**：`restartMasonryGrid`（`masonry-filter.js`）重建整组行计划与页面高度（120ms 淡出衔接），按当前视口揭示后交回逐行补载；`restartPromise`（`masonry-state.js`）在重启完成后释放，`?p=` 深链等待稳定后直接渲染目标所在行（instant）、滚入视口打开，目标不在筛选集合时静默放弃；SPA 换页清理未执行的筛选重启定时器
 - **模糊占位（LQIP）**：每张卡片经 `--photo-blur` 注入 OSS 端生成的低清占位图（`placeholder` 宽 64px WebP、服务端烘焙高斯模糊、体积很小，带照片内容哈希随换图更新；URL 构造唯一实现 `utils/photo-blur-url.html`，photo-card 使用），由 `.photo-wrapper::before` 独立伪元素承载并 `filter: grayscale(1)` 转黑白，铺在 `.photo-wrapper` 底层；主图未就绪时透明并带全灰/压暗，加载完成（`is-loaded`）后播放一次 `@keyframes slowFadeIn` 1.4s——0→15% 快速浮现并带 blur(1.25em→0.625em) 与 brightness(2) 过曝辉光，15%→100% 缓慢去模糊、降回正常亮度并完成灰度→全彩（缓存命中的图片也能可靠播放，不受 `display:none` 揭示同帧加类影响；不做缩放）；占位层同步 1.4s 退场（`:has` 感知 is-loaded），形成「黑白低清 → 过曝辉光 → 彩色清晰」的慢速入场，不做双图长时间叠影。占位图仅在卡片进入渲染时请求（`display:none` 的隐藏作品不预取），占位图层的 `grayscale` 不涉及主图、也不叠模糊滤镜（模糊在服务端完成，避免并发栅格化尖峰）；尺寸/质量/模糊半径见 `[params.imageSizes]` 的 `placeholder` / `placeholderQuality` / `placeholderBlur`；无 CDN 或 `src` 为绝对 URL 时不生成占位（`img-url` 对绝对 URL 原样返回，占位会退化成全尺寸原图）
 - **SPA 换页监听器清理**：masonry 的 ResizeObserver、窗口滚动监听、筛选的窗口 resize 监听必须模块级单例（只挂一次）或初始化时断开旧的；窗口监听读取当前文档中的网格，换页后自动作用于新网格
 
 ### resize
-- **同档位冻结缩放**：同档位内行成员冻结，只按新宽度重算行高、行容器 top 与图片尺寸，布局实时跟随；跨档位（带滞回）重新规划整组行并做 **FLIP**（对视口内已渲染卡片记录旧矩形 → 重排 → Invert → Play，0.35s 标准缓出）——同时记录视口内最上方已渲染照片的视口偏移，重排后滚动补偿回原位，内容不跳动；新进入视口的卡片按旧行计划矩形参与 FLIP（从原布局位置移入，而非淡入）；重建前可见、重排后落入视口外的卡片临时渲染其新行参与 FLIP，动画结束后收回隐藏池；`prefers-reduced-motion` 跳过全部动画
+- **同档位冻结缩放**：同档位内行成员冻结，只按新宽度重算行高、行容器 top 与图片尺寸，布局实时跟随；跨档位（带滞回）重新规划整组行并做 **FLIP**（`masonry-flip.js`；对视口内已渲染卡片记录旧矩形 → 重排 → Invert → Play，0.35s 标准缓出）——同时记录视口内最上方已渲染照片的视口偏移，重排后滚动补偿回原位，内容不跳动；新进入视口的卡片按旧行计划矩形参与 FLIP（从原布局位置移入，而非淡入）；重建前可见、重排后落入视口外的卡片临时渲染其新行参与 FLIP，动画结束后收回隐藏池；`prefers-reduced-motion` 跳过全部动画
 - **rAF 逐帧重排（无 debounce）**：每帧最多执行一次；宽度/档位未变但视口高度变化（全屏/F11/拖高窗口）时仍按新视口补行；跨档位重建后按视口补行（instant），再交回逐行补载
 
 ### 照片卡片
-- `.photo-card`：圆角（`--radius-image`，0.25em / 4px；分类/系列大卡用 `--radius-sm` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
+- `.photo-card`：圆角（`--radius-xs`，0.25em / 4px；分类/系列大卡用 `--radius-sm` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
 - `.photo-wrapper`：统一 div 容器，`position: relative`，`overflow: hidden`
 - **卡片悬停显示标题 + 「地点 · 日期」两行小字**（地点取 `photo.location`、日期沿用 i18n 完整日期，空项自动省略；触屏无悬停）；标题与完整元信息（地点/分类/日期/EXIF）经 `.photo-card` 的 `data-title` / `data-place` / `data-category` / `data-date` / `data-focus` / `data-aperture` / `data-shutter` / `data-iso` / `data-camera` / `data-lens` 传给灯箱（不再使用 `data-exif` 聚合属性）
 - 所有照片（含组照封面与内页）均为普通卡片，点击触发 Lightbox；点击委托守卫排除 `<a>` 内元素（卡片内部不再有系列链接）
@@ -45,7 +45,7 @@
 
 ## 排布算法（公式与分行）
 
-瀑布流是本站的核心排版：照片保持自身宽高比，不拉伸、不裁切；每一完整行恰好铺满容器宽度（末行单独处理，见下），行高由本行照片内容自然决定，并围绕参考行高波动。实现集中在 `themes/photofolio/assets/js/masonry.js`，以下是完整计算口径。
+瀑布流是本站的核心排版：照片保持自身宽高比，不拉伸、不裁切；每一完整行恰好铺满容器宽度（末行单独处理，见下），行高由本行照片内容自然决定，并围绕参考行高波动。实现集中在 `themes/photofolio/assets/js/masonry.js`（编排）与 `masonry-flip.js` / `masonry-filter.js`（跨档动画 / 筛选重启）、`masonry-layout.js`（纯数学）、`masonry-state.js`（网格状态单源，WeakMap 按网格隔离），以下是完整计算口径。
 
 ### 输入与常量
 
@@ -110,8 +110,9 @@
 - 汉堡按钮：`visibility + opacity` 替代 `display:none`（0.3s 淡入淡出）
 - 菜单动画：JS 点击时动态注入 `transition`，`transitionend` 后清除
 - 断点跨越时不设过渡，防止闪烁；**跨断点切换为抽屉式且同步**：宽→窄文字整块向右滑出、在内容右缘（= 最右侧汉堡图标右缘）裁切，汉堡与文字**同时淡入**（不再延迟到文字消失后），明暗主题按钮同步右移；窄→宽文字滑回、汉堡以绝对定位同时淡出（不占布局）、主题按钮同步左移；文字不做透明度淡出
+- 窄屏子菜单（手风琴）：展开高度由 `nav-dropdown.js` 实测 `.nav-dropdown-inner.scrollHeight` 写入 `--nav-dropdown-h`，CSS `max-height` 引用该变量；`resize` / `orientationchange` 时对已展开项重测，不设固定 `10em` 上限
 - 菜单文字左侧显示图标（`hugo.toml` 中 `[menu.main.params]` 配置 `icon`），宽屏隐藏，窄屏可见
-- 图标 `--icon-sm`（0.875em），`translateY(-0.05em)` 微调对齐文字；下划线在 `.nav-text` 上，不涉及图标
+- 图标 `--icon-sm`（1/1.2 ≈ 0.833em），`translateY(-0.05em)` 微调对齐文字；下划线在 `.nav-text` 上，不涉及图标
 
 ---
 
@@ -136,6 +137,6 @@
 | 769–1000px | 每行 3 张（3:2 基准） | 水平菜单 |
 | >1000px | 每行 4 张（3:2 基准） | 水平菜单 |
 
-- 档位命名与滞回：`--layout-tier` 取 xs（≤500）/ sm（501–768）/ md（769–1000）/ lg（>1000）；升档需越过 520/788/1020（CSS `--layout-tier-exit`），降档按 500/768/1000（`--layout-tier`）；JS 只读变量并映射为数值等级比较
+- 档位命名与滞回：`--layout-tier` 取 xs（≤500）/ sm（501–768）/ md（769–1000）/ lg（>1000）；升档需越过 520/788/1020（CSS `--layout-tier-exit`），降档按 500/768/1000（`--layout-tier`）；JS 只读变量并映射为数值等级比较；CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、CSS 查询与出口 +20px 滞回
 - 间距全断点统一 0.5em；≤768px 容器 padding 缩小为 1em
 

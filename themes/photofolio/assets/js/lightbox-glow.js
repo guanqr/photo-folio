@@ -8,18 +8,21 @@
  *   滑动/揭示、何时淡入）仍在 lightbox.js 的切换管线里（whenReady 判定
  *   由调用方传入：仍是最新可见层 && 主图已开始滑入 && 滑入已完成）
  */
-import { isImageReady, createLayerStack } from './utils.js';
+import { isImageReady, createLayerStack, prefersReducedMotion } from './utils.js';
 import { FLIP_TRANSITION } from './flip.js';
 
 // 辉光层跟随主图缩放时的临时过渡（平时只有 opacity 过渡）：位移与主图同一
 // 曲线/时长。由辉光模块持有、lightbox-magnify.js import——缩放模块不再自己
 // 拼一份（2026-11-10 审查 #11）
-export const GLOW_ZOOM_TRANSITION = `${FLIP_TRANSITION}, opacity var(--transition-fade)`;
+export const GLOW_ZOOM_TRANSITION = `${FLIP_TRANSITION}, opacity var(--transition)`;
 
-export function initLightboxGlow({ reducedMotion }) {
+export function initLightboxGlow() {
+    const reducedMotion = prefersReducedMotion();
     const glowStack = createLayerStack((reducedMotion ? 0 : 300) + 50); // 0.3s 淡入 + 50ms 余量
     const layers = glowStack.layers;
-    const glowTransition = reducedMotion ? 'none' : 'opacity var(--transition-fade)';
+    const glowTransition = reducedMotion ? 'none' : 'opacity var(--transition)';
+    // 层就绪状态集中在此，不再写 el._ready 供切换模块读取（2026-12-07）
+    const readyLayers = new WeakSet();
 
     const createEl = () => {
         const el = document.createElement('img');
@@ -43,14 +46,14 @@ export function initLightboxGlow({ reducedMotion }) {
     // 主图显现（残影拖尾），就绪晚到的由调用方在 slideInDone 补淡
     const attachReady = (el, whenReady) => {
         const onReady = () => {
-            el._ready = true;
+            readyLayers.add(el);
             if (whenReady(el)) {
                 fadeIn(el);
                 glowStack.schedulePrune();
             }
         };
         if (isImageReady(el)) {
-            el._ready = true;
+            readyLayers.add(el);
             return;
         }
         el.addEventListener('load', onReady, { once: true });
@@ -73,6 +76,7 @@ export function initLightboxGlow({ reducedMotion }) {
         schedulePrune: () => glowStack.schedulePrune(),
         fadeIn,
         spawn,
+        isReady: (el) => readyLayers.has(el),
         clear: () => glowStack.clear()
     };
 }

@@ -99,13 +99,13 @@
     width: calc(var(--strip-ratio, 1.5) * var(--lightbox-strip-thumb-h));
     box-sizing: border-box;
     padding: 0;
-    border: 0.0625em solid hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.14);
+    border: 0.0625em solid hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faint));
     border-radius: 0.1875em;
     background: none;
     overflow: hidden;
     opacity: 0.42;
     cursor: pointer;
-    transition: opacity var(--transition-fade), border-color var(--transition-fade), box-shadow var(--transition-fade);
+    transition: opacity var(--transition), border-color var(--transition), box-shadow var(--transition);
     -webkit-user-drag: none;
 
     img {

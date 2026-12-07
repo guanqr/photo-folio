@@ -28,15 +28,15 @@ export function initMobileNav() {
 
     // 开合过渡公共前缀：位移/淡入/可见性（两变体共用，避免逐字重复）
     const TRANSITION_BASE =
-        'transform var(--transition-page), opacity var(--transition-fade), visibility var(--transition-fade), ';
+        'transform var(--transition-layout), opacity var(--transition), visibility var(--transition), ';
 
     const TRANSITION_STYLE =
-        TRANSITION_BASE + 'background var(--transition-fade), backdrop-filter var(--transition-fade), -webkit-backdrop-filter var(--transition-fade), box-shadow var(--transition-fade)';
+        TRANSITION_BASE + 'background var(--transition), backdrop-filter var(--transition), -webkit-backdrop-filter var(--transition), box-shadow var(--transition)';
 
     // 仅位移/淡入的过渡（页面已滚动时用：面板直接不透明打开，不做背景渐变；
     // 底部阴影仍随开合渐入渐出，与未滚动态一致）
     const TRANSITION_STYLE_NO_BG =
-        TRANSITION_BASE + 'box-shadow var(--transition-fade)';
+        TRANSITION_BASE + 'box-shadow var(--transition)';
 
     let pendingEnd = null; // 在途 transitionend 收尾槽位（开合前作废旧监听，防幽灵收尾）
 
@@ -135,7 +135,7 @@ export function initMobileNav() {
         themeBtn.style.transition = 'none';
         themeBtn.style.transform = `translateX(${delta}px)`;
         void themeBtn.offsetWidth;
-        themeBtn.style.transition = 'transform var(--transition-page)';
+        themeBtn.style.transition = 'transform var(--transition-layout)';
         themeBtn.style.transform = '';
         themeFlipTimer = setTimeout(() => {
             themeFlipTimer = null;

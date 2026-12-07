@@ -32,7 +32,7 @@
     background: transparent;
     border-color: var(--color-border);
     color: var(--color-text-secondary);
-    transition: border-color var(--transition), color var(--transition-fade);
+    transition: border-color var(--transition), color var(--transition);
 
     &:hover {
         border-color: var(--color-accent-subtle);
@@ -84,7 +84,7 @@
     @include amstelvar-title;
     font-weight: 600;
     color: var(--color-text);
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 }
 
 /* 灯箱详情区通用触发行：图像分析与觀鳥圖鑑共用（两处曾逐条复制，任一处
@@ -97,7 +97,7 @@
     gap: var(--space-xs);
     margin-top: var(--space-md);
     padding: var(--space-xxs) 0;
-    max-height: 2em; /* 略高于自然高度（一行 0.875em + 0.5em 边距） */
+    max-height: 2em; /* 略高于自然高度（一行 --size-small + 0.5em 边距） */
     overflow: hidden;
     background: none;
     border: none;
@@ -106,7 +106,7 @@
     font-size: var(--size-small);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity var(--transition-fade), color var(--transition-fade),
+    transition: opacity var(--transition), color var(--transition),
         max-height var(--transition-reveal), margin-top var(--transition-reveal), padding var(--transition-reveal);
 
     svg {
@@ -145,7 +145,7 @@
     font-size: var(--size-small);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 
     svg {
         width: var(--icon-sm);
@@ -161,6 +161,6 @@
 @mixin lightbox-detail-text {
     margin: 0;
     font-size: var(--size-small);
-    line-height: 1.8;
+    line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
 }

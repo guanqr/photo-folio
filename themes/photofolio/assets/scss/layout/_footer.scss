@@ -6,7 +6,7 @@
     font-family: var(--font-footer);
     font-size: var(--size-footer);
     flex-shrink: 0;
-    transition: border-color var(--transition-fade), color var(--transition-fade);
+    transition: border-color var(--transition), color var(--transition);
 }
 
 .footer-inner {
@@ -21,7 +21,7 @@
 }
 
 .copyright-text {
-    line-height: 1.8;
+    line-height: var(--leading-relaxed);
 
     a {
         color: var(--color-text-secondary);

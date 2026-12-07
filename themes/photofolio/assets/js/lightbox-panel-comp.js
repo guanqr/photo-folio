@@ -41,14 +41,14 @@ function releaseHold(drawer, panelDetails) {
 }
 
 export function createPanelCenterComp({
-    panel, panelDetails, caption, tagsEl, journalLink, drawer,
+    panel, panelDetails, caption, tagsEl, drawer,
     slideTransition = 'var(--transition-reveal)'
 }) {
     if (!panel || !panelDetails) {
         return { begin: () => 0, finish() {}, cancel() {} };
     }
 
-    const compEls = [caption, journalLink, tagsEl, panelDetails].filter(Boolean);
+    const compEls = [caption, tagsEl, panelDetails].filter(Boolean);
     let held = false;
 
     function cancel() {
@@ -101,7 +101,7 @@ export function createPanelCenterComp({
                 });
                 void caption.offsetHeight; // 提交起点
                 compEls.forEach((el) => {
-                    el.style.transition = 'transform var(--transition-fade)';
+                    el.style.transition = 'transform var(--transition)';
                     el.style.transform = '';
                 });
             }

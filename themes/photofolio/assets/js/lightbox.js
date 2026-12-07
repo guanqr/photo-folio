@@ -12,12 +12,13 @@ import { initLightboxMagnify } from './lightbox-magnify.js';
 import { initLightboxSwitch } from './lightbox-switch.js';
 import { initLightboxAnalysisControl } from './lightbox-analysis-control.js';
 import { initLightboxAnalysisHelp } from './lightbox-analysis-help.js';
+import { initLightboxJournalRefs } from './lightbox-journal-refs.js';
 import { loadEntry } from './entry-loader.js';
 import { prefetchAnalysis as prefetchAnalysisData } from './lightbox-analysis-data.js';
-import { prefersReducedMotion } from './utils.js';
 import { BP_LIGHTBOX_NARROW } from './breakpoints.js';
 import { revealUpToItem } from './masonry.js';
-import { setLightboxClose as setCloseBridge } from './lightbox-bridge.js';
+import { LIGHTBOX_CLOSE_EVENT } from './lightbox-bridge.js';
+import { getRestartPromise, getPlanItems } from './masonry-state.js';
 
 let inited = false;
 
@@ -36,15 +37,6 @@ export function initLightbox() {
     const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-img-area') : null; // 辉光层插入点（主图之前；lightbox 缺失时保持 null——下方守卫兜底）
     const lightboxImgLoading = document.getElementById('lightbox-img-loading');
     const lightboxCaption = document.getElementById('lightbox-caption');
-    const lightboxJournalLink = document.getElementById('lightbox-journal-link');
-    // 日誌反查表：照片标题/系列 → 日誌 URL/标题（构建期由 journal/photo-links.html 生成）
-    const journalLinks = (() => {
-        try {
-            return JSON.parse(document.getElementById('journal-photo-links')?.textContent || '{}');
-        } catch {
-            return {};
-        }
-    })();
     const lightboxSolarTerm = document.getElementById('lightbox-solar-term');
     const tagsEl = document.getElementById('lightbox-tags');
     const lightboxMeta = document.getElementById('lightbox-meta');
@@ -99,6 +91,13 @@ export function initLightbox() {
     const lightboxBirdBody = document.getElementById('lightbox-bird-body');
     const lightboxBirdName = document.getElementById('lightbox-bird-name');
     const lightboxBirdSources = document.getElementById('lightbox-bird-sources');
+    // 日誌引用（详情栏末尾折叠区）：仅被日誌引用的照片显示；数据随灯箱壳内嵌
+    const lightboxJournalRefsSlot = document.getElementById('lightbox-journal-refs-slot');
+    const lightboxJournalRefs = document.getElementById('lightbox-journal-refs');
+    const lightboxJournalRefsTrigger = document.getElementById('lightbox-journal-refs-trigger');
+    const lightboxJournalRefsBody = document.getElementById('lightbox-journal-refs-body');
+    const lightboxJournalRefsList = document.getElementById('lightbox-journal-refs-list');
+    const lightboxJournalRefsCollapse = document.getElementById('lightbox-journal-refs-collapse');
     // 图像分析默认收起、只在点击触发行时展开渲染；分析结果 JSON（压缩后约
     // 3.6KB）在打开/切图时预取当前 ±1 照片（见 lightbox-switch），展开时直接
     // 命中缓存——不再探测下载 w_1024 采样图（旧版打开/切图即下载数百 KB）。
@@ -116,19 +115,15 @@ export function initLightbox() {
     // 随图片同步淡入的元信息元素：打开时全部隐藏，图片加载完成后统一揭示——
     // 标题 / 分类与系列胶囊 / 地点日期简行 / EXIF / 分析触发行 / 直方图与色卡 / 影调与色彩
     const revealSynced = [
-        lightboxCaption, lightboxJournalLink, tagsEl, lightboxMeta, exifList, analysisTrigger,
+        lightboxCaption, tagsEl, lightboxMeta, exifList, analysisTrigger,
         paletteWrap, tonalWrap, satWrap, hueWrap, analysisErrorEl,
-        lightboxBirdSlot,
+        lightboxBirdSlot, lightboxJournalRefsSlot,
     ].filter(Boolean);
 
     if (!lightbox || !lightboxImg) return;
 
     // 背景层的插入点：顶栏之前（层按 DOM 顺序叠放，新层在后、天然压在上层）
     const backdropInsertBefore = lightbox.querySelector('.lightbox-topbar');
-
-    // 减弱动态偏好：滑出/滑入/辉光/背景/分析区开合的内联过渡全部直切（内联样式
-    // 优先级高于 CSS 媒体查询，无法靠样式表关闭——与全站各动画模块的约定一致）
-    const reducedMotion = prefersReducedMotion();
 
     // 触屏滑动切图（先于 drawer 创建：方向仲裁直接注入、无需可变引用桥接；
     // getGlow/onSwitch 经惰性闭包指向 switchModule 方法——事件期才求值）
@@ -170,7 +165,7 @@ export function initLightbox() {
                 block: lightboxBird, trigger: lightboxBirdTrigger, body: lightboxBirdBody,
                 nameEl: lightboxBirdName, sourceList: lightboxBirdSources, drawer,
                 // 桌面收起居中补偿与图像分析共用（标题/胶囊/详情区 + 面板）
-                panel, panelDetails, caption: lightboxCaption, tagsEl, journalLink: lightboxJournalLink,
+                panel, panelDetails, caption: lightboxCaption, tagsEl,
                 // 切到无图鉴的照片时，块内聚焦节点被隐藏，焦点交给常显的关闭按钮
                 fallbackFocus: lightboxClose
             });
@@ -231,6 +226,16 @@ export function initLightbox() {
             });
     }
 
+    // 日誌引用列表（独立模块见 lightbox-journal-refs.js）：详情栏末尾折叠区，
+    // 按照片 slug 从构建期反查表列出全部引用文章；开合状态跨切图保持、关闭复位
+    const journalRefs = initLightboxJournalRefs({
+        block: lightboxJournalRefs, trigger: lightboxJournalRefsTrigger, body: lightboxJournalRefsBody,
+        list: lightboxJournalRefsList,
+        collapseBtn: lightboxJournalRefsCollapse, slotEl: lightboxJournalRefsSlot,
+        drawer, panel, panelDetails, caption: lightboxCaption, tagsEl,
+        fallbackFocus: lightboxClose
+    });
+
     // 元信息面板渲染（独立模块见 lightbox-meta.js）：简行/EXIF/胶囊填充
     const meta = initLightboxMeta({
         tagsEl,
@@ -243,12 +248,11 @@ export function initLightbox() {
     // 毛玻璃背景层（独立模块见 lightbox-backdrop.js）：层栈/淡入淡出/剪枝
     const backdrop = initLightboxBackdrop({
         container: lightbox,
-        insertBefore: backdropInsertBefore,
-        reducedMotion
+        insertBefore: backdropInsertBefore
     });
 
     // 辉光层（独立模块见 lightbox-glow.js）：层栈/就绪门控/淡入/剪枝
-    const glow = initLightboxGlow({ reducedMotion });
+    const glow = initLightboxGlow();
 
     // 作品集合与预加载（独立模块见 lightbox-collection.js）：收集/邻居预载/照片 URL 同步
     const collection = initLightboxCollection({ shortLens: meta.shortLens, narrowWidth });
@@ -290,22 +294,6 @@ export function initLightbox() {
     // 渲染整个元信息面板（标题 / 分类与系列胶囊 / 简行 / EXIF 分行 / 直方图与色卡）
     function renderPanel(p) {
         if (lightboxCaption) lightboxCaption.textContent = p.title;
-        // 标题最右侧的日誌入口：照片标题或系列命中反查表时显示对应日誌
-        if (lightboxJournalLink) {
-            const ref = Object.hasOwn(journalLinks, p.title) ? journalLinks[p.title] : null;
-            if (ref) {
-                lightboxJournalLink.href = ref.url;
-                const label = (lightboxJournalLink.dataset.labelFormat || '').replace('%TITLE%', ref.title);
-                lightboxJournalLink.setAttribute('aria-label', label);
-                lightboxJournalLink.title = label;
-                lightboxJournalLink.hidden = false;
-            } else {
-                lightboxJournalLink.hidden = true;
-                lightboxJournalLink.removeAttribute('href');
-                lightboxJournalLink.removeAttribute('aria-label');
-                lightboxJournalLink.removeAttribute('title');
-            }
-        }
         // 日期行左侧的节气标识：模板按日期查表，空值隐藏（2026-11-23）
         if (lightboxSolarTerm) {
             lightboxSolarTerm.textContent = p.solarTerm || '';
@@ -328,6 +316,8 @@ export function initLightbox() {
         } else if (birdGuide) {
             birdGuide.render(p);
         }
+        // 日誌引用列表随照片切换重建；无引用时整块隐藏
+        journalRefs.render(p);
         // 切图保持信息栏滚动位置（不回到顶部）：内容高度变化时浏览器自动把
         // scrollTop 钳制到新范围，抽屉的虚拟位置模型（展开程度 × 行程 + scrollTop）
         // 随之停在原位；标题换行/胶囊行数变化会改变头部与简行高度，需重测抽屉
@@ -339,7 +329,7 @@ export function initLightbox() {
     // 滑入滑出动画、辉光编排——分析区开合经钩子由本文件接线（两模块互不引用）
     const switchModule = initLightboxSwitch({
         lightbox, lightboxImg, lightboxImgLoading, lightboxImgArea,
-        btnPrev, btnNext, revealSynced, narrowLightbox, reducedMotion,
+        btnPrev, btnNext, revealSynced, narrowLightbox,
         collection, renderPanel,
         // 照片集合/索引变化时同步底部缩略图条与自动播放按钮可用性
         // （open 唯一入口，含首开/切图/深链）
@@ -370,11 +360,14 @@ export function initLightbox() {
             analysisControl.cancelAnchor();
             birdGuide?.cancelCenterComp();
             birdGuide?.cancelAnchor();
+            journalRefs.cancelCenterComp();
+            journalRefs.cancelAnchor();
         },
         onClose: () => {
             analysisControl.reset();
             analysisHelp.close();
             birdGuide?.reset();
+            journalRefs.reset();
             if (autoplay) autoplay.stop();
             counter.reset();
             fullscreen.exitNative(); // 退出浏览器全屏；沉浸布局保留到关闭动画结束（下次首开 reset）
@@ -389,7 +382,6 @@ export function initLightbox() {
         lightbox, img: lightboxImg, area: lightboxImgArea,
         content: lightbox.querySelector('.lightbox-content'),
         button: document.getElementById('lightbox-magnify'),
-        reducedMotion,
         // 全屏模式禁用主图缩放：按钮隐藏、滚轮/捏合/点击/双击均不响应
         isBlocked: () => !lightbox.classList.contains('active')
             || lightbox.classList.contains('is-fullscreen')
@@ -410,8 +402,8 @@ export function initLightbox() {
     // 管线预取就绪；缓存未命中时现场拉取，由本文件注入）
     const analysisControl = initLightboxAnalysisControl({
         trigger: analysisTrigger, wrap: analysisWrap,
-        caption: lightboxCaption, tagsEl, journalLink: lightboxJournalLink, panelDetails, panel,
-        reducedMotion, drawer,
+        caption: lightboxCaption, tagsEl, panelDetails, panel,
+        drawer,
         analyze: analyzeCurrent
     });
 
@@ -419,7 +411,7 @@ export function initLightbox() {
     // 问号按钮共用同一个 fixed 气泡（位置钳制在详情面板内）；Esc 由下方键盘
     // 处理先消费（只收气泡）
     const analysisHelp = initLightboxAnalysisHelp({
-        lightbox, pop: chartHelpPop, panel, reducedMotion
+        lightbox, pop: chartHelpPop, panel
     });
 
     // 自动播放（独立模块见 lightbox-autoplay.js）：默认关闭、用户主动开始；
@@ -525,15 +517,18 @@ export function initLightbox() {
         }
     });
 
-    // page-transition 经 bridge 关闭灯箱，避免静态 import 把整套灯箱代码拉回主 bundle
-    setCloseBridge(switchModule.close);
+    // page-transition 经 window 事件关闭灯箱（bridge 不静态 import 灯箱入口，
+    // 避免把整套灯箱代码拉回核心 bundle）；keepUrl 供 SPA 导航保留 ?p=
+    window.addEventListener(LIGHTBOX_CLOSE_EVENT, (e) => {
+        switchModule.close({ keepUrl: e.detail?.keepUrl ?? true });
+    });
 
     inited = true;
 }
 
 /* 从 URL 恢复灯箱（?p=照片 slug）：页面加载/SPA 跳转后由 main.js 调用——
    经文档级点击监听触发 open（initLightbox 已绑定、幂等）。
-   先等筛选重启稳定（grid._restartPromise），避免在旧未筛选集合上渲染/打开；
+   先等筛选重启稳定（getRestartPromise），避免在旧未筛选集合上渲染/打开；
    目标不属于当前筛选集合时静默放弃。目标在视口窗口外时直接建立其所在行
    （instant），再滚入视口打开——缩放浮现动画有可见缩略图作起点；
    渲染后目标仍隐藏则放弃点击（不再静默点击隐藏目标）。 */
@@ -548,18 +543,22 @@ export async function openLightboxFromUrl() {
     const item = grid ? card.closest('.masonry-item') : null;
     if (grid && item) {
         // 筛选重启的 120ms 淡出窗口内不读旧集合：等当前重启稳定（连点会改等新 promise）
-        while (grid._restartPromise) {
-            await grid._restartPromise;
+        let restart = getRestartPromise(grid);
+        while (restart) {
+            await restart;
             if (grid !== document.getElementById('masonry-grid')) return;
+            restart = getRestartPromise(grid);
         }
-        if (grid._planItems && !grid._planItems.includes(item)) return; // 已被筛选隐藏
+        const planBefore = getPlanItems(grid);
+        if (planBefore && !planBefore.includes(item)) return; // 已被筛选隐藏
 
         const img = item.querySelector('img.photo-img');
         // 视口窗口外的作品尚未渲染（is-hidden、无 src）：建立目标所在行后复核
         if (item.classList.contains('is-hidden') || !img || !img.getAttribute('src')) {
             await revealUpToItem(grid, item);
             if (grid !== document.getElementById('masonry-grid')) return;
-            if (grid._planItems && !grid._planItems.includes(item)) return;
+            const planAfter = getPlanItems(grid);
+            if (planAfter && !planAfter.includes(item)) return;
             if (item.classList.contains('is-hidden') || !img || !img.getAttribute('src')) return;
         }
         item.scrollIntoView({ block: 'center', behavior: 'instant' });

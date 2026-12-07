@@ -20,6 +20,7 @@
  */
 import { FLIP_TRANSITION, scheduleFlipFinish, resetFlipFinish, clearFlipInline } from './flip.js';
 import { GLOW_ZOOM_TRANSITION } from './lightbox-glow.js';
+import { prefersReducedMotion } from './utils.js';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -30,12 +31,13 @@ const TAP_MOVE_PX = 10; // 超过视为拖动/滑动，不参与双击判定
 const PAN_START_PX = 4; // 拖动超过该位移才真正接管平移
 
 export function initLightboxMagnify({
-    lightbox, img, area, content, button, reducedMotion,
+    lightbox, img, area, content, button,
     isBlocked, cancelSwipe, cancelDrawerDrag, canStartWheelZoom, onExit
 }) {
     if (!lightbox || !img || !area || !content) {
         return { exit() {}, reset() {}, resetForClose() {}, isActive: () => false };
     }
+    const reducedMotion = prefersReducedMotion();
 
     let active = false;
     let animating = false;
@@ -267,7 +269,7 @@ export function initLightboxMagnify({
         // 断点切换的入场动画 fill: both 会以动画值覆盖面板 opacity，使缩放
         // 淡出/淡入失效；缩放期间不需要该动画，直接摘类（抽屉的收尾定时器
         // 同样会摘，这里覆盖「切换后动画未完就缩放」的在途窗口）
-        lightbox.classList.remove('is-layout-switching', 'is-layout-switching-inner');
+        lightbox.classList.remove('is-layout-switching');
         // 进入缩放前作废可能在途的滑动手势（swipe.reset 会清主图内联 transform；
         // 此刻尚未施加缩放，安全；避免已缩放时第二指捏合再触发全量 reset）
         if (cancelSwipe) cancelSwipe();

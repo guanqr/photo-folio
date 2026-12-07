@@ -2,14 +2,16 @@
 /* 灯箱固定暗色：图片相关区域的文字/背景/图表配色不随明暗主题切换——
    组件内重新声明被亮色主题覆盖的变量（取值自 :root 的 --dark-* 固定四元组） */
 .lightbox {
+    /* 顶栏高度：图片区/面板顶部留白须与之恒等，不随间距标尺变化 */
+    --lightbox-topbar-h: 4em;
     --color-text: var(--dark-text);
     --color-text-secondary: var(--dark-text-secondary);
     --color-text-muted: var(--dark-text-muted);
     --color-border: var(--dark-border);
     --color-bg-card: var(--dark-card);
     --color-accent: var(--dark-accent);
-    --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), 0.15);
-    --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), 0.3);
+    --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-faint));
+    --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-subtle));
     --color-zone-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
     --color-zone-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
     --color-zone-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
@@ -21,7 +23,7 @@
     --color-zone-high-fg: var(--color-white);
     --color-sat-curve: var(--dark-text);
     --color-clip: var(--dark-accent);
-    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.1);
+    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faintest));
 }
 
 .lightbox {
@@ -33,7 +35,7 @@
     flex-direction: column; /* 上下分区：顶部关闭栏、下方主区 */
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-fade), visibility var(--transition-fade);
+    transition: opacity var(--transition), visibility var(--transition);
 
     /* 桌面端右侧元信息面板宽度（箭头按钮右移避让用同一变量） */
     --lightbox-panel-w: 22em;
@@ -68,7 +70,7 @@
     will-change: opacity;
     pointer-events: none;
     opacity: 0;
-    transition: opacity var(--transition-fade); /* 首开淡入；切图淡入淡出由 JS 内联 0.7s 驱动（对齐参考站 duration-700） */
+    transition: opacity var(--transition); /* 首开淡入；切图淡入淡出由 JS 内联 0.7s 驱动（对齐参考站 duration-700） */
 }
 
 /* 主区：移动优先纵向（图片上、元信息下），桌面端横向（图片左、元信息面板右） */
@@ -100,9 +102,9 @@
     left: 0;
     right: 0;
     z-index: 3;
-    height: 4em; /* style-lint-ignore：灯箱顶栏高度 */
+    height: var(--lightbox-topbar-h);
     /* 全屏闲置隐藏时淡出（is-idle，见 _lightbox-fullscreen.scss） */
-    transition: opacity var(--transition-fade);
+    transition: opacity var(--transition);
 }
 
 /* 当前照片编号：顶栏 4em 的垂直中心与播放/关闭按钮中心重合（0.5em + 1.5em）；
@@ -115,9 +117,9 @@
     font-family: var(--font-meta);
     font-size: var(--size-body);
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: var(--leading-none);
     color: var(--color-lightbox-ctrl-text);
-    text-shadow: 0 0.08em 0.3em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.6);
+    text-shadow: 0 0.08em 0.3em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong));
     pointer-events: none;
 }
 
@@ -189,7 +191,7 @@
     pointer-events: none;
     /* 全屏闲置隐藏时淡出（is-idle，见 _lightbox-fullscreen.scss）；
        缩放时与面板一起隐藏（visibility 在淡出结束后才翻转） */
-    transition: opacity var(--transition-fade), visibility var(--transition-fade);
+    transition: opacity var(--transition), visibility var(--transition);
 }
 
 /* 自动播放开关：与关闭/全屏按钮同行，位于全屏按钮左侧；play/pause 图标随
@@ -334,7 +336,7 @@
     right: 0;
     height: 0.125em; /* style-lint-ignore：自动播放进度条发丝高度 */
     z-index: 5;
-    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.1);
+    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faintest));
     opacity: 0;
     transition: opacity var(--transition-fast);
     pointer-events: none;
@@ -397,49 +399,17 @@
     &:active { transform: translateY(-50%) scale(0.9); }
 }
 
-/* 断点切换过渡：布局方向（列↔行）是离散跳变，用面板/图片区的动画柔化；
-   prefers-reduced-motion 时关闭。时长经 CSS 变量单源——lightbox-drawer.js
-   的收尾定时器读取同一变量（+余量），不再与样式表各写一份数字
-   （2026-11-10 审查 #9） */
+/* 断点切换：面板不播放任何入场动画——浏览器全屏会同时跨过 768/1000，
+   面板淡入会闪、位移会滑；只保留图片区的轻量柔化。prefers-reduced-motion
+   时同样关闭。时长经 CSS 变量单源，lightbox-drawer.js 的收尾定时器读取
+   同一变量（+余量），不各写一份数字（2026-11-10 审查 #9） */
 .lightbox {
     --layout-switch-duration: 0.55s;
-    --layout-switch-inner-duration: 0.4s;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .lightbox.is-layout-switching .lightbox-panel {
-        animation: panel-layout-in var(--layout-switch-duration) var(--ease-soft) both;
-    }
-
     .lightbox.is-layout-switching .lightbox-img-area {
         animation: img-layout-in var(--layout-switch-duration) var(--ease-soft) both;
-    }
-
-    /* 窄屏抽屉内双列↔单列转换（768px）：仅面板轻量淡入滑动，不扰动图片区 */
-    .lightbox.is-layout-switching-inner .lightbox-panel {
-        animation: panel-inner-layout-in var(--layout-switch-inner-duration) var(--ease-soft) both;
-    }
-}
-
-@keyframes panel-inner-layout-in {
-    from {
-        opacity: 0.35;
-        transform: translateY(0.6em);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes panel-layout-in {
-    from {
-        opacity: 0;
-        transform: translateY(2.5em) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
     }
 }
 

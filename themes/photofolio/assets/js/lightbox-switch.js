@@ -5,8 +5,8 @@
  *   （12% + 淡出）→ 换内容 → 新图从另一侧滑入归位并淡入，全程由
  *   slideStyle/startSlideIn/swapIn 编排；滑动提交经 fromPx 显式起点接入
  *   （slideStyle 双相提交，见其注释）；首开走 revealMain 揭示路径
- * - 主图展示源随视口断点重估：窄屏打开后视口跨过 1000px（进入全屏/拉宽
- *   窗口/旋转屏幕）时升级为全宽大图，只升不降（见 displaySrc/refreshDisplaySrc）
+ * - 主图展示源（窄屏降档/断点升级/AVIF 兜底回退）在 lightbox-display-src
+ *   模块：本模块只按赋值时断点调用 display.displaySrc/setMainSrc/refresh
  * - 辉光 activeGlow 编排（哪层随主图滑动/揭示、何时淡入）在本模块——
  *   层创建/就绪门控/淡入/剪枝仍在 lightbox-glow 模块
  * - 作品收集与邻居预载在 lightbox-collection 模块（无状态工具 + 预载缓存）；
@@ -18,19 +18,21 @@
  *   lightbox-lifecycle.js 的命名组注册，open/close begin() 一次作废；新增
  *   异步不再维护槽位/clear 列表
  */
-import { isImageReady, loadWithAvifFallback, imageWidth } from './utils.js';
-import { initLightboxZoom } from './lightbox-zoom.js';
+import { isImageReady, loadWithAvifFallback, imageWidth, prefersReducedMotion } from './utils.js';
+import { initLightboxOpenZoom } from './lightbox-open-zoom.js';
+import { initLightboxDisplaySrc } from './lightbox-display-src.js';
 import { createLifecycle } from './lightbox-lifecycle.js';
 
 export function initLightboxSwitch({
     lightbox, lightboxImg, lightboxImgLoading, lightboxImgArea,
-    btnPrev, btnNext, revealSynced, narrowLightbox, reducedMotion,
+    btnPrev, btnNext, revealSynced, narrowLightbox,
     collection, renderPanel, prefetchAnalysis,
     onPhotoOpen, onPhotoReady,
     glow, backdrop, swipe, drawer,
     closeBtn, pageRoots,
     onSwitchStart, onClose, onCloseStart
 }) {
+    const reducedMotion = prefersReducedMotion();
     let currentPhotos = [];
     let currentIndex = -1;
     // 当前照片主图（全尺寸）就绪状态：打开即复位，图片真正加载完成/失败后
@@ -41,26 +43,14 @@ export function initLightboxSwitch({
         photoReady = true;
         if (onPhotoReady) onPhotoReady(currentIndex);
         // 加载期间视口若已跨过窄屏断点（恰在点全屏后才载完），就绪后补升级
-        refreshDisplaySrc();
+        display.refresh();
     };
 
     let switching = false; // 切换动画进行中（滑出/滑入期间 onLoad 不强制图片透明度，避免覆盖过渡）
 
-    // 主图展示源：窄屏（≤1000px）用降档宽度（photo.srcNarrow），宽屏用全宽
-    // （photo.src = data-full-src）。必须在赋值时求值而非 open 时固化——灯箱
-    // 打开期间视口可能跨过断点（进入全屏/拉宽窗口/旋转屏幕），固化值会让当前
-    // 照片停在窄版；主图显示尺寸又受自然尺寸封顶，窄版在放大的全屏里无法
-    // 随之铺满，而辉光层按容器铺满——形成「辉光全屏、主图仍小」的错位
-    //（2026-11-04）
-    const displaySrc = (photo) => (narrowLightbox.matches && photo.srcNarrow) || photo.src;
-
-    // 当前已赋给 <img> 的全尺寸源（升级判定用；缩放浮现阶段的缩略图、
-    // 全尺寸加载失败后保留的缩略图都不计入，保持空串）
-    let currentSrc = '';
-    const setMainSrc = (photo) => {
-        currentSrc = displaySrc(photo);
-        lightboxImg.src = currentSrc;
-    };
+    // 主图展示源（窄屏降档/断点升级/AVIF 兜底）见 lightbox-display-src.js；
+    // 本模块只按赋值时断点调用 display.displaySrc/setMainSrc/refresh
+    //（2026-12-07 拆出）
 
     // 滑动动画同时作用于主图与当前辉光层：辉光随主图一起移动与淡入淡出。
     // 主图位移百分比按**自身盒宽**解析（object-fit: contain 的照片盒，竖构图时
@@ -95,8 +85,9 @@ export function initLightboxSwitch({
     };
 
     // 灯箱异步生命周期：switch 切图 load/error、slide-out/slide-in 过渡收尾、
-    // unlock 缩放换源摘锁、first-load 首开普通路径、upgrade 展示源升级统一为
-    // 命名组；open/close 调 begin() 一次作废全部，新增异步只需 listen/after。
+    // unlock 缩放换源摘锁、first-load 首开普通路径统一为命名组；展示源升级组
+    // 由 lightbox-display-src 共享同一 lifecycle。open/close 调 begin() 一次
+    // 作废全部，新增异步只需 listen/after。
     const lifecycle = createLifecycle();
     const GROUP = {
         switchImage: 'switch',
@@ -104,62 +95,29 @@ export function initLightboxSwitch({
         slideIn: 'slide-in',
         unlock: 'unlock',
         firstLoad: 'first-load',
-        upgrade: 'upgrade',
     };
 
-    // 缩放浮现进行中：其揭示由 zoom.onDone 负责——常驻 error 监听不得在
+    // 缩放浮现进行中：其揭示由 openZoom.onDone 负责——常驻 error 监听不得在
     // 缩放途中提前 revealMain（非 AVIF 环境 thumb 回退重试时的 error 会
     // 触发提前揭示）
-    let zoomPending = false;
+    let openZoomPending = false;
 
-    // 展示源升级：只升不降——已载入的大图在窄窗口中同样受容器约束、观感一致，
-    // 回退只会多一次下载。浏览器在新图解码期间保留旧像素（无空白），解码完成
-    // 才按新自然尺寸重排；失败回退原窄版（多为 CDN 临时异常），避免把已显示
-    // 的主图换成破图。AVIF→WebP 兜底在途时不回退（捕获阶段已改写 src），
-    // 重挂错误监听等待兜底结果（同 lightbox-backdrop 口径）
-    function upgradeMainSrc(p) {
-        const desired = displaySrc(p);
-        if (imageWidth(desired) <= imageWidth(currentSrc)) return;
-        const revertTo = currentSrc;
-        lifecycle.clear(GROUP.upgrade);
-        currentSrc = desired;
-        // 清除上一张照片遗留的 AVIF 兜底标记（img 元素跨照片复用）：否则本次
-        // 首次错误会被误判为「兜底在途」，跳过回退
-        delete lightboxImg.dataset.avifRetry;
-        lightboxImg.src = desired;
-        const onLoad = () => { lifecycle.clear(GROUP.upgrade); };
-        const onError = () => {
-            if (!lifecycle.has(GROUP.upgrade)) return; // 切图/关闭/新一轮升级已作废
-            if (lightboxImg.dataset.avifRetry) {
-                delete lightboxImg.dataset.avifRetry;
-                // 同一组内补挂 error；onLoad 仍在组内
-                lifecycle.listen(GROUP.upgrade, lightboxImg, 'error', onError, { once: true });
-                return;
-            }
-            lifecycle.clear(GROUP.upgrade);
-            // 换源期间已切图/关闭：currentSrc 已被其它来源覆盖，不再回退
-            if (currentSrc !== desired) return;
-            currentSrc = revertTo;
-            lightboxImg.src = revertTo;
-        };
-        lifecycle.listen(GROUP.upgrade, lightboxImg, 'load', onLoad, { once: true });
-        lifecycle.listen(GROUP.upgrade, lightboxImg, 'error', onError, { once: true });
-    }
-
-    // 当前照片展示源重估（窄屏断点变化触发）：进入全屏/拉宽窗口/旋转屏幕后
-    // 视口跨过 1000px 断点时，把打开时固化的窄版源换为全宽大图。加载/切图/
-    // 缩放进行中不换源（各自收尾路径会补调）；缩略图占位阶段（currentSrc 为
-    // 空）不升级——全尺寸加载失败时保留缩略图的既有行为（2026-11-04）
-    function refreshDisplaySrc() {
-        if (!lightbox.classList.contains('active')) return;
-        if (!photoReady || switching || zoomPending || !currentSrc) return;
-        if (currentIndex < 0 || currentIndex >= currentPhotos.length) return;
-        upgradeMainSrc(currentPhotos[currentIndex]);
-    }
+    // 主图展示源：窄屏降档、断点升级（只升不降）与 AVIF 兜底回退独立成
+    // lightbox-display-src.js；守卫与当前照片由本模块注入，升级组与切图共享
+    // 同一 lifecycle（open/close 的 begin() 统一作废）
+    const display = initLightboxDisplaySrc({
+        img: lightboxImg,
+        narrowQuery: narrowLightbox,
+        lifecycle,
+        isActive: () => lightbox.classList.contains('active'),
+        canRefresh: () => photoReady && !switching && !openZoomPending,
+        getPhoto: () => (currentIndex >= 0 && currentIndex < currentPhotos.length
+            ? currentPhotos[currentIndex] : null)
+    });
 
     let mainSlideStarted = false; // 主图是否已开始滑入/揭示（辉光不得先于主图淡入）
-    const slideTransition = reducedMotion ? 'none' : 'transform var(--transition-fade), opacity var(--transition-fade)';
-    // 滑入/滑出收尾兜底：--transition-fade 为 0.3s，+100ms 余量。过渡被取消
+    const slideTransition = reducedMotion ? 'none' : 'transform var(--transition), opacity var(--transition)';
+    // 滑入/滑出收尾兜底：--transition 为 0.3s，+100ms 余量。过渡被取消
     // 或全局压制时 transitionend 不派发，超时按完成收尾（2026-11-09）
     const SLIDE_FALLBACK_MS = 400;
 
@@ -181,9 +139,9 @@ export function initLightboxSwitch({
         activeGlow = null;
     };
 
-    // 首开缩放浮现动画（独立模块见 lightbox-zoom.js）：主图从缩略图视口矩形
+    // 首开缩放浮现动画（独立模块见 lightbox-open-zoom.js）：主图从缩略图视口矩形
     // FLIP 放大到居中布局位——start/cancel 由 open/close 编排
-    const zoom = initLightboxZoom({ img: lightboxImg, area: lightboxImgArea, reducedMotion });
+    const openZoom = initLightboxOpenZoom({ img: lightboxImg, area: lightboxImgArea });
 
     // dialog 语义：打开时焦点移入关闭按钮、背景页 inert（头部/主内容/页脚——
     // 灯箱在壳层不属其内）；关闭时先恢复背景、再把焦点还原到触发卡片
@@ -224,10 +182,10 @@ export function initLightboxSwitch({
     };
 
     // 图片加载失败（404/CDN 异常）：仍显示全部元信息，避免灯箱整片空白——
-    // 缩放浮现进行中的揭示由 zoom.onDone 负责（error 只收起转圈，不提前揭示）
+    // 缩放浮现进行中的揭示由 openZoom.onDone 负责（error 只收起转圈，不提前揭示）
     lightboxImg.addEventListener('error', () => {
         hideImgLoading();
-        if (!zoomPending) revealMain();
+        if (!openZoomPending) revealMain();
     });
 
     // 新图滑入归位并淡入（切换路径共用）；背景层在此刻才切换——主图未就绪
@@ -250,7 +208,7 @@ export function initLightboxSwitch({
         if (activeGlow) {
             activeGlow.style.transition = 'none';
             activeGlow.style.transform = 'scale(2)'; // 归位（scale 并入 transform，见 slideStyle）
-            if (reducedMotion && activeGlow._ready) {
+            if (reducedMotion && glow.isReady(activeGlow)) {
                 fadeGlowIn(activeGlow);
                 glow.schedulePrune();
             } else {
@@ -263,7 +221,7 @@ export function initLightboxSwitch({
             switching = false;
             lightboxImg.style.transform = '';
             lightboxImg.style.transition = '';
-            refreshDisplaySrc(); // 滑入期间视口跨过窄屏断点的补升级
+            display.refresh(); // 滑入期间视口跨过窄屏断点的补升级
             return;
         }
         lifecycle.clear(GROUP.slideIn);
@@ -272,7 +230,7 @@ export function initLightboxSwitch({
             switching = false;
             if (lightboxImgArea) lightboxImgArea.style.overflow = ''; // 恢复裁剪（见 open 的 isSwitch 分支）
             // 主图滑入完成：辉光就绪则淡入（就绪晚到的由 attachGlowReady 补淡）
-            if (activeGlow && activeGlow._ready) {
+            if (activeGlow && glow.isReady(activeGlow)) {
                 fadeGlowIn(activeGlow);
                 glow.schedulePrune();
             }
@@ -281,7 +239,7 @@ export function initLightboxSwitch({
             lightboxImg.style.transform = '';
             lightboxImg.style.transition = '';
             lightboxImg.style.opacity = '1';
-            refreshDisplaySrc(); // 滑入期间视口跨过窄屏断点的补升级
+            display.refresh(); // 滑入期间视口跨过窄屏断点的补升级
         };
         lifecycle.listen(GROUP.slideIn, lightboxImg, 'transitionend', slideInDone);
         // 超时兜底：不监听 transitioncancel——旧过渡的 cancel 会在新过渡起播后
@@ -308,7 +266,7 @@ export function initLightboxSwitch({
         // 的 preClickTop/wrapH0，继续运行会把新照片的标题/面板拉到旧位移
         onSwitchStart();
 
-        // 切换恒为揭示态：缩放未完成即切图时 zoom.onDone 被 cancel 作废、
+        // 切换恒为揭示态：缩放未完成即切图时 openZoom.onDone 被 cancel 作废、
         // 揭示未执行（面板文字停留 opacity:0）——恢复面板元素可见，
         // 与常规切换路径一致
         revealSynced.forEach((el) => {
@@ -343,10 +301,10 @@ export function initLightboxSwitch({
             switching = true; // 滑入期间 onLoad 不强制透明度
             slideStyle(dir * 12, '0', 'none');
             // 赋值时求值（非 open 快照）：滑出 0.3s 期间视口可能已跨过断点
-            setMainSrc(p);
+            display.setMainSrc(p);
             // 缓存判定必须与赋值的源同一时刻求值：滑出 0.3s 内跨 1000px 时
             // 开头快照的窄/宽版与这里实际赋值可能不同，转圈会错误抑制/显示
-            const cached = collection.isCached(currentSrc);
+            const cached = collection.isCached(display.currentSrc());
             lightboxImg.alt = p.alt;
             renderPanel(p);
             lightboxImg.offsetHeight; // 强制 reflow
@@ -397,8 +355,8 @@ export function initLightboxSwitch({
         }
     }
 
-    // 首开分支（open 的非切换路径）：缩放浮现（zoomFrom）或普通首开
-    function startFirstOpen(p, src, zoomFrom) {
+    // 首开分支（open 的非切换路径）：缩放浮现（openZoomFrom）或普通首开
+    function startFirstOpen(p, src, openZoomFrom) {
         lightboxImg.style.opacity = '0';
         closeGlow(); // 清空残留辉光层（关闭灯箱时通常已清空，兜底）
         mainSlideStarted = false; // 首开复位：辉光不得先于主图揭示淡入
@@ -417,7 +375,7 @@ export function initLightboxSwitch({
             el.style.opacity = '0';
         });
 
-        if (zoomFrom) {
+        if (openZoomFrom) {
             // 缩放浮现：视觉载体先用已缓存的网格缩略图（即时解码、零等待、
             // 无转圈）——容器跳过 0.3s 淡入直显（缩放动画本身就是揭示，
             // 关闭淡出保留）
@@ -448,7 +406,7 @@ export function initLightboxSwitch({
             lightbox.style.transition = 'none';
             activateDialog();
             const token = lifecycle.token();
-            zoomPending = true; // 揭示交由 zoom.onDone；error 监听不提前揭示
+            openZoomPending = true; // 揭示交由 openZoom.onDone；error 监听不提前揭示
             // 展示图自然尺寸上限：OSS lfit 仅按宽度封顶（大图/窄屏宽度来自
             // params.imageSizes，高度随比例）——超宽屏 contain 拟合大于自然尺寸时，缩放目标
             // 与布局盒锁按自然尺寸封顶（最大显示到自然尺寸、不再放大），
@@ -456,17 +414,17 @@ export function initLightboxSwitch({
             const srcW = imageWidth(src);
             const maxW = srcW && p.width ? Math.min(p.width, srcW) : 0;
             const maxH = maxW && p.height ? p.height * maxW / p.width : 0;
-            zoom.start(zoomFrom, () => {
-                zoomPending = false;
+            openZoom.start(openZoomFrom, () => {
+                openZoomPending = false;
                 lightbox.style.transition = ''; // 恢复容器淡入淡出（关闭保留淡出）
                 revealMain(); // 面板文字与辉光随缩放完成淡入
-                refreshDisplaySrc(); // 缩放期间视口跨过窄屏断点的补升级
+                display.refresh(); // 缩放期间视口跨过窄屏断点的补升级
             }, maxW, maxH);
             // 全尺寸预载自点击瞬间启动（与旧流程同窗）：带宽不再被推迟到
             // 动画结束后、与 w_800 分析探测错峰；就绪即换源（无需等动画
             // 结束）——width/height 布局盒锁使缩放途中换入也无视觉变化
             //（仅变清晰，元素保留缩略图画面直到新图解码）；失败保留缩略图、
-            // 锁保留（盒稳定不塌缩，下次打开/关闭经 zoom.cancel 兜底清理）；
+            // 锁保留（盒稳定不塌缩，下次打开/关闭经 openZoom.cancel 兜底清理）；
             // 连切/关闭期间换源与错误处理一律作废
             const full = new Image();
             loadWithAvifFallback(full); // 游离 Image 不进 document 捕获监听：实例级 AVIF 兜底
@@ -474,7 +432,7 @@ export function initLightboxSwitch({
                 if (!lifecycle.isCurrent(token)) return;
                 // 赋值时求值：预载期间视口可能已跨过窄屏断点（点全屏后
                 // 窄版预载才完成），直接换入全宽源
-                setMainSrc(p);
+                display.setMainSrc(p);
                 lifecycle.clear(GROUP.unlock);
                 // 换入主图后要等当前 <img> 真正加载完成（不是预载 Image）：
                 // 自动播放据此计时，加载期间不算入当前图片的播放时长
@@ -495,7 +453,7 @@ export function initLightboxSwitch({
             };
             full.src = src;
         } else {
-            setMainSrc(p);
+            display.setMainSrc(p);
             lightboxImg.alt = p.alt;
             backdrop.open(p.thumb || p.src);
             activateDialog();
@@ -526,24 +484,24 @@ export function initLightboxSwitch({
         }
     }
 
-    function open(index, fromPx, zoomFrom, dirHint) {
+    function open(index, fromPx, openZoomFrom, dirHint) {
         if (!currentPhotos.length) currentPhotos = collection.collect();
         if (index < 0 || index >= currentPhotos.length) return;
         swipe.reset(); // 复位滑动内联残留（拖动中关闭后重开图片错位的根源）
-        zoom.cancel(); // 作废在途缩放动画（含布局盒 width/height 锁与收尾回调残留）
+        openZoom.cancel(); // 作废在途缩放动画（含布局盒 width/height 锁与收尾回调残留）
         lightbox.style.transition = ''; // 缩放路径的容器直显内联残留（关闭淡出依赖样式表过渡）
         // 生命周期换代：滑入/滑出收尾、换源摘锁、首开 load、切图 load/error、
         // 展示源升级一次作废——防陈旧闭包在本次打开/切换中重放
         //（快速同向连切不重放旧作品）
         lifecycle.begin();
-        zoomPending = false; // 缩放进行标志复位（切换/普通首开路径不置位）
+        openZoomPending = false; // 缩放进行标志复位（切换/普通首开路径不置位）
         const isSwitch = lightbox.classList.contains('active');
         // 方向由调用方显式给出（prev -1 / next +1）：恰好 2 张时 prev 与 next
         // 的目标是同一张、索引反推恒判正向（2026-10-21）；首开 dir 恒 1
         const dir = isSwitch ? dirHint : 1;
         currentIndex = index;
         photoReady = false; // 新照片主图尚未就绪；加载完成/失败后由 notifyPhotoReady 标记
-        currentSrc = ''; // 展示源槽位随照片重置（缩略图阶段不计入，见 displaySrc 注释）
+        display.reset(); // 展示源槽位随照片重置（缩略图阶段不计入，见 display.currentSrc 注释）
         const p = currentPhotos[index];
         // 底部缩略图条同步（首开构建 + 当前项高亮/滚动）：先于动画与尺寸测量，
         // 条的出现/隐藏带来的内容区高度变化在动画开始前落定
@@ -554,18 +512,18 @@ export function initLightboxSwitch({
         // 窄屏（≤1000px，与抽屉断点一致）灯箱主图改用 imageSizes.lightboxNarrow：
         // 手机屏约 1080px 宽、观感无差；大图宽度的首次光栅化与背景淡入同窗争抢合成器是旧版
         // Chromium 暗角恢复卡顿的剩余尖峰——桌面保持 w_1920。此处只用快照
-        // 预载邻居；真正赋值见 setMainSrc（按赋值时断点求值）
-        const src = displaySrc(p);
+        // 预载邻居；真正赋值见 display.setMainSrc（按赋值时断点求值）
+        const src = display.displaySrc(p);
 
         if (currentPhotos.length > 1) {
             // 预载窗口 = 当前 ± 左右各两位邻居（去重、排除当前图）：覆盖「翻走一张
             // 再回来」的来回翻看——走开两张后回翻仍在引用内、不重解位图/重新请求；
             // 严格限窗防长时间翻看累积解码位图（每张 w_1920 约 10MB、5 张 ≈ 50MB）
             const len = currentPhotos.length;
-            const nextSrc = displaySrc(currentPhotos[(currentIndex + 1) % len]);
-            const next2Src = displaySrc(currentPhotos[(currentIndex + 2) % len]);
-            const prevSrc = displaySrc(currentPhotos[(currentIndex - 1 + len) % len]);
-            const prev2Src = displaySrc(currentPhotos[(currentIndex - 2 + len) % len]);
+            const nextSrc = display.displaySrc(currentPhotos[(currentIndex + 1) % len]);
+            const next2Src = display.displaySrc(currentPhotos[(currentIndex + 2) % len]);
+            const prevSrc = display.displaySrc(currentPhotos[(currentIndex - 1 + len) % len]);
+            const prev2Src = display.displaySrc(currentPhotos[(currentIndex - 2 + len) % len]);
             const neighbors = [...new Set([nextSrc, next2Src, prevSrc, prev2Src])].filter((u) => u !== src);
             collection.pruneKeep([src, ...neighbors]);
             neighbors.forEach((url) => collection.preload(url));
@@ -589,7 +547,7 @@ export function initLightboxSwitch({
         }
 
         if (isSwitch) startSwitch(p, dir, fromPx);
-        else startFirstOpen(p, src, zoomFrom);
+        else startFirstOpen(p, src, openZoomFrom);
         updateArrows();
     }
 
@@ -621,8 +579,8 @@ export function initLightboxSwitch({
         }
         lightbox.classList.remove('active');
         exitDialog(!keepUrl); // 恢复背景 inert 并还原焦点（SPA 导航关闭不还原，见 exitDialog 注释）
-        zoom.cancel(); // 作废在途缩放动画（含容器直显内联残留）
-        zoomPending = false;
+        openZoom.cancel(); // 作废在途缩放动画（含容器直显内联残留）
+        openZoomPending = false;
         // 换代作废全部在途监听（含切图/滑出：关闭后不再有收尾重放）
         lifecycle.begin();
         // 摘除打开时写入的无过渡内联（未走到揭示就关闭时，残留会破坏
@@ -638,7 +596,7 @@ export function initLightboxSwitch({
         if (collapseRect) {
             // 缩小回缩略图位置：容器淡出与图片缩小并行，收尾时隐藏主图——
             // 容器内联过渡随缩小收尾一并清除（还原样式表 0.3s 口径）
-            zoom.collapse(collapseRect, () => {
+            openZoom.collapse(collapseRect, () => {
                 lightboxImg.style.opacity = '0';
                 lightbox.style.transition = '';
             });
@@ -700,7 +658,7 @@ export function initLightboxSwitch({
     function revealMain() {
         mainSlideStarted = true;
         if (activeGlow) {
-            if (activeGlow._ready) {
+            if (glow.isReady(activeGlow)) {
                 fadeGlowIn(activeGlow);
                 glow.schedulePrune();
             } else {
@@ -719,22 +677,17 @@ export function initLightboxSwitch({
         if (idx < 0) return;
         opener = img.closest('.photo-card') || null; // 关闭时焦点还原目标（dialog 语义）
         const rect = img.getBoundingClientRect();
-        const zoomFrom = !reducedMotion && rect.width > 0 && rect.height > 0 &&
+        const openZoomFrom = !reducedMotion && rect.width > 0 && rect.height > 0 &&
             rect.right > 0 && rect.bottom > 0 &&
             rect.left < window.innerWidth && rect.top < window.innerHeight
             ? rect : null;
-        open(idx, undefined, zoomFrom);
+        open(idx, undefined, openZoomFrom);
     };
-
-    // 视口跨过窄屏断点（进入全屏/拉宽窗口/旋转屏幕）时重估当前照片展示源：
-    // 灯箱壳与入口随首次打开注入一次，监听随页面生命周期存在（SPA 换页保留
-    // 灯箱与骨架，无需清理）
-    narrowLightbox.addEventListener('change', refreshDisplaySrc);
 
     return {
         open, close, prev, next, openByImg, openAt,
         // 主图缩放进入守卫：切图/缩放浮现/主图未就绪时不允许放大
-        isBusy: () => switching || zoomPending || !photoReady,
+        isBusy: () => switching || openZoomPending || !photoReady,
         getActiveGlow: () => activeGlow,
         current: () => (currentIndex >= 0 && currentIndex < currentPhotos.length)
             ? currentPhotos[currentIndex] : null

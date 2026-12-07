@@ -8,7 +8,7 @@
 .footprint-layout {
     max-width: var(--container-width);
     margin: 0 auto;
-    /* 顶部与全站页头统一：φ × 2em；底部与页脚间距统一；横向与窄屏一致 */
+    /* 顶部与全站页头统一：φ × --space-xxl；底部与页脚间距统一；横向与窄屏一致 */
     padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
 
     .footprint-map-section {
@@ -30,7 +30,7 @@
     width: 100%;
     aspect-ratio: 5 / 3; /* JS 构建后内联覆盖为实际视图比；兜底防 CLS */
     border-radius: var(--radius-sm); /* 大图卡档 8px：地图框按图片容器口径、非卡片档（2026-11-26） */
-    transition: background-color var(--transition-fade), border-color var(--transition-fade);
+    transition: background-color var(--transition), border-color var(--transition);
 
     svg {
         display: block;
@@ -184,20 +184,20 @@
     opacity: 0;
     visibility: hidden;
     transform: translateY(0.3em);
-    transition: opacity var(--transition), visibility var(--transition), transform var(--transition), background-color var(--transition-fade), border-color var(--transition-fade);
+    transition: opacity var(--transition), visibility var(--transition), transform var(--transition), background-color var(--transition), border-color var(--transition);
 
     strong {
         font-size: var(--size-small);
         font-weight: 600;
         color: var(--color-text);
-        transition: color var(--transition-fade);
+        transition: color var(--transition);
     }
 
     span {
         font-family: var(--font-meta);
         font-size: var(--size-small);
         color: var(--color-text-muted);
-        transition: color var(--transition-fade);
+        transition: color var(--transition);
 
         &:first-of-type { color: var(--color-accent); }
     }

@@ -13,10 +13,12 @@
  */
 
 import { restartMasonryGrid } from './masonry.js';
+import { getOriginalOrder, setOriginalOrder } from './masonry-state.js';
 import { prefersReducedMotion, easeOutCubic, pushQueryState } from './utils.js';
 import { PARAM_KEYS } from './gallery-filter-params.js';
 
 const YEAR_BUCKET_PREFIX = 'before-'; // 年份合并档 data-value 前缀（与模板生成规则对应）
+const boundBars = new WeakSet(); // SPA 重复初始化幂等（不写 DOM 元素属性）
 
 // 渐隐深度过渡距离：右侧剩余可滚动距离在该值以内时按比例减弱渐隐（px）
 // （约 3 个胶囊间距；只影响遮罩视觉，不是布局/断点常量）
@@ -50,16 +52,16 @@ export function initGalleryFilter() {
     const bar = document.querySelector('.gallery-filters');
     const grid = document.getElementById('masonry-grid');
     if (!bar || !grid) return;
-    if (bar._filterBound) return; // SPA 重复初始化幂等
-    bar._filterBound = true;
+    if (boundBars.has(bar)) return; // SPA 重复初始化幂等
+    boundBars.add(bar);
 
     /* 作品原始顺序基准由 initMasonry 在首屏行创建前写入（必须先于任何行容器）；
        这里只兜底异常路径：若 masonry 未初始化，当前 DOM 仍是原始顺序。
        筛选切换会拍平/重建行容器、DOM 顺序被打乱，重置「全部」必须按原始顺序排序 */
-    if (!grid._origOrder) {
-        grid._origOrder = new Map(
+    if (!getOriginalOrder(grid)) {
+        setOriginalOrder(grid, new Map(
             Array.from(grid.querySelectorAll('.masonry-item')).map((el, i) => [el, i])
-        );
+        ));
     }
 
     const groups = Array.from(bar.querySelectorAll('.filter-group'));
@@ -154,9 +156,10 @@ export function initGalleryFilter() {
         // 恢复原始展示顺序（DOM 顺序已被历次筛选拍平打乱）——装饰-排序-还原：
         // 比较器逐次比较会对同一元素重复查 Map（约 2·n·log n 次），order 值
         // 会话内不变、每个元素只取一次即可（2026-10-19）
+        const originalOrder = getOriginalOrder(grid);
         const matching = items
             .filter(matches)
-            .map((el) => ({ el, order: grid._origOrder.get(el) ?? 0 }))
+            .map((el) => ({ el, order: originalOrder.get(el) ?? 0 }))
             .sort((a, b) => a.order - b.order)
             .map(({ el }) => el);
 

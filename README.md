@@ -18,6 +18,11 @@
 - **分類目录** — `/categories/` 目录页与首页「分類」区块同款卡片（封面策略可配置：自定义封面或最新横构图作品），各分类页位于 `/categories/<key>/`
 - **SPA 页面切换** — 站内导航先取新页面、旧页面保持可见，内容就绪后淡出淡入；header/footer 不重载
 
+### 日誌
+
+- **拍摄日誌** — `/journal/` 按年份归档的紧凑时间线（月日 + 标题，年份标题带生肖）；文章页 42em 居中单栏阅读，支持标题锚点、图片 figure/图注与上一篇/下一篇；正文图片可直接写照片数据同款 `/images/...` 路径，按照片数据缩放并带 LQIP 懒加载
+- **照片 ↔ 日誌互链** — 正文图片与照片数据文件名匹配后，灯箱信息栏末尾显示「日誌引用」折叠区，按日期倒序列出全部引用该照片的日誌（小圆点 + 标题 + 日期，可点击跳转）；未被引用时隐藏
+
 ### 灯箱与图像分析
 
 - **Lightbox 灯箱** — 骨架与灯箱入口在首次打开（点击作品或带 `?p=` 直达恢复）时才注入/加载（页面 HTML 不内联灯箱 DOM，首载不下载灯箱 JS）；点击缩略图，灯箱从缩略图位置**放大浮现**（FLIP 缩放，与全站动画同曲线同时长；先用已缓存缩略图即时呈现、后台预载全尺寸换源——全程无转圈、仅变清晰；打开时锁定页面滚动并隐藏滚动条，覆盖满视口）；左右箭头+键盘切换、触屏水平滑动切图（跟随手指、阈值提交、与抽屉展开方向仲裁；翻页覆盖当前页面全部照片，含尚未滚动加载的行——不触发布局加载、关闭后页面保持原状）；灯箱底部缩略图条（等高按比例、当前项 accent 高亮、点击切图、随翻页自动跟随；桌面端以透明覆盖层融入毛玻璃背景，窄屏位于抽屉下方，w_240 小图 lazy 加载）；自动播放（默认关闭、顶栏播放/暂停、灯箱顶部时间进度条随播放填充、切图重置、主图加载完成后才开始计时、末张循环、手动操作即停；间隔由 `params.lightboxAutoplay` 配置）；桌面端右侧元信息面板（機身/鏡頭/EXIF 分行 / 线性直方图 / 影调分析 / 六色色卡 / 飽和度分布 / 色相分布，缺失信息以删除线展示；分析加载失败时显示提示卡而非静默空白），窄屏为可拖动的底部抽屉（滚动条按需显示、预留空间不挤动文字；底缘箭头仅内容触底时朝上、收起图像分析期间方向不跳变，点向下箭头会展开并同时平滑滚到内容底部）；左上角显示当前照片编号（`001 / 050`，随翻页更新）；顶栏全屏按钮（真全屏、隐藏浏览器 chrome；全屏时隐藏底部缩略图与详情，只留主图/编号/按钮/左右箭头，Esc 退出，不影响自动播放）；每张照片独立 URL `?p=照片名`（地址栏实时更新、**返回键关闭灯箱**——灯箱只占一个历史条目；带参直达自动恢复，与筛选 URL 参数互不干扰）
@@ -40,8 +45,58 @@
 
 ### 订阅与图片基建
 
-- **摄影作品订阅源** — RSS 2.0（`/index.xml`），每张作品一条、按发布时间倒序（`published` 缺失回退拍摄时间），条目数由 `feedCount` 配置；`guid` 用作品 `src`，补发旧拍摄日期的作品也能通知订阅者
+- **照片与日誌订阅源** — RSS 2.0（`/index.xml`）：照片与日誌各取最近 `feedCount` 条（默认 20）按发布时间倒序合并。照片条目附地点、日期、拍摄参数与灯箱深链（`guid` 用 `src`，补发旧拍摄日期的作品也能通知订阅者）；日誌条目附日期、纯文本摘要与「閱讀全文」原文链接（`guid` 用文章永久链接）
 - **图片 CDN** — 阿里云 OSS 实时处理管线：AVIF/WebP 多尺寸多质量按需生成（缩略图 w_800 / 灯箱 w_1920 / 窄屏灯箱 w_1280 / 缩略图条 w_240 / 封面 w_1000 等，边缘缓存），不支持 AVIF 的环境自动回退 WebP；OG/社交抓取图保持 WebP
+
+## 🎨 设计系统
+
+全站视觉由 `themes/photofolio/assets/scss/base/_base.scss` 的 `:root` 单源派生，组件只引用 token；完整口径见 [docs/styling.md](docs/styling.md)。
+
+### 模块化比例 1.2
+
+- 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：正文 1em 为锚，meta / small 向下递推，lead / H3 / H2 / H1 向上递推；间距从 `--space-md: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em。
+- 轮播大屏标题、空状态图标、404 大字等展示级 3em / 6em 是仅有的字号例外。
+- 导航高度收敛为 `--header-h`，页面上边距与日誌锚点滚动预留共用同一值。
+
+### 黄金分割 φ
+
+- 正文行高 φ = 1.618；日誌阅读栏 42em，左右留白各 42 / φ² ≈ 16.04em，**栏宽 : 单侧留白 = φ² : 1 ≈ 2.618 : 1**；全站容器 = 42 + 2 × 16.04 ≈ 74.09em，导航、页脚与其他页面容器都与日誌外缘对齐。
+- 页面头上、下留白为 φ : 1；正文底部留白 = φ × `--space-xxl`，页脚再追加 `--space-xxl`，形成页尾 φ² 的节奏。
+- 轮播副标题 = 主标题 / φ；灯箱 EXIF 行距、区块间距等也按 φ 关系取整。
+- 行高收敛为 `--leading-none / tight / heading / body / relaxed / reading` 六档：正文 `body = φ`，日誌正文 `reading = 2`。
+
+### 透明度与颜色
+
+- 透明度使用 1/φ 阶梯：`strong` 0.618 / `medium` 0.382 / `subtle` 0.236 / `faint` 0.146 / `faintest` 0.090 / `ghost` 0.056；强调色、纯 UI 遮罩、卡片悬停、阴影与边框均引用该阶梯。
+- 暗色 `color-bg` 色相 202.5° 为锚，`color-accent` 172.5°（邻近色 Δ30°），`--dark-lum-curve` 52.5°（三等分色 Δ120°）；亮色 `color-bg` 214.3° → `color-accent` 184.3°（Δ30°）。
+- 主题与 UI 颜色一律经 HSL 分量变量派生，组件内不写 `#hex` / `rgb()` 字面量；数据可视化的 R/G/B 通道身份色是例外。暗色弱化文字亮度 49%，对比度达 WCAG AA。
+
+### 圆角与阴影
+
+- 圆角使用 `--radius-hairline` 0.125em / `--radius-xs` 0.25em / `--radius-sm` 0.5em / `--radius-card` 0.75em / `--radius-pill` 50em 梯度；图片缩略卡与下拉、小部件共用 `--radius-xs`，不再另设别名。
+- 阴影偏移与模糊引用 `--space-*`，透明度引用 `--alpha-faint`；卡片悬停与浮层弹层共用同一套阴影 token。
+
+### 过渡与动效
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `--transition` | 0.3s standard | 标准交互、颜色/边框/背景 |
+| `--transition-fast` | 0.2s ease | 微交互、按压、短淡入 |
+| `--transition-layout` | 0.35s standard | 尺寸、展开、滑块几何（与 FLIP 350ms 对齐） |
+| `--transition-spring` | 0.5s spring | 卡片/按钮悬停抬升 |
+| `--transition-reveal` | 0.6s ease | 图片、占位图、面板入场 |
+| `--transition-reveal-fast` | 0.4s ease | 行与小元素入场 |
+| `--transition-image-reveal` | 1.0s | 照片慢显形、占位退场 |
+| `--transition-chart` | 0.4s chart | 直方图/色相图连续形变 |
+
+- `transition` 明确列出属性、不写 `all`；`animation` 与 `transition` 互斥；入场只动 `opacity`；全站支持 `prefers-reduced-motion` 降级。
+- 灯箱跨断点只柔化图片区，信息栏不播放入场动画；辉光可越过图片区边界自然衰减，避免面板边缘硬裁。
+
+### 断点与渲染
+
+- 断点 500 / 768 / 1000px，升档带 20px 滞回（521 / 789 / 1021px）；JS 只读 CSS 的 `--layout-tier` / `--layout-tier-exit`，不自行维护像素阈值。
+- CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、SCSS 媒体查询与档位滞回的一致性。
+- `.photo-card` / `.masonry-row` / `.category-card` / 日誌 `figure` 使用 `contain: layout style` 隔离局部布局与样式计算；不使用会裁剪悬停阴影的 `contain: paint` / `content-visibility`。
 
 ## 📐 瀑布流排布算法
 
@@ -79,8 +134,9 @@ hugo server -D
 ### 构建
 
 ```bash
-# 样式标尺自检（CI 构建前也会运行）
+# 样式与断点自检（CI 构建前也会运行）
 python tools/style-lint/check_style.py
+python tools/style-lint/check_breakpoints.py
 
 hugo --gc --minify --cleanDestinationDir --panicOnWarning
 ```
@@ -101,6 +157,8 @@ photo-folio/
 │   │   ├── floral/      # 花木分类
 │   │   └── animal/      # 动物分类
 │   ├── footprint/       # 足迹（按地区归档）
+│   ├── journal/         # 日誌（按年份归档的列表与文章）
+│   ├── exif/            # 拍攝檔案统计页
 │   └── lightbox-shell.md # 灯箱骨架页（首开 fetch；noindex、不进 sitemap）
 ├── data/
 │   ├── photos/          # ★ 照片数据分片（按拍摄年份：pre-2024.toml、2024.toml…）
@@ -110,7 +168,7 @@ photo-folio/
 │   ├── map-data/        # 足迹地图几何生成管线（generate-maps.py，陆地 10m + 省界）
 │   ├── geocode/         # 照片地址地理编码（geocode-photos.py + config.json）
 │   ├── backfill/        # 照片宽高回填（backfill-dimensions.py）
-│   └── style-lint/      # 样式标尺自检（check_style.py，CI 构建前运行）
+│   └── style-lint/      # 样式 / 断点自检（check_style.py、check_breakpoints.py，CI 构建前运行）
 ├── static/              # 静态文件（CNAME、robots.txt 等）
 ├── themes/
 │   └── photofolio/      # 自定义主题
@@ -240,6 +298,22 @@ url = "https://example.com/source"
 
 在任意照片记录中添加 `featured = true`，该照片便会进入首页轮播（按展示顺序取前 N 张，数量由 `carouselCount` 配置），并可在歸檔页通过「作品範圍 → 精選」筛选查看。
 
+## 📝 撰寫日誌
+
+每篇日誌是 `content/journal/<slug>.md`，front matter 统一 TOML 格式，只保留 `title` 与 `date`：
+
+```markdown
++++
+title = "烏蘭布統的秋"
+date = "2026-10-18T10:09:47+08:00"
++++
+```
+
+- 列表页 `/journal/` 按 `date` 分年归档；文章页底部自动生成上一篇/下一篇
+- 正文图片可直接写与照片数据同名的 `/images/photos/<文件名>.jpg`：构建期按照片数据补全宽高、经 `imageSizes.journal` 缩放并生成 LQIP 占位，Markdown 图片 title 作为图注；外部 URL 原样输出
+- 正文图片与照片数据的 `src` 文件名匹配后，该照片的灯箱标题行会显示日誌入口（约定一张照片只在一篇日誌中引用一次）
+- 不支持标签/目录/侧栏；文章不设 `series` / `tags` / `photos` front matter
+
 ## 🎨 配置
 
 主要配置在 `hugo.toml`，完整说明见 [docs/architecture.md](docs/architecture.md)（配置项）：
@@ -253,7 +327,7 @@ url = "https://example.com/source"
 | `params.lightboxAutoplay` | 灯箱自动播放间隔（毫秒，默认 5000；0 禁用并隐藏播放按钮；打开灯箱默认不自动播放） |
 | `params.carouselCount` | 首页轮播精选图数量（1–12 张） |
 | `params.categoryCover` | 首页/分类目录卡片封面策略：`custom`（仅自定义封面）/ `latest-landscape`（默认，取最新横构图作品） |
-| `params.feedCount` | 摄影作品订阅源（`/index.xml`）输出的作品条数（按发布时间倒序） |
+| `params.feedCount` | 订阅源（`/index.xml`）照片、日誌各自保留的最近条目数（默认 20；合并后按发布时间倒序，最多 2 × feedCount） |
 | `params.lightbox` | 灯箱信息区块开关：`meta` / `exif` / `palette` / `tonal`（影調，含合并直方图）/ `saturation`（飽和度分布）/ `hue`（色相分布）（缺省全开） |
 | `params.enableServiceWorker` | 启用 PWA Service Worker |
 | `params.typography` | 字体设置（fontLinks、字体名称、本地字体注入、基础字号 `baseFontSize`；其余字号档位按固定倍率写在 `_base.scss`，不开放配置） |

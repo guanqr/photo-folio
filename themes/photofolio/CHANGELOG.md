@@ -1,6 +1,94 @@
-﻿# Changelog
+# Changelog
 
 PhotoFolio 主题的版本更新记录。条目书写规范见工程约定的「CHANGELOG 约定」；段落分类与顺序参照 Keep a Changelog 标准（Added / Changed / Deprecated / Removed / Fixed / Security）。
+
+## [0.26.0] — 2026-12-07
+
+### Added
+- **拍攝日誌**：新增 `/journal/` 欄目——列表頁為按年份分組的歸檔列表（標題「日誌」，行首小圓點 + 標題 + 右側 MM.DD 日期（零填充、等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖、直接顯示），頂欄「日誌」直接進入；文章頁為 42em 居中單欄閱讀（標題/日期/分隔線居中在頁外、正文無卡片），無目錄/側欄/標籤；文章可選 `series`/`photos`/`tags` front matter 不再參與頁面渲染；詳情頁保留標題階梯（H1 2em / h2 1.8em / h3 1.6em / h4 1.4em）、霞鶩文楷引用、圖注/渲染鉤子；不再有標籤頁/總覽/歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
+- **照片 ↔ 日誌互鏈**：燈箱資訊欄末尾新增「日誌引用」折疊區——只看日誌正文圖片：`src` 文件名與本站照片數據比對命中後按照片 slug 建表（不需要 front matter `photos`；`series` 不參與）；同一張照片可被多篇日誌引用，同一篇日誌內重複引用只列一次；展開後顯示同名小標題，按日期倒序列出全部文章（小圓點 + 標題 + 日期，整行可點跳轉）；反查表構建期生成、隨燈箱殼注入，切圖時即時更新，無引用時整塊隱藏。日誌頁仍直接展示所引用照片
+- **關於頁拆分**：`/about/` 改為「關於本站」——頭像/名字/簡介居中，正文 42em 與日誌同寬，直接渲染 Markdown 內容；新增 `/exif/`「拍攝檔案」——共享 `page-header` 居中標題 + 原統計面板（舊 `/about/stats/` 不保留）；「關於」導航改為二級（拍攝檔案 / 關於本站）；移除統計頁自帶的 `about-stats-title`、`about_stats_title` i18n 與舊頭部 FLIP 死代碼（`about-stats.js` 僅保留統計換列 FLIP）
+
+- **日誌上一篇/下一篇**：文章底部新增導航，按 `/journal/` 列表的日期倒序（上=較新、下=較舊），標題 + 方向文字標籤；首篇/末篇自動隱藏對應項
+### Changed
+- **窄屏日誌標題錨點改為 hover 顯隱**：≤1000px 不再常顯，與寬屏一致由標題/錨點 hover 或聚焦淡入；窄屏錨點疊在標題右內邊距上，抬升至標題之上，避免 h2 蓋住導致無法 hover/點擊；僅 `hover: none` 的觸屏設備保持常顯，避免無 hover 時不可達
+- **日誌正文圖片照片化加載**：正文圖片可直接寫照片數據同款的 `/images/...` 路徑（同一 `imageCDN` 的完整 URL 一併歸一化，外部 URL 原樣輸出），構建期按檔名匹配照片數據，經 `imageCDN` 管道縮放為 `imageSizes.journal`（1344）AVIF + `?v=` 內容哈希；渲染 64px 模糊 LQIP 占位、`width/height` 預留比例、`data-src` 懒加载与 `slowFadeIn` 顯形，與照片卡一致；照片檔名索引收斂為共享 `utils/photo-index.html`（燈箱日誌引用與正文圖片解析共用）
+- **日誌上下篇窄屏分居兩側**：窄屏不再併為單列、下一篇不再左對齊；上一篇/下一篇始終分居左右，只有一側有相鄰文章時空占位仍占住另一側列位；長標題自然換行（含無空格長串），不撐出半欄
+- **窄屏導航二級選單互斥**：手風琴展開一個子選單時自動收起其他已展開項（點擊與鍵盤 Enter/Space 同一管線）
+- **導航「關於」父項圖標**：由 `user` 改為新增的 `book_open` 圖標，與子項「關於本站」的 `user` 區分
+- **首頁文案改名**：「查看全部作品」改為「查看全部照片」，「關於我」改為「關於本站」；首頁分類/系列區塊標題同步為「照片分類 / 系列組照」；右側「查看全部照片分類/系列」鏈接收為「查看全部」
+- **照片數量措辭**：`photo_count` / `total_photos` 由「N 張作品 / 共 N 張作品」改為「N 張照片 / 共 N 張照片」；分類/系列卡片、頁頭統計與足跡地圖提示同步
+- **相簿子導航與頁面標題改名**：「分類 / 系列 / 歸檔」改為「照片分類 / 系列組照 / 全部照片」，導航與三個目錄頁標題同步
+- **拍攝檔案導航圖標右側描邊裁切**：攝影機圖標的路徑貼著 24×24 視口右緣，SVG 默認 `overflow: hidden` 裁掉半個描邊；`.nav-dropdown .nav-icon svg` 改為 `overflow: visible`
+- **關於本站正文套用日誌渲染**：`render-heading` / `render-image` 從 `layouts/journal/_markup` 移到 `layouts/_default/_markup`；`.journal-content` 的 h2 現在與日誌一致顯示錨點圖標（`journal-anchor`），圖片同樣渲染 figure/圖注；標題錨點與圖注不再限於 journal 分區
+- **關於本站頭像窄屏不再縮小**：移除移動端 `.about-avatar` 5em 覆蓋與已廢棄的 `.about-header` 媒體規則，所有寬度保持 6em
+- **關於本站頁移除大標題**：頁面不再顯示「關於本站」頁頭，直接從居中的頭像/作者名開始；作者名改為 `h1`（2em），正文由 `## 關於我` / `## 關於本站` 兩個 `h2`（1.8em）組織
+- **「關於」下拉面板貼邊溢出**：導航最後一項的下拉面板改為右對齊（`li:last-child .nav-dropdown { left: auto; right: 0 }`），窄桌面視窗導航貼近右緣時不再超出視口
+- **足跡頁標題與計數收口**：頁面標題由「攝影足跡」收為「足跡」；已點亮區域數從地圖下方圖例移到頁頭計數行，沿用 `.page-count` 小字/弱化色，與照片頁/日誌頁統計一致；移除 `.footprint-map-legend` 與圖例圓點
+- **日誌列表日期改 MM.DD**：`date_format_month_day` 由「{{ .Month }}月{{ .Day }}日」改為 `MM.DD`（月/日零填充），配合 `tabular-nums` 與右對齊讓日期欄縱向對齊；`datetime` 仍保留 ISO 日期
+- **日誌正文列表恢復默認標記**：全站 `ul` 的 `list-style: none` 讓正文 UL/OL 的圓點與序號消失；`.journal-content ul, ol` 改為 `list-style: revert`（UL 圓點、OL 數字，嵌套自動 circle/square 與 lower-alpha），`padding-left` 2em 為標記留位
+- **日誌正文兩端對齊**：正文 `p` / `ul` / `ol` / `blockquote` 加 `text-align: justify` + `text-justify: distribute`，非末行按字距均分至欄寬；末行保持自然收尾
+- **日誌圖注字體收口**：`figcaption` 由硬編碼 `"LXGW WenKai TC", var(--font-body)` 改為 `var(--font-meta)`（Glyph Correction 在前、霞鶩文楷其後），圖註前綴符號（`·` / `※` 等）不再走回落字體
+- **日誌年份標題取消滾動入場**：`.journal-year` 去掉 `%reveal-entry` 與透明度/位移過渡，年份標題頁面加載即顯示，不再單獨播放淡入動畫；分類/系列卡片的滾動揭示不受影響
+- **瀑布流容器改 `overflow-x: clip`**：`.masonry-container` 原 `overflow-x: hidden` 会让 `overflow-y` 退化为 `auto`，虚拟网格高度的像素取整余量在容器内部生成纵向滚动条，滚动条出现/消失又改变网格宽度，造成瀑布流抖动；改用 `clip` 后容器不再成为滚动容器，横向仍裁切、纵向可见
+- **正文頁尾留白放大為 φ² × --space-xxl**：`--space-footer-gap` 改為 φ × `--space-xxl`，與頁腳 `margin-top` `--space-xxl` 合計頁尾 φ² × `--space-xxl`；正文頂部/頁頭留白為 φ × `--space-xxl`，形成頁尾比頁首更大的 **1 : φ** 節奏；文章頁底邊距同步從「頁腳間距 × φ」改回統一 token，避免頁尾再放大一級
+- **照片頁頁頭標題居中與內容寬橫線**：`.gallery-header` 的標題/描述/計數居中；標題字號/字重收緊為與日誌頁一致（`--size-heading-secondary` / 600）；底邊線由整頁寬收回到容器內容寬（74.088em 外寬 - 左右各 1em ≈72.088em），與日誌頁「標題居中、線隨內容寬」統一；歸檔/分類/系列/足跡等共享 `page-header` 的頁面同時生效，篩選欄仍左對齊
+- **照片頁二級標題對齊日誌 H2**：`page-others-title`（「其他分類/系列」）由 `--size-heading-secondary` 收為 `--size-heading-sub`（1.728em），與日誌頁 H2 同檔；頁 H1 保持 secondary（2.0736em）
+- **頁頭縱向節奏統一（黃金比）**：照片頁與日誌頁頁頭共用同一節奏——頂部留白 = 底部留白 × φ、分隔線到內容 = 底部留白 × φ，底部固定 `--space-xxl`（頂部/內容 = φ × `--space-xxl`）；日誌 `journal-layout` 頂部、`journal-head` 底部/下邊距同步，分類/系列/足跡/歸檔與日誌列表的內容頂部留白一併統一，照片頁與日誌頁標題頂部位置對齊
+- **頁頭描述/計數行樣式統一**：分類/系列詳情頁詩句（`.page-description`）與照片頁「共 N 張照片」、日誌「共 N 篇日誌」（`page-count`）統一為 LXGW（`--font-meta`）+ `--size-small` + `--color-text-muted` 小字/弱化色；照片頁、日誌頁與詩句規格一致
+- **引入 Amstelvar 可變字體**：標題與正文的字體棧首位保留 Glyph Correction（僅 `·` `—` `•` `…` 糾正字形，必須排在 Amstelvar 前，後者同樣覆蓋這些碼位），其後為自建字體庫的 Amstelvar（可變字體，拉丁字母/數字），中文回落 I.MingCP；軸值對齊參考實現手調——正文 `wdth 100 / opsz 40 / XOPQ 145 / YTLC 480 / YTUC 710 / YTAS 726 / YTFI 720`（`_base.scss`），標題 `wght 550 / opsz 30`（`amstelvar-title` 混入 `%section-heading`）與日誌年份 `wdth 100 / opsz 20`（`_primitives.scss` 的 mixin）；頁腳與元信息仍用霞鶩文楷（2026-12-03）
+- **排版比例統一黃金分割**：新增 `--ratio-golden: 1.618`；首頁 hero 副標題 = 主標題 / φ、首頁區塊標題 = 卡片標題 × φ、畫廊頁頭上留白 = 下留白 × φ、瀑布流頂部留白 = 頁頭下留白 × φ、燈箱簡行間距 = EXIF 行距 / φ
+- **圖標數據更新**：calendar 換為帶六個日期點的日曆圖標；新增 link 圖標（`data/svg.toml`）
+- **提示框圓角收窄**：燈箱分析失敗/觀鳥圖鑑缺少資料提示框的圓角由卡片檔 12px 收窄為 8px（`--radius-sm`）
+- **站內容器寬度收窄**：`.container` 由 87.5em 收窄至由日誌閱讀欄推導的 `--container-width`（≈74.088em）；導航/頁腳/首頁/相冊/分類/系列/關於/足跡與日誌外緣統一對齊
+- **浮動按鈕偏移統一**：取消返回頂部在 ≤768px 的 20px 偏移覆蓋，全寬度統一為 26.667px，跨越斷點不再位移
+- **浮動按鈕 hover 統一**：返回頂部取消強調色填充，改為僅圖標轉強調色；基礎圖標同為次要色
+- **訂閱源合併日誌**：`/index.xml` 在原有照片條目外加入日誌條目，照片與日誌各自取最近 `feedCount` 條（各 20）後按發布時間倒序合併輸出；日誌輸出日期、純文本摘要與「閱讀全文」原文鏈接（正文圖片為 `data-src` 懶加載、閱讀器不顯示，故不輸出全文）
+- **燈箱展示源管理拆分**：`lightbox-switch.js` 的窄屏降檔、斷點升級（只升不降）與 AVIF 兜底回退遷移到獨立 `lightbox-display-src.js`；與切圖共享 lifecycle，行為不變
+- **燈箱縮放模組改名**：`lightbox-zoom.js` → `lightbox-open-zoom.js`，`initLightboxOpenZoom` 與 `openZoom` / `openZoomPending` / `openZoomFrom` 同步重命名；與 `lightbox-magnify.js`（主圖放大）語義消歧，行為不變
+- **燈箱動效偏好讀取統一**：移除 `lightbox.js` 向各模組注入的 `reducedMotion` 參數鏈；switch / open-zoom / magnify / backdrop / glow / analysis-control / analysis-help 改為模組內直接 import `utils.prefersReducedMotion()`（會話快取），行為不變
+- **燈箱關閉橋改 CustomEvent**：`lightbox-bridge.js` 不再註冊 `window.__MimoLightboxClose` 全局函數；改為派發 `pf:lightbox-close`（`keepUrl` 在 detail），燈箱入口監聽。跨 bundle 語義不變，避免全局屬性覆蓋風險
+- **字號階梯統一 1.2**：`:root` 新增 `--ratio-modular: 1.2`，以 body=1em 為錨推導 meta/small/lead/H3/二級區塊/H2/H1；日誌 H1–H4 映射 secondary/sub/tertiary/lead，footer 跟 small；展示級 3em/6em 例外不變
+- **圖標標尺統一 1.2**：`--icon-xs/sm/md/lg/xl` 以 `--icon-md: 1em` 為錨按 `--ratio-modular: 1.2` 推導（0.694/0.833/1/1.2/1.44）；控件 2.5/3em 不變
+- **透明度階梯按 1/φ**：新增 `--alpha-strong/medium/subtle/faint`（0.618/0.382/0.236/0.146，由 `--ratio-golden` 逐級推導）；`--color-accent-*` 與燈箱暗色面板改引用此階梯
+- **正文行高改黃金比**：`body` 與局部 1.6 行高由字面量改為 `var(--ratio-golden)`（1.618）
+- **色相關係精確化**：暗色 `color-bg` 202.5 為錨，`color-accent` / `--dark-accent` 172.5（Δ30°）、`--dark-lum-curve` 52.5（Δ120°）；亮色 `color-bg` 214.3 → `color-accent` 184.3（Δ30°）；僅改 hue，S/L 不變
+- **間距標尺改 1.2 跨檔**：`xxs/xs/sm` 維持 4px 基準，`--space-md: 1em` 為錨，md 以上（lg…mega）按 `--ratio-modular: 1.2` 逐級遞推（19.2 / 23.04 / 27.65 / 33.18 / 39.81 / 47.78 / 57.33px）；燈箱圖片區/面板頂部留白改用獨立的 `--lightbox-topbar-h: 4em`，不再隨間距標尺變化
+- **日誌閱讀欄比例與全局容器**：正文 42em，左右留白各 `42 / φ² ≈16.044em`（欄寬 : 單側留白 = 2.618 : 1）；`--container-width` = 42em + 2 × 留白 ≈74.088em，導航/頁腳/所有頁面容器同步收窄並與日誌外緣對齊；可用寬度不足時留白按寬度收縮、最小 1em
+- **暗色弱化文字對比度達標**：`--color-text-muted`（暗色）與 `--dark-text-muted` 亮度由 40% 提升至 49%，對暗色背景對比度 3.25→4.53:1（WCAG AA）；亮色 43.9% 保持不變
+- **局部 CSS containment**：`.masonry-row` / `.photo-card` / `.category-card` / 日誌正文 `figure` 加 `contain: layout style`，隔離局部布局與樣式計算；不含 paint、不裁懸停陰影；未引入 `content-visibility`
+- **窄屏導航下拉高度自適應**：移除 `.nav-dropdown` 展開態硬編碼 `max-height: 10em`；`nav-dropdown.js` 展開前讀 `.nav-dropdown-inner.scrollHeight` 寫入 `--nav-dropdown-h`，resize/orientationchange 時對已展開項重測
+- **過渡 token 合併**：`--transition-fade` 併入 `--transition`（0.3s standard）、`--transition-page` 併入 `--transition-layout`（0.35s standard）；時長不變，顏色/邊框與頁面/菜單滑動曲線隨之統一
+- **設計 token 收口**：`--ratio-type` / `--ratio-space` 合併為 `--ratio-modular`（1.2，字號/圖標/間距/控件共用）；`--control-md` 由 `--control-sm × 1.2` 推導；導航高度收斂為 `--header-h: 4.5rem`（導航高度/頁面上邊距/日誌錨點共用）；`--radius-image` 併入 `--radius-xs`（直接引用，無語義別名）
+- **燈箱分析區高度自適應**：移除展開態硬編碼 `max-height: 80em`；展開前讀 `wrap.scrollHeight` 寫入 `--lb-analysis-h`，圖表異步渲染/換行時由 ResizeObserver 重測
+- **陰影 token 收口**：`--shadow-card` / `--shadow-pop` 的偏移與模糊改引 `--space-*`，透明度改引 `--alpha-faint`
+- **行高 token 化**：新增 `--leading-none/tight/heading/body/relaxed/reading`，移除 SCSS 全部行高字面量（1.3/1.5/1.7/1.8/1.9/2）；1.7/1.9 收斂為 1.8，正文仍為 φ
+- **Item 級 DOM 狀態清零**：圖片 load/reveal 標記、masonry 作品/圖片緩存、輝光 ready、背景層 shown/stale、篩選冪等標記、圖表骨架/補間緩存全部改 WeakMap / WeakSet；DOM 元素不再掛 `_xxx` 下劃線屬性
+- **純 UI 遮罩 alpha token 化**：alpha 階梯向下補 `--alpha-faintest` / `--alpha-ghost`（1/φ）；燈箱控件、輪播遮罩、卡片懸停、陰影與邊框等非文字 alpha 改引 token，文字透明度與數據可視化分段底色保留
+- **斷點一致性檢查**：新增 `tools/style-lint/check_breakpoints.py`，CI 校驗 JS 常量、SCSS 媒體查詢與 `--layout-tier` 入口/出口 +20px 滯回
+- **燈箱輝光越界**：`.lightbox-img-area` 全寬度改為 `overflow: visible`，輝光不再被圖片區邊界裁出硬邊；面板透明、內容繪製在輝光之上
+- **修復燈箱跨斷點面板抖動**：移除 `panel-layout-in` / `panel-inner-layout-in` 面板斷點動畫及 768px 內層監聽，瀏覽器全屏跨 768/1000 時面板不再閃爍或滑動；僅保留圖片區 `img-layout-in` 柔化
+- **分類/系列卡片窄屏斷點對齊瀑布流**：列數改為 1/2/2/3——501–768px 由單列改為兩列，769–1000px 維持兩列，>1000px 三列；首頁預覽在兩列區間顯示 4 張（2×2），單列與三列區間各顯示 3 張
+- **分類/系列卡片流體排版**：標題/張數字號與內邊距按視口 500–1000px 線性過渡；下限對齊瀑布流懸停資訊（`--size-small/meta` + `--space-xl/sm/xs`），上限維持寬屏原設計（`--size-lead/small` + `--space-xxl/lg/sm`）
+- **瀑布流 FLIP 與篩選重啟拆分**：`masonry.js` 的跨檔位 FLIP 幾何/動畫/臨時行收回遷移到 `masonry-flip.js`；篩選重啟（淡出銜接/`_restartPromise`）遷移到 `masonry-filter.js`，行計劃重建收斂為共用 `rebuildPlanState`；行為不變
+- **瀑布流狀態單源**：掛在 `#masonry-grid` 上的 26 個下劃線屬性遷移到 `masonry-state.js`（WeakMap，經全局 Symbol 在 list/lightbox 頁面入口間共享）；`lightbox-collection` / `lightbox` / `gallery-filter` 改經 `getPlanItems` / `getGridGen` / `getRestartPromise` / `getOriginalOrder` 讀取，masonry/flip/filter 內部經 `getMasonryState` 讀寫；行為不變
+
+### Removed
+- **燈箱「背後的故事」移除**：有日誌承載故事，燈箱不再顯示照片描述——移除 `[params.lightbox].story`、`.lightbox-story*` 樣式、`lightbox.js` 的故事渲染、照片卡 `data-description`、JSON-LD description 與 `lightbox_story` i18n；照片數據的 description 字段一併移除；`lightbox-story.html` 不再被引用（留空殼）
+- **畫廊年份干支背景移除**：照片歸檔頁選中年份時不再顯示天干地支水印——移除頁頭干支 DOM（`yearMarks`）、`gallery-filter.js` 的 `syncYearGanzhi`、`.gallery-year-ganzhi` 樣式與 10 天干/12 地支 i18n 鍵；`utils/ganzhi.html` 不再被引用（留空殼）；年份篩選、頁頭標題/計數與其餘頁頭行為不變
+- **日誌簡化遺留配置清理**：移除 `journalTagCloudMin/MaxFontSize`、`[markup.tableOfContents]`、未使用的 `clock` / `hash` / `sidebar` 圖標、`.footprint-map-legend` 查詢、子導航 `params.match` 分支，以及「故事 / 日誌控制組」過期註釋
+
+### Fixed
+- **訂閱源描述換行失效**：`<description>` 由純文本改為轉義 HTML，換行以 `<br />` 輸出；多數閱讀器按 HTML 渲染描述、會把純文本換行折成空格，照片參數與日誌摘要原先生成一行（2026-12-07）
+- **日誌標題錨點可訪問性與幾何**：錨點移出標題（不再併入標題無障礙名、不再多一個標題內 Tab 停靠點），以 `.journal-heading-wrap` 定位；錨點改 flex 盒並按行盒中心對齊（此前繼承正文行高 2，圖標比標題視覺中心低約 18px）；各級錨點字號跟隨標題（h2 1.8 / h3 1.6 / h4 1.4），窄屏右側常顯時同樣垂直居中
+- **日誌標題錨點 hover 可達**：錨點右內邊距兼作與標題的間距和 hover 命中橋，鼠標從標題移向圖標不再落入兩者之間的空隙；錨點改為始終可命中（此前 `pointer-events: none` 使隱形圖標無法被 hover，移向圖標途中即淡出）
+- **日誌缺日期構建期報錯**：日誌列表對零日期 `errorf`，不再落入 0001 年分組
+- **日誌相鄰連結空項**：首篇/末篇的空佔位在 ≤768px 單列時隱藏，不再為最新文章的下一篇入口留出空行
+- **返回頂部按鈕尺寸**：移除 `.back-to-top` 的 `font-size: var(--size-control-font)`，按鈕/圖標恢復 48px / 20px
+- **正文渲染鉤子作用域**：標題錨點僅用於 journal / about 的 h2–h4，圖片 figure/圖注僅用於 journal / about；其他分區回退普通標題/圖片，系列正文不再出現裸錨點圖標與無樣式 figure
+- **標題錨點點擊修飾鍵**：`journal-anchor.js` 對 Ctrl/Cmd/Shift/Alt 與非主鍵早退，保留瀏覽器新標籤打開行為
+- **日誌圖注 i18n**：圖注改用 `journal_figure_caption` 格式串，不再硬編碼符號與空格拼接
+- **日誌字號與間距標尺**：h3/h4 字號登記為 `--size-journal-h3/h4`；`--journal-media-gap` 改為 `1em × line-height`；引用字體改用 `var(--font-meta)`
 
 ## [0.25.0] — 2026-12-02
 

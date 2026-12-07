@@ -54,13 +54,13 @@
 
 /* 影调与色彩分析：区块标题与结论同处一行（同字号、仅颜色区分）；
    明度直方图（三分区底色 + P50 标记 + 剪裁标记）、區域系統 11 级灰阶、
-   三区占比条、饱和度/色相直方图——全部文字采用霞鹜（--font-meta）、字号 0.875em */
+   三区占比条、饱和度/色相直方图——全部文字采用霞鹜（--font-meta）、字号 --size-small */
 .lightbox-tonal-wrap,
 .lightbox-sat-wrap,
 .lightbox-hue-wrap,
 .lightbox-palette-wrap {
     margin-top: var(--space-md);
-    transition: opacity var(--transition-fade); /* 随图片同步淡入 */
+    transition: opacity var(--transition); /* 随图片同步淡入 */
 }
 
 /* 名称标签与标题的间距由 .lightbox-section-title 的 flex gap 统一提供，
@@ -83,7 +83,7 @@
     margin-top: var(--space-xs);
 }
 
-/* 图表标注共用样式：霞鹜 0.875em 灰字（说明文字/图例/轴标注） */
+/* 图表标注共用样式：霞鹜 --size-small 灰字（说明文字/图例/轴标注） */
 %chart-note {
     font-family: var(--font-meta);
     font-size: var(--size-small);
@@ -268,7 +268,7 @@
     font-weight: 400;
     color: var(--color-text);
     margin-bottom: var(--space-xs);
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 }
 
 /* 中屏档位（769–1000px，抽屉模式）图表区双列网格（影調 / 色卡 / 飽和度 / 色相）——

@@ -1,7 +1,7 @@
 /**
  * 灯箱作品集合与预加载（独立模块；集成见 lightbox.js）
  *
- * - 作品收集：按网格当前行计划（_planItems = 筛选结果、展示顺序）收集页面
+ * - 作品收集：按网格当前行计划（planItems = 筛选结果、展示顺序）收集页面
  *   全部作品——含尚未渲染、留在隐藏池的卡片：灯箱所需数据（data-full-src /
  *   data-src / 宽高 / 元信息）均由模板写在卡片属性上，翻页不触碰网格 DOM、
  *   不触发任何行渲染（2026-10-31）——浏览全集后关闭即回到打开前状态；
@@ -16,6 +16,7 @@
  *   返回键回退历史、规范化比较防乱序参数误推）
  */
 import { isImageReady, pushQueryState, loadWithAvifFallback, replaceImageWidth } from './utils.js';
+import { getGridGen, getPlanItems } from './masonry-state.js';
 
 export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     // 预加载缓存（裸 Image 引用）：已就绪与在途（complete=false）的条目都保留
@@ -44,13 +45,13 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     const isCached = (url) => isImageReady(preloadCache.get(url));
 
     // 收集当前页面全部可预览的作品。集合来源：
-    // ① 网格行计划 _planItems（当前筛选结果、展示顺序，含隐藏池中未渲染的
+    // ① 网格行计划 planItems（当前筛选结果、展示顺序，含隐藏池中未渲染的
     //    卡片）——未渲染卡片虽无 src，但 data-src / data-full-src / 宽高 /
     //    元信息都在，直接读取即可，翻页不触发任何行渲染；
     // ② 无网格/未初始化的页面退回扫描已渲染的 .photo-wrapper（改造前口径）。
     // 结果缓存：脏检查从网格既有状态惰性推导（O(1) 比较，无需跨模块推送脏标记）——
-    // ① 网格元素身份变化 = SPA 换页（新页面新网格元素）；② _gridGen 变化 =
-    // 筛选重启/跨档重排（代次递增，见 masonry.js）；③ _planItems 引用变化 =
+    // ① 网格元素身份变化 = SPA 换页（新页面新网格元素）；② gridGen 变化 =
+    // 筛选重启/跨档重排（代次递增，见 masonry.js）；③ planItems 引用变化 =
     // 筛选集合替换。行渲染不再使集合失效（2026-10-31）。打开入口 openByImg
     // 恒先 collect 再 open，快照对灯箱会话恒新鲜
     let cachedGrid = null;
@@ -63,8 +64,8 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         const grid = document.getElementById('masonry-grid');
         return {
             grid,
-            gen: grid ? (grid._gridGen || 0) : -1,
-            plan: grid ? (grid._planItems || null) : null
+            gen: grid ? getGridGen(grid) : -1,
+            plan: grid ? getPlanItems(grid) : null
         };
     };
     const isGridDirty = () => {
@@ -77,7 +78,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         if (cachedPhotos && !isGridDirty()) return cachedPhotos;
         const grid = document.getElementById('masonry-grid');
         // 空集合也是有效计划（筛选无结果）：[] 为真值，不走兜底扫描
-        const planItems = grid && grid._planItems ? grid._planItems : null;
+        const planItems = grid ? getPlanItems(grid) : null;
         // 兜底路径保持改造前口径：只收已渲染、未被筛选隐藏的作品
         const wrappers = planItems
             ? planItems.map((item) => item.querySelector('.photo-wrapper')).filter(Boolean)

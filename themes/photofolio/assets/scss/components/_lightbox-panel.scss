@@ -12,7 +12,7 @@
     padding: var(--space-sm) var(--space-md); /* 上下留白对称 */
     /* opacity/visibility：主图缩放时面板淡出但保留布局（图片可越过原图片区
        绘制，见 _lightbox-magnify.scss）；visibility 在淡出结束后才翻转 */
-    transition: border-color var(--transition-fade),
+    transition: border-color var(--transition),
                 opacity var(--transition-layout),
                 visibility var(--transition-layout);
     /* 文字选择仅在触屏拖拽期间禁用（.lightbox.is-dragging，由抽屉拖拽进入/
@@ -39,34 +39,7 @@
     font-weight: 400;
     flex: 1;
     min-width: 0;
-    transition: opacity var(--transition-fade);
-}
-
-/* 标题最右侧的日誌入口：仅照片命中日誌反查表时由 JS 取消 hidden */
-.lightbox-journal-link {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--control-sm);
-    height: var(--control-sm);
-    color: var(--color-text-muted);
-    border-radius: var(--radius-xs);
-    transition: color var(--transition-fade);
-
-    &[hidden] {
-        display: none;
-    }
-
-    &:hover,
-    &:focus-visible {
-        color: var(--color-accent);
-    }
-
-    svg {
-        width: var(--icon-md);
-        height: var(--icon-md);
-    }
+    transition: opacity var(--transition);
 }
 
 /* 日期行左侧的节气标识：与日期值同处右对齐文本组；间距为标签胶囊的
@@ -107,8 +80,8 @@
     grid-template-rows: 0fr;
     margin-bottom: 0;
     transition: grid-template-rows var(--transition-reveal-fast),
-                margin-bottom var(--transition-fade),
-                opacity var(--transition-fade);
+                margin-bottom var(--transition),
+                opacity var(--transition);
 }
 
 .lightbox-tags.is-visible {
@@ -132,8 +105,8 @@
     font-size: var(--size-meta);
     color: var(--color-accent);
     background: transparent;
-    transition: background-color var(--transition-fade), border-color var(--transition-fade),
-        color var(--transition-fade), opacity var(--transition-fade);
+    transition: background-color var(--transition), border-color var(--transition),
+        color var(--transition), opacity var(--transition);
 
     &.is-entering,
     &.is-leaving {
@@ -157,10 +130,10 @@
     flex-wrap: nowrap;
     flex-direction: column;
     align-items: stretch;
-    /* EXIF 行距在其 0.875em 字号下解析为 7px；简行取 7px / φ ≈ 4.33px，
-       与信息栏行距形成黄金比例 */
+    /* 简行间距 = --space-xs × 0.875 / φ ≈ 4.33px；0.875 为既有几何比例，
+       与字体标尺解耦（字号走 --size-small），与信息栏行距形成黄金比例 */
     gap: calc(var(--space-xs) * 0.875 / var(--ratio-golden));
-    transition: opacity var(--transition-fade);
+    transition: opacity var(--transition);
 }
 
 .lightbox-meta-group {
@@ -201,7 +174,7 @@
     overflow: hidden;
     max-height: 0;
     opacity: 0;
-    transition: max-height var(--transition-reveal-fast), opacity var(--transition-fade);
+    transition: max-height var(--transition-reveal-fast), opacity var(--transition);
     padding-right: var(--space-xs); /* 内容与滚动条之间留出间距（窄屏） */
     /* 统一细滚动条：常显，不随滚动空闲隐藏；scrollbar-gutter 始终预留空间，
        滚动条出现/消失不引起文字横向移动。
@@ -330,7 +303,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    transition: opacity var(--transition-fade); /* 随图片同步淡入 */
+    transition: opacity var(--transition); /* 随图片同步淡入 */
     font-family: var(--font-meta);
     font-size: var(--size-small);
 
@@ -366,7 +339,7 @@
     .exif-value.is-missing {
         text-decoration: line-through;
         color: var(--color-text-muted);
-        transition: color var(--transition-fade);
+        transition: color var(--transition);
     }
 }
 
@@ -430,7 +403,7 @@
         /* 顶部 4em = 顶栏高度：标题/EXIF 等信息不进入顶栏覆盖区（与图片区
            顶部留白一致）；底部 1em + 缩略图条高（见 strip 覆盖规则），与图片区
            底部对齐；右侧留出箭头按钮列；左侧 2em 与图片区辉光保持距离 */
-        padding: var(--space-giant) var(--space-lg) var(--space-md) var(--space-xxl);
+        padding: var(--lightbox-topbar-h) var(--space-lg) var(--space-md) var(--space-xxl);
         margin-right: 4.25em; /* 关闭按钮列让位（几何值，style-lint-ignore） */
     }
 

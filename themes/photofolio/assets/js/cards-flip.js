@@ -3,8 +3,8 @@
 // - 档位信号与瀑布流同源：只读 :root 的 --layout-tier / --layout-tier-exit
 //   （CSS 媒体查询写入）。不用 window.innerWidth/matchMedia——iPad Safari 旋转后
 //   这些值可能永久陈旧，CSS 变量会随媒体查询重新求值（2026-11-14）
-// - 列数 = CSS 档位等级：1/2/3 列（首页、目录页与底部入口卡统一 .grid，
-//   2026-12-02）
+// - 列数 = 1/2/2/3（首页、目录页与底部入口卡统一 .grid）：xs 单列、
+//   sm/md 两列、lg 三列，与瀑布流窄屏断点对齐（2026-12-07）
 // - 滞回：升档需 exit 档位越过当前档位（比基础档位高 20px），降档立即生效，
 //   与瀑布流 masonry.js updateTier 同一规则
 // - 档位切换时做受控 FLIP：先记 First → 改列数 → 强制回流 → 记 Last → 位移+缩放回放。
@@ -16,15 +16,19 @@ import { prefersReducedMotion } from './utils.js';
 import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
 import { FLIP_TRANSITION, clearFlipInline, recordFlipRects, resetFlipFinish, scheduleFlipFinish } from './flip.js';
 
+// 档位 → 列数：xs 1 / sm 2 / md 2 / lg 3
+const colsForTier = (tier) => (tier < 2 ? tier + 1 : tier);
+
 function initialCols() {
-    return readLayoutTiers().tier;
+    return colsForTier(readLayoutTiers(true).tier);
 }
 
-// 带滞回的目标列数：升档需 exit 档位 > 当前档位；降档立即生效
+// 带滞回的目标列数：升档需 exit 档位对应的列数仍不超过当前列；降档立即生效
 function desiredCols(current) {
-    const { tier, exit } = readLayoutTiers();
-    if (tier > current && exit <= current) return current;
-    return tier;
+    const { tier, exit } = readLayoutTiers(true);
+    const next = colsForTier(tier);
+    if (next > current && colsForTier(exit) <= current) return current;
+    return next;
 }
 
 const observed = new Map(); // grid → { ro, cols }

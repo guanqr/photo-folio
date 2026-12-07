@@ -3,6 +3,9 @@
 // 见 flip.js（2026-11-06 拆分）。
 
 let reducedMotionCached = null;
+// 图片就绪标记状态：WeakSet 替代元素下划线属性，避免 DOM-as-state（2026-12-07）
+const loadBoundImages = new WeakSet();
+const revealBoundImages = new WeakSet();
 
 // SPA 长生命周期内系统动效偏好不会变化，全程只查询一次
 export function prefersReducedMotion() {
@@ -44,8 +47,8 @@ export function markImageLoaded(img) {
         markRevealDone(img);
         return;
     }
-    if (img._loadBound) return;
-    img._loadBound = true;
+    if (loadBoundImages.has(img)) return;
+    loadBoundImages.add(img);
     img.addEventListener('load', () => {
         img.classList.add('is-loaded');
         markRevealDone(img);
@@ -57,8 +60,8 @@ export function markImageLoaded(img) {
    已显形过的图片不会再走一遍黑白→辉光→彩色（2026-11-14）。
    先判就绪再挂监听，避免漏掉已完成的图片；同图只挂一次 */
 function markRevealDone(img) {
-    if (img._revealBound) return;
-    img._revealBound = true;
+    if (revealBoundImages.has(img)) return;
+    revealBoundImages.add(img);
     const onEnd = (e) => {
         if (e.animationName !== 'slowFadeIn') return;
         img.removeEventListener('animationend', onEnd);

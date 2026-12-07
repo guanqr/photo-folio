@@ -6,8 +6,9 @@
  * - 默认收起、点击触发行展开目→科→屬→種分类、分布/棲息/習性/資料來源；
  *   开合用 grid 0fr↔1fr 过渡（无需测量高度），标签与格式串全部来自模板
  *   i18n（data-format 哨兵），本模块只替换数据
- * - 详情区末子块是恒存在的空 slot（lightbox-bird-slot），块隐藏时 slot 高度 0，
- *   因此现有「末子块 auto 边距」居中规则无需改动
+ * - slot（lightbox-bird-slot）恒存在于详情区，块隐藏时 slot 高度 0；其后为
+ *   日誌引用 slot，详情区末子块仍是恒存在的尾 slot，因此「末子块 auto 边距」
+ *   居中规则无需改动
  * - 关闭灯箱静默复位为收起（同图像分析），开合时刷新窄屏抽屉高度/箭头
  */
 import { fillTemplate, anchorWhile, prefersReducedMotion } from './utils.js';
@@ -15,7 +16,7 @@ import { createPanelCenterComp } from './lightbox-panel-comp.js';
 
 export function initLightboxBird({
     block, trigger, body, nameEl, sourceList, drawer, fallbackFocus,
-    panel, panelDetails, caption, tagsEl, journalLink
+    panel, panelDetails, caption, tagsEl
 }) {
     if (!block || !trigger || !body) return { render() {}, reset() {}, cancelAnchor() {}, cancelCenterComp() {} };
 
@@ -59,7 +60,7 @@ export function initLightboxBird({
     // 收起用 --transition-reveal-fast（0.4s），下滑同长、收尾定时器同步对齐
     //（2026-11-10 审查 #29）
     const centerComp = createPanelCenterComp({
-        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, journalLink, drawer,
+        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, drawer,
         slideTransition: 'var(--transition-reveal-fast)'
     });
     let open = false;

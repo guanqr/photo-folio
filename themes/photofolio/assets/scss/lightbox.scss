@@ -7,7 +7,7 @@
 @use "base/primitives" as *;
 
 /* lightbox-core 骨架 → 图片区 → 元信息面板 → 缩略图条 → 全屏 → 缩放 →
-   分析区开合 → 觀鳥圖鑑 → 分析图表 → 图表说明气泡 */
+   分析区开合 → 觀鳥圖鑑 → 日誌引用 → 分析图表 → 图表说明气泡 */
 @use "components/lightbox-core";
 @use "components/lightbox-image";
 @use "components/lightbox-panel";
@@ -16,5 +16,6 @@
 @use "components/lightbox-magnify";
 @use "components/lightbox-analysis-control";
 @use "components/lightbox-bird";
+@use "components/lightbox-journal-refs";
 @use "components/lightbox-charts";
 @use "components/lightbox-chart-help";

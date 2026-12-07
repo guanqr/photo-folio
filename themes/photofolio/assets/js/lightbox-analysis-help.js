@@ -21,8 +21,11 @@
  * 浏览器实测（headless Chrome / CDP）：展开/收起、Esc 只收气泡、外部点击、
  * 滚动即收起、跨断点收起均在真实页面验证通过
  */
-export function initLightboxAnalysisHelp({ lightbox, pop, panel, reducedMotion }) {
+import { prefersReducedMotion } from './utils.js';
+
+export function initLightboxAnalysisHelp({ lightbox, pop, panel }) {
     if (!lightbox || !pop) return { close() {}, closeIfOpen() { return false; } };
+    const reducedMotion = prefersReducedMotion();
 
     const GAP = 6;   // 气泡与按钮的垂直间距（px，几何量，与 SCSS 的 em 标尺无关）
     const EDGE = 8;  // 与面板/视口边缘的最小留白（px）

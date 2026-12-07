@@ -8,11 +8,13 @@
     display: grid;
     grid-template: 100% / 100%;
     place-items: center;
-    overflow: hidden; /* 水平滑动切换时图片裁剪在图片区内 */
-    /* 顶部 4em = 顶栏高度：普通视图主图不进入顶栏覆盖区（全屏模式在
-       _lightbox-fullscreen.scss 中另行还原为 1em）；底部 2.5em：窄屏抽屉升到
-       最高时，辉光的 blur 向外溢出（约 1.5~2em）在到达裁剪边缘前自然衰减 */
-    padding: var(--space-giant) var(--space-md) var(--space-xxxl);
+    /* 全宽放开：辉光越过图片区边界后自然衰减；面板透明，且面板内容在 DOM
+       中后置、绘制在辉光之上。切换/首开缩放/放大动画原有的临时放开逻辑不变 */
+    overflow: visible;
+    /* 顶部 = --lightbox-topbar-h：普通视图主图不进入顶栏覆盖区（全屏模式在
+       _lightbox-fullscreen.scss 中另行还原为 1em）；底部 --space-xxxl：窄屏
+       抽屉升到最高时，辉光的 blur 向外溢出（约 1.5~2em）在到达裁剪边缘前自然衰减 */
+    padding: var(--lightbox-topbar-h) var(--space-md) var(--space-xxxl);
     user-select: none; /* 长按拖动抽屉时避免选中/拖图 */
     /* 触屏滑动手势由 JS（lightbox-swipe）接管，禁浏览器原生手势
        （原生滚动/捏合会触发 pointercancel 打断拖拽） */
@@ -35,7 +37,7 @@
         /* 无阴影：图片区 overflow:hidden 会裁剪横向阴影，造成上下暗边不对称；
            主图同样无阴影，靠毛玻璃背景衬出 */
         opacity: 0;
-        transition: opacity var(--transition-fade);
+        transition: opacity var(--transition);
         /* 禁用浏览器原生图片拖拽（会吞掉 pointermove，导致抽屉拖动失效） */
         -webkit-user-drag: none;
         user-drag: none;
@@ -66,7 +68,7 @@
     border-radius: var(--radius-xs);
     filter: blur(0.5em) saturate(1.1);
     transform: scale(var(--glow-scale));
-    transition: opacity var(--transition-fade);
+    transition: opacity var(--transition);
     pointer-events: none;
 }
 

@@ -1,0 +1,159 @@
+@use "../base/primitives" as *;
+
+/* ===== Lightbox 日誌引用 ===== */
+/* slot 位于详情区最末（觀鳥圖鑑之后）：无引用时块隐藏、slot 高度 0——
+   恒存在的尾 slot 保持详情区「末子块 auto 边距」居中规则。块默认收起，
+   点击触发行展开；开合状态跨切图保持、关闭灯箱复位
+   （lightbox-journal-refs.js）。展开后触发行隐藏、收起入口移到内容最底部
+   （与图像分析/觀鳥圖鑑一致，2026-12-07）。 */
+.lightbox-journal-refs {
+    &[hidden] {
+        display: none;
+    }
+}
+
+/* slot 由 revealSynced 写 opacity 随图片同步揭示；内层 grid 行负责
+   “有引用 ↔ 无引用”的块高度与透明度过渡 */
+.lightbox-journal-refs-slot {
+    transition: opacity var(--transition);
+}
+
+.lightbox-journal-refs-slot-inner {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--transition-reveal-fast),
+                opacity var(--transition-reveal-fast);
+}
+
+.lightbox-journal-refs-slot.is-present .lightbox-journal-refs-slot-inner {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.lightbox-journal-refs-slot-inner > .lightbox-journal-refs {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.lightbox-journal-refs-trigger {
+    @include lightbox-detail-trigger;
+
+    svg {
+        flex: none;
+    }
+}
+
+.lightbox-journal-refs.is-open .lightbox-journal-refs-trigger {
+    @include lightbox-detail-trigger-collapsed;
+}
+
+/* 开合：grid 行 0fr↔1fr 过渡；内层裁剪溢出 */
+.lightbox-journal-refs-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--transition-reveal-fast), opacity var(--transition-reveal-fast);
+}
+
+.lightbox-journal-refs.is-open .lightbox-journal-refs-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.lightbox-journal-refs-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* 展开后的区块标题：复用图表区块标题样式，与触发行文案同名 */
+.lightbox-journal-refs-heading {
+    margin-top: var(--space-md);
+}
+
+/* 行首小圆点（与日誌归档列表同款）：列表重建无需重排序号 */
+.lightbox-journal-refs-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lightbox-journal-refs-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+}
+
+.lightbox-journal-refs-item::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    width: calc(var(--size-body) / 3);
+    height: calc(var(--size-body) / 3);
+    background: var(--color-text-muted);
+    border-radius: 50%;
+    /* flex 居中落在行盒中心，中文墨迹视觉中心略高：上移约 0.05em 对齐字面
+       （2026-12-07 预览实测） */
+    transform: translateY(-0.05em);
+    transition: background-color var(--transition);
+}
+
+.lightbox-journal-refs-item:hover::before,
+.lightbox-journal-refs-item:has(.lightbox-journal-refs-link:focus-visible)::before {
+    background: var(--color-accent);
+}
+
+.lightbox-journal-refs-item + .lightbox-journal-refs-item {
+    border-top: 0.0625em dashed var(--color-border);
+}
+
+.lightbox-journal-refs-link {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--size-small);
+    line-height: var(--leading-relaxed);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-accent);
+    }
+}
+
+.lightbox-journal-refs-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lightbox-journal-refs-date {
+    flex: none;
+    color: var(--color-text-muted);
+    /* 字号继承链接的 --size-small（0.8333em ≈ 13.33px）；此处不能再写
+       --size-small，em 会相对父级再缩一档变成约 11.11px（2026-12-07） */
+    font-family: var(--font-meta);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 收起入口：内容最底部的安静文字（上箭头），与图像分析/觀鳥圖鑑共用
+   （见 base/_primitives.scss 的 lightbox-detail-collapse mixin） */
+.lightbox-journal-refs-collapse {
+    @include lightbox-detail-collapse;
+
+    svg {
+        flex: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lightbox-journal-refs-body,
+    .lightbox-journal-refs-trigger,
+    .lightbox-journal-refs-slot-inner {
+        transition: none;
+    }
+}

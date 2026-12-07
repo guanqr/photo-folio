@@ -6,14 +6,14 @@
 .home-section {
     /* 顶部间距 = 页脚 margin-top（2em）+ 底部留白（1.5em），与页面底端节奏一致 */
     margin-top: calc(var(--space-xxl) + var(--space-xl));
-    padding-bottom: var(--space-footer-gap); /* φ×2em + 页脚 margin-top 2em = 页尾 φ²×2em */
+    padding-bottom: var(--space-footer-gap); /* φ × --space-xxl + 页脚 margin-top --space-xxl = 页尾 φ² × --space-xxl */
 }
 
 /* 区块标题行：标题在左、「查看全部」胶囊在右；上下留白一致（各 1.25em，2026-11-26
    由标题自身的 margin 上移到行容器，标题与按钮共享同一行基线区的外边距） */
 .home-section-head {
     display: flex;
-    /* 基线对齐：flex-end 对齐的是盒子底边，标题 2.5em 与链接 0.875em 的行间留白
+    /* 基线对齐：flex-end 对齐的是盒子底边，标题 --size-heading-primary 与链接 --size-small 的行间留白
        不同，盒底齐平反而文字错位；baseline 让两侧文字底部落在同一线（2026-11-26） */
     align-items: baseline;
     justify-content: space-between;
@@ -24,7 +24,7 @@
 /* 区块标题：H1 字号（外边距由 .home-section-head 统一控制） */
 .home-section-title {
     @extend %section-heading;
-    /* 区块标题 = 卡片标题 × 黄金比例（1.25em × 1.618 ≈ 2.02em） */
+    /* 区块标题 = 卡片标题 × 黄金比例（--size-lead 1.2em × 1.618 ≈ 1.94em） */
     font-size: calc(var(--size-lead) * var(--ratio-golden));
     margin: 0;
 }
@@ -41,7 +41,7 @@
     white-space: nowrap;
     text-decoration: none;
     color: var(--color-text-muted);
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 
     svg {
         width: var(--icon-sm);
@@ -53,7 +53,7 @@
     }
 }
 
-/* 移动优先：窄屏单列 → ≥769px 两列 → ≥1001px 三列（769 与汉堡断点一致） */
+/* 移动优先：≤500 单列 → 501–1000 两列 → ≥1001 三列（501 与瀑布流窄屏档位对齐） */
 .grid {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
@@ -72,9 +72,10 @@
     }
 }
 
-/* 换列断点与 breakpoints.js 的 BP_DESKTOP_MIN(769) 同源；1001 起的 lg 档由 _base.scss 的
-   --layout-tier 表达（JS 只读变量）。JS 内联列数优先，本段保留为无 JS 降级 */
-@media (min-width: 769px) {
+/* 列数 = 1/2/2/3：501 起进入两列（与瀑布流 sm 档的两张/行对齐），769–1000
+   保持两列；1001 起的 lg 档由 _base.scss 的 --layout-tier 表达（JS 只读变量）。
+   JS 内联列数优先，本段保留为无 JS 降级 */
+@media (min-width: 501px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -84,20 +85,20 @@
 
 /* 分类/系列叠字卡（2026-12-02）：首页与 /categories/、/series/ 目录页共用——封面铺满
    卡片，标题/诗句/张数压在底部渐变上（复用照片悬停同一套 token），右侧带跳转箭头。
-   首页可见数量沿用宽屏 3 / 中屏 4 / 窄屏 3，其余由「查看全部」入口承担；卡片仍全部
-   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（769/1001，
+   首页可见数量沿用宽屏 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
+   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（501/1001，
    JS 侧只读 --layout-tier）。页面底部「其他分類/系列」入口小卡有独立样式 */
 .grid > .category-card {
     position: relative;
     display: block;
     aspect-ratio: 3 / 2;
-    border-radius: var(--radius-image);
+    border-radius: var(--radius-xs);
     overflow: hidden;
     transition:
         transform var(--transition-spring),
         border-color var(--transition),
         box-shadow var(--transition),
-        background-color var(--transition-fade),
+        background-color var(--transition),
         opacity var(--transition-reveal);
 
     /* 叠字卡：封面铺满卡片，标题/张数压在底部渐变上（复用照片悬停同一套 token） */
@@ -125,10 +126,49 @@
         bottom: 0;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: var(--space-sm);
-        row-gap: var(--space-xs);
         align-items: start;
-        padding: var(--space-xxl) var(--space-lg) var(--space-sm);
+        /* 流体排版：下限 = 瀑布流悬停信息（标题/地点小字与内边距），
+           上限 = 分类卡原有宽屏设计；500–1000px 线性过渡，两端由 clamp 钳制。
+           下限：title --size-small / count --size-meta；padding space-xl/sm/xs；
+           gap space-xxs。上限：title --size-lead / count --size-small；
+           padding space-xxl/lg/sm；gap space-xs（2026-12-07） */
+        --category-title-size: clamp(
+            var(--size-small),
+            calc(var(--size-small) + (100vw - 500px) * 0.011733),
+            var(--size-lead)
+        );
+        --category-count-size: clamp(
+            var(--size-meta),
+            calc(var(--size-meta) + (100vw - 500px) * 0.004444),
+            var(--size-small)
+        );
+        --category-pad-top: clamp(
+            var(--space-xl),
+            calc(var(--space-xl) + (100vw - 500px) * 0.009216),
+            var(--space-xxl)
+        );
+        --category-pad-side: clamp(
+            var(--space-sm),
+            calc(var(--space-sm) + (100vw - 500px) * 0.0144),
+            var(--space-lg)
+        );
+        --category-pad-bottom: clamp(
+            var(--space-xs),
+            calc(var(--space-xs) + (100vw - 500px) * 0.008),
+            var(--space-sm)
+        );
+        --category-row-gap: clamp(
+            var(--space-xxs),
+            calc(var(--space-xxs) + (100vw - 500px) * 0.008),
+            var(--space-xs)
+        );
+        --category-col-gap: clamp(
+            var(--space-xs),
+            calc(var(--space-xs) + (100vw - 500px) * 0.008),
+            var(--space-sm)
+        );
+        gap: var(--category-row-gap) var(--category-col-gap);
+        padding: var(--category-pad-top) var(--category-pad-side) var(--category-pad-bottom);
         background: var(--photo-hover-overlay);
     }
 
@@ -137,9 +177,9 @@
         grid-row: 1;
         min-width: 0; /* 允许收缩，长名称走省略号 */
         font-family: var(--font-body);
-        font-size: var(--size-lead);
+        font-size: var(--category-title-size);
         font-weight: 600;
-        line-height: 1.3;
+        line-height: var(--leading-tight);
         color: var(--color-photo-hover-title);
         white-space: nowrap;
         overflow: hidden;
@@ -150,9 +190,9 @@
         grid-column: 1;
         grid-row: 2;
         font-family: var(--font-meta);
-        font-size: var(--size-small);
+        font-size: var(--category-count-size);
         font-weight: 400;
-        line-height: 1.3;
+        line-height: var(--leading-tight);
         color: var(--color-photo-hover-meta);
     }
 
@@ -175,7 +215,7 @@
     border: 0.0625em solid var(--color-photo-hover-meta);
     border-radius: 50%;
     color: var(--color-photo-hover-meta);
-    transition: color var(--transition-fade), border-color var(--transition-fade);
+    transition: color var(--transition), border-color var(--transition);
 
     svg {
         display: block;
@@ -199,7 +239,7 @@
         transform var(--transition-spring),
         border-color var(--transition),
         box-shadow var(--transition),
-        background-color var(--transition-fade),
+        background-color var(--transition),
         opacity var(--transition-fast),
         display var(--transition-fast) allow-discrete;
 }
@@ -209,8 +249,8 @@
     opacity: 0; /* 隐藏态：退出淡出由此计算 1 → 0，display 在过渡结束后才翻转 */
 }
 
-@media (min-width: 769px) and (max-width: 1000px) {
-    /* 中屏恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
+@media (min-width: 501px) and (max-width: 1000px) {
+    /* 两列区间恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
     .home-section .grid > .category-card:nth-child(4) {
         display: block;
         opacity: 1;
@@ -233,7 +273,9 @@
     flex-direction: column;
     border-radius: var(--radius-sm); /* 图片大卡：8px，小于 UI 容器 12px */
     overflow: hidden;
-    transition: transform var(--transition-spring), border-color var(--transition), box-shadow var(--transition), background-color var(--transition-fade), opacity var(--transition-reveal);
+    /* 隔离布局/样式；不含 paint，保留悬停阴影与上移 */
+    contain: layout style;
+    transition: transform var(--transition-spring), border-color var(--transition), box-shadow var(--transition), background-color var(--transition), opacity var(--transition-reveal);
 
     &:hover {
         @include card-hover(-0.35em, var(--shadow-pop));
@@ -274,5 +316,5 @@
     font-size: var(--size-small);
     color: var(--color-accent);
     font-weight: 500;
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 }

@@ -37,7 +37,7 @@ defaultContentLanguage = "zh-hant"
 
 [outputs]
     home = ["HTML", "rss"]
-    # RSS 只保留首页摄影 feed；section 默认也会生成空的 /section/index.xml，
+    # RSS 只保留首页合并 feed（照片 + 日誌）；section 默认也会生成空的 /section/index.xml，
     # 与 head 的 rel=alternate 一起造成空订阅（2026-10-31）
     section = ["HTML"]
 

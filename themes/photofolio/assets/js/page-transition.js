@@ -81,7 +81,7 @@ function startProgress() {
     if (progressTimer) clearInterval(progressTimer);
     clearTimeout(progressFadeTimer);
     clearTimeout(progressResetTimer);
-    progressEl.style.transition = 'width var(--transition-fade), opacity var(--transition-fast)';
+    progressEl.style.transition = 'width var(--transition), opacity var(--transition-fast)';
     progressEl.style.opacity = '1';
     progressEl.style.width = '25%';
     let pct = 25;

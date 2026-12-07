@@ -19,7 +19,7 @@
         visibility: visible;
         opacity: 1;
         /* 与文字滑动同时开始淡入（0.35s），不再是文字消失后才出现 */
-        animation: fadeIn var(--transition-page) both;
+        animation: fadeIn var(--transition-layout) both;
     }
 
     .site-nav {
@@ -55,7 +55,7 @@
         &.active {
             background: var(--color-nav-bg);
             /* 底部同款淡投影（与滚动态导航栏一致）：面板下缘与页面内容分隔 */
-            box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.06);
+            box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-ghost));
             opacity: 1 !important;
             visibility: visible !important;
             transform: translateY(0) !important;
@@ -132,7 +132,7 @@
             background: none;
             border: none;
             box-shadow: none;
-            transition: max-height var(--transition-layout), opacity var(--transition), visibility var(--transition-fade);
+            transition: max-height var(--transition-layout), opacity var(--transition), visibility var(--transition);
         }
 
         .nav-dropdown-inner {
@@ -164,7 +164,9 @@
             /* 清除桌面展开态的 0.5em 悬浮间距：否则收起时该 margin 瞬间归零，
                子导航先向上跳 0.5em 再开始 max-height 收起（2026-11-02） */
             margin-top: 0;
-            max-height: 10em; /* 足够容纳当前 3 个子项（约 7.5em），上限贴近实际高度、开合无明显延迟感 */
+            /* 高度由 nav-dropdown.js 按内容 scrollHeight 实测写入；无 JS 回退
+               none（直接展开，不做高度动画），不再使用固定 10em */
+            max-height: var(--nav-dropdown-h, none);
             opacity: 1;
             visibility: visible;
         }
@@ -190,7 +192,7 @@
         visibility: visible;
         transform: none;
         pointer-events: none;
-        animation: nav-slide-out var(--transition-page) forwards;
+        animation: nav-slide-out var(--transition-layout) forwards;
 
         ul {
             flex-direction: row;

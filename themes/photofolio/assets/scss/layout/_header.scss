@@ -23,7 +23,7 @@
 /* 进入宽屏：导航文字从右侧向左滑回原位（类由 JS 在断点跨越时添加，时长与首页进度条标题切换一致） */
 @media (min-width: 769px) {
     .site-nav.nav-slide-in {
-        animation: nav-slide-in var(--transition-page) both;
+        animation: nav-slide-in var(--transition-layout) both;
     }
 
     /* 窄→宽：汉堡在文字滑入的同时淡出；绝对定位不占布局，
@@ -36,7 +36,7 @@
         transform: translateY(-50%);
         opacity: 1;
         visibility: visible;
-        animation: nav-toggle-fade-out var(--transition-page) both;
+        animation: nav-toggle-fade-out var(--transition-layout) both;
         pointer-events: none;
     }
 }
@@ -52,7 +52,7 @@
     --header-progress: 0;
     --header-bg: hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), var(--header-progress));
     --header-border: hsla(var(--color-border-h), var(--color-border-s), var(--color-border-l), var(--header-progress));
-    --header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * 0.06));
+    --header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-ghost)));
     background: var(--header-bg);
     backdrop-filter: none;
     border-bottom: 0.0625em solid var(--header-border);
@@ -74,7 +74,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 4.5em; /* style-lint-ignore：导航栏高度 */
+    height: var(--header-h); /* 导航栏高度单源（页面上边距/日誌锚点共用） */
 }
 
 /* 跨断点滑动期间把导航文字裁切在内容右缘（= 最右侧汉堡图标右缘）：
@@ -91,7 +91,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--color-text);
-    transition: color var(--transition-fade);
+    transition: color var(--transition);
 }
 
 .site-nav {
@@ -112,7 +112,7 @@
         align-items: center;
         /* 颜色过渡：a 链接由 _base 全局规则提供，span 父项（.nav-parent）无——
            亮色首页滚动跨越 10px 阈值 / 明暗切换时文字颜色跳变，此处统一补上 */
-        transition: color var(--transition-fade);
+        transition: color var(--transition);
         /* 父项为 span（非链接/按钮）：iOS Safari 只向「可交互」元素派发 click
            （原生交互元素或声明 cursor:pointer 者），无此声明窄屏手风琴点不动 */
         cursor: pointer;
@@ -137,7 +137,7 @@
             transform-origin: center;
             will-change: transform;
             /* 背景色一并过渡：亮色首页滚动跨越阈值 / 明暗切换时下划线颜色随文字平滑变化 */
-            transition: transform var(--transition), background-color var(--transition-fade);
+            transition: transform var(--transition), background-color var(--transition);
         }
     }
 
@@ -186,8 +186,8 @@
         box-shadow: var(--shadow-pop);
         opacity: 0;
         visibility: hidden;
-        transition: opacity var(--transition), visibility var(--transition-fade), margin-top var(--transition),
-                    border-color var(--transition-fade), background-color var(--transition-fade);
+        transition: opacity var(--transition), visibility var(--transition), margin-top var(--transition),
+                    border-color var(--transition), background-color var(--transition);
 
         a {
             display: flex;
@@ -288,7 +288,7 @@
     display: none;
     visibility: hidden;
     opacity: 0;
-    transition: opacity var(--transition-fade), visibility var(--transition-fade);
+    transition: opacity var(--transition), visibility var(--transition);
 
     span {
         position: absolute;
@@ -304,7 +304,7 @@
         border-radius: 0.0625em;
         transition: transform var(--transition),
                     opacity var(--transition),
-                    background-color var(--transition-fade);
+                    background-color var(--transition);
 
         &:nth-child(1) { transform: translateY(-0.475em) rotate(0deg); }
         &:nth-child(2) { transform: scaleX(1); }
@@ -448,7 +448,7 @@
    旧态组缩放淡出、新态组缩放淡入——重现原元素级过渡的形态动画（组级近似：
    光线与核心同一缩放节奏，8 条光线各自缩至 0 的逐条节奏无法在组级区分）；
    透明侧（旧态的隐藏图标）组动画无可见内容、天然静默；时长/曲线与全站
-   --transition 同长、与 root 组 var(--transition-fade) 同步（_base.scss 互指） */
+   --transition 同长、与 root 组 var(--transition) 同步（_base.scss 互指） */
 @keyframes theme-toggle-icon-out {
     from { opacity: 1; transform: scale(1); }
     to { opacity: 0; transform: scale(0.6); }

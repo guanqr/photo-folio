@@ -18,9 +18,6 @@ other = "關閉"
 [lightbox_dialog]
 other = "照片檢視器"
 
-[journal_link_label]
-other = "閱讀日誌《{{ .Title }}》"
-
 [journal_figure_caption]
 other = "{{ .Mark }} {{ .Title }}"
 
@@ -173,6 +170,12 @@ other = "觀鳥圖鑑"
 
 [lightbox_bird_guide_collapse]
 other = "收起觀鳥圖鑑"
+
+[lightbox_journal_refs]
+other = "日誌引用"
+
+[lightbox_journal_refs_collapse]
+other = "收起日誌引用"
 
 [lightbox_bird_missing]
 other = "缺少鳥種圖鑑資料"

@@ -13,27 +13,30 @@
     /* 固定暗色分量（不随明暗主题切换，仅 :root 定义；灯箱/轮播引用） */
     @include defineColorHSL(--dark-card, 207.3, 18.6%, 11.6%);
     @include defineColorHSL(--dark-text, 0, 0%, 91%);
-    @include defineColorHSL(--dark-accent, 168.9, 25.2%, 58%); /* teal */
+    @include defineColorHSL(--dark-accent, 172.5, 25.2%, 58%); /* teal；bg −30° */
+    @include defineColorHSL(--dark-lum-curve, 52.5, 89.9%, 61%); /* accent −120° */
     ...
     /* 主题色（暗色默认值；亮色值见 [data-theme="light"]，无 JS 时由 prefers-color-scheme: light 兜底） */
     @include defineColorHSL(--color-bg, 202.5, 22.2%, 7.1%);
     @include defineColorHSL(--color-bg-card, 207.3, 18.6%, 11.6%);
-    @include defineColorHSL(--color-accent, 168.9, 25.2%, 58%);
+    @include defineColorHSL(--color-accent, 172.5, 25.2%, 58%);
     @include defineColorHSL(--color-white, 0, 0%, 100%);
     @include defineColorHSL(--color-black, 0, 0%, 0%);
     ...
 }
 [data-theme="light"] {
     @include defineColorHSL(--color-bg, 214.3, 30.4%, 95.5%);
-    @include defineColorHSL(--color-accent, 172.6, 40.9%, 31.2%);
+    @include defineColorHSL(--color-accent, 184.3, 40.9%, 31.2%);
     ...
 }
 ```
 
+- 色相关系：暗色 `color-bg` 202.5 → `color-accent` 172.5（Δ30°）→ `--dark-lum-curve` 52.5（Δ120°）；亮色 `color-bg` 214.3 → `color-accent` 184.3（Δ30°）；只改 hue，S/L 不变
 - 直方图明度曲线金色为固定四元组 `--dark-lum-curve`（JS 不持颜色字面量；R/G/B 通道色属数据可视化身份色、rgb 计算值豁免）
 
 ### 语义颜色（派生自上方四元组）
-- 透明度阶梯：`--color-accent-faint / subtle / medium / strong`（hsla(accent 分量, 0.15 / 0.3 / 0.5 / 0.75)）
+- 透明度阶梯：`--alpha-strong / medium / subtle / faint / faintest / ghost`（按 1/φ 逐级递推，0.618 / 0.382 / 0.236 / 0.146 / 0.090 / 0.056）；`--color-accent-*` 引用其中四档；纯 UI 遮罩、灯箱控件、轮播遮罩、卡片悬停、阴影与边框使用该阶梯；文字透明度与数据可视化分段底色保留组件值，不强行套用
+- 暗色弱化文字：`--color-text-muted` / `--dark-text-muted` 亮度 49%，对暗色 bg 对比度 4.53:1（達 WCAG AA）；亮色 `--color-text-muted` 保持 43.9%
 - 背景遮罩：`--color-header-bg`(0.85)、`--color-nav-bg`(不透明)、`--color-lightbox-bg`(纯黑)
 - 叠加层：`--color-overlay-subtle`（暗=白 10% / 亮=黑 5%，遮罩/叠加用）
 - 足迹地图：`--color-map-fill`（低精度陆地填充）、`--color-map-region-fill`（高精度省/国区块，单层深色实色）、`--color-map-region-hover`（省/国悬停色块，旧版叠加色）、`--color-map-border`（边界/海岸线）
@@ -45,12 +48,15 @@
 
 - **样式入口拆分**：`scss/main.scss`（全站）与 `scss/lightbox.scss`（灯箱专用，首次启动灯箱才加载）两个入口；不产出 CSS 的占位符/mixin 放 `base/_primitives.scss`（`_base.scss` 通过 `@forward` 转发），两入口共用同一份定义、不得复制
 - 长度以 `em` 为单位（基于 16px）
-- **间距唯一标尺**：`--space-xxs … --space-mega`（4px 基准的字母档位，见 `_base.scss`；行尾注释标 16px 根字号下的设计像素值）是 margin/padding/gap 的唯一来源；新增间距先登记 token，禁止 1.6em/1.7em 这类字号换算沉淀值；页头底部留白统一 `--space-xxl`（2em），页头顶部与页头到内容的留白统一为 φ × `--space-xxl`；正文内容底部为 `--space-footer-gap` = φ × 2em，与页脚 `margin-top` 2em 合计页尾 φ² × 2em
-- **字号唯一标尺**：H1 2.5 / H2 2 / 二级区块 1.8（`--size-heading-sub`，日志 h2 与「其他分類/系列」） / H3 1.5 / lead 1.25 / body 1 / small 0.875 / meta 0.75（`--size-*`，footer 与 small 同值）；**倍率固定写在 `_base.scss` 的 `:root`，不开放站点配置**——hugo.toml 只暴露 `baseFontSize`，各档位随根字号等比缩放；模板/样式不再写字面量字号，展示级 3em/6em（轮播大屏标题、空状态图标、404 大字）为唯一例外
+- **间距唯一标尺**：`--space-xxs … --space-mega`（见 `_base.scss`）是 margin/padding/gap 的唯一来源；`xxs/xs/sm` 保持 4px 基准，`space-md: 1em` 为锚，md 以上按 `--ratio-modular: 1.2` 逐级递推（lg 19.2px / xl 23.04px / xxl 27.65px / xxxl 33.18px / huge 39.81px / giant 47.78px / mega 57.33px，16px 根字号）；新增间距先登记 token，禁止 1.6em/1.7em 这类字号换算沉淀值；页头底部留白统一 `--space-xxl`，页头顶部与页头到内容的留白统一为 φ × `--space-xxl`；正文内容底部为 `--space-footer-gap` = φ × `--space-xxl`，与页脚 `margin-top` `--space-xxl` 合计页尾 φ² × `--space-xxl`。灯箱顶栏高度独立为 `--lightbox-topbar-h: 4em`，图片区/面板顶部留白引用它，不随间距标尺变化
+- **字号唯一标尺**：`--ratio-modular: 1.2`（`_base.scss` 的 `:root`）为唯一几何步进比，以 **body = 1em 为锚**——meta 1/1.2²（≈0.694）/ small 1/1.2（≈0.833）/ body 1 / lead 1.2 / H3 1.44 / 二级区块 1.728（`--size-heading-sub`，日志 h2 与「其他分類/系列」）/ H2 2.0736 / H1 2.48832；日誌 H1–H4 映射 secondary / sub / tertiary / lead，footer 与 small 同值；**倍率固定写在 `:root`，不开放站点配置**——hugo.toml 只暴露 `baseFontSize`，各档位随根字号等比缩放；模板/样式不再写字面量字号，展示级 3em/6em（轮播大屏标题、空状态图标、404 大字）为唯一例外
+- **行高语义组**：`--leading-none`（1，数字/图标）、`--leading-tight`（1.3，紧凑卡片）、`--leading-heading`（1.5，小标题）、`--leading-body`（= `--ratio-golden` 1.618，正文）、`--leading-relaxed`（1.8，元信息/辅助文本）、`--leading-reading`（2，日誌正文与长篇阅读）；SCSS 不再写行高字面量
 - **字体栈**：`--font-heading/body/footer/meta` 来自 `[params.typography]`；标题与正文栈首位是 Glyph Correction（仅 `·` `—` `•` `…` 四个纠正字形，必须排在 Amstelvar 前，后者同样覆盖这些码位），其后为 Amstelvar 可变字体（轴值按参考实现手调：正文轴写在 `_base.scss` 的 `body`，标题轴 `amstelvar-title` 混入 `%section-heading`，日誌年份轴 `amstelvar-list-year` 在 `_primitives.scss`），中文回落 I.MingCP；页脚与元信息用 LXGW WenKai TC（2026-12-03）
-- **标尺自检**：间距、字号、`width/height/top/right/bottom/left` 的 `em/rem` 字面量由 `tools/style-lint/check_style.py` 拦截；几何配对、发丝级、媒体/数据尺寸等真例外在同一行注释写 `style-lint-ignore`，不允许无标记放行
-- **组件尺寸标尺**：图标 `--icon-xs/sm/md/lg/xl`（0.75/0.875/1/1.25/1.5em）、控件 `--control-sm/md`（2.5/3em）；定位偏移用 `--space-*`；缩略图高、图表高、色卡、头像、统计列宽等媒体/数据尺寸保留现值并标记例外
-- **黄金分割比例**：`--ratio-golden: 1.618`（`:root`）用于标题/留白的比例关系——首页 hero 副标题 = 主标题 / φ、首页区块标题 = 卡片标题 × φ、画廊页头上留白 = 下留白 × φ、瀑布流顶部留白 = 页头下留白 × φ、灯箱简行间距 = EXIF 行距 / φ、日志小标题上 = 下 × φ；**页头通用节奏**：所有 `page-header` 与日志页头的顶部留白 = 底部留白 × φ、分隔线到内容 = 底部留白 × φ（底部固定 `--space-xxl`），照片页与日志页共用同一套边距；**正文上下节奏**：内容顶部 φ × 2em : 页尾 φ² × 2em（内容底边距 φ × 2em + 页脚 margin-top 2em）≈ 1 : φ（2026-12-06）
+- **标尺自检**：间距、字号、`width/height/top/right/bottom/left` 的 `em/rem` 字面量由 `tools/style-lint/check_style.py` 拦截；断点由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、CSS 媒体查询与 `--layout-tier` 入口/出口滞回；几何配对、发丝级、媒体/数据尺寸等真例外在同一行注释写 `style-lint-ignore`，不允许无标记放行
+- **组件尺寸标尺**：图标 `--icon-xs/sm/md/lg/xl` 按 `--ratio-modular: 1.2` 五档、`--icon-md: 1em` 为锚（xs 1/1.2² ≈ 0.694 / sm 1/1.2 ≈ 0.833 / md 1 / lg 1.2 / xl 1.44）；控件 `--control-sm: 2.5em`，`--control-md` = 2.5em × 1.2 = 3em；图片缩略卡与下拉/小部件统一使用 `--radius-xs`（0.25em）；`--header-h: 4.5rem` 供导航高度、页面上边距与日誌锚点滚动预留共用
+- **阴影**：`--shadow-card` / `--shadow-pop` 的偏移与模糊引用 `--space-*`，透明度引用 `--alpha-faint`；不再写独立像素/透明度字面量
+- **CSS containment**：`.masonry-row` / `.photo-card` / `.category-card` / 日誌正文 `figure` 使用 `contain: layout style`，隔离局部布局与样式计算；**不使用 `contain: paint` / `content-visibility`**——paint containment 会裁掉卡片悬停阴影与位移，瀑布流已有行级懒加载、日誌图片也有 lazy-load，无需再引入 content-visibility
+- **黄金分割比例**：`--ratio-golden: 1.618`（`:root`）用于标题/留白的比例关系——首页 hero 副标题 = 主标题 / φ、首页区块标题 = 卡片标题 × φ、画廊页头上留白 = 下留白 × φ、瀑布流顶部留白 = 页头下留白 × φ、灯箱简行间距 = EXIF 行距 / φ、日志小标题上 = 下 × φ；**页头通用节奏**：所有 `page-header` 与日志页头的顶部留白 = 底部留白 × φ、分隔线到内容 = 底部留白 × φ（底部固定 `--space-xxl`），照片页与日志页共用同一套边距；**正文上下节奏**：内容顶部 φ × `--space-xxl` : 页尾 φ² × `--space-xxl`（内容底边距 φ × `--space-xxl` + 页脚 margin-top `--space-xxl`）≈ 1 : φ（2026-12-06）
 - `transition` 不写 `all`，明确列出属性
 - 重复样式合并共享选择器
 - **严禁硬编码颜色值**（`#xxx`、`rgba(数字)`、`rgb(数字)`）——所有颜色必须通过 `var(--color-*)` / `var(--dark-*)` 引用
@@ -75,20 +81,18 @@
 
 | 变量 | 值 | 用途 |
 |---|---|---|
-| `--transition` | `0.3s var(--ease-standard)` | 标准交互/组合过渡 |
+| `--transition` | `0.3s var(--ease-standard)` | 标准交互/组合过渡（颜色/边框/背景/透明度并入） |
 | `--transition-fast` | `0.2s ease` | 微交互/按压/短淡入 |
-| `--transition-fade` | `0.3s ease` | 颜色/边框/背景/透明度 |
-| `--transition-layout` | `0.35s var(--ease-standard)` | 尺寸/展开/轮播几何/FLIP（JS FLIP 350ms 对齐） |
+| `--transition-layout` | `0.35s var(--ease-standard)` | 尺寸/展开/轮播几何/FLIP（JS FLIP 350ms 对齐；页面/菜单滑动并入） |
 | `--transition-spring` | `0.5s var(--ease-spring)` | hover/按压抬升 |
 | `--transition-reveal` | `0.6s ease` | 图片/占位图/面板入场 |
 | `--transition-reveal-fast` | `0.4s ease` | 行/小元素入场 |
 | `--transition-image-reveal` | `1.0s` | 照片 `slowFadeIn` 显形/占位退场时长 |
-| `--transition-page` | `0.35s var(--ease-expo)` | 页面/菜单滑动 |
 | `--transition-chart` | `0.4s var(--ease-chart)` | 图表 |
 
 - 保留特例：轮播标题 `1.2s`、统计/加载动画 `0.8s`、灯箱背景板 `0.75s`、瀑布流重启行淡出 `0.12s`、进度条/自动播放动态时长；不与通用组强行合并。
 - JS 内联 transition（灯箱/SPA 换页/移动导航）引用同一组 token；`FLIP_DURATION` 350ms 与 `--transition-layout` 对齐。
-- 近值合并统一取较长档（0.25→0.3、0.35→0.4、0.45→0.6；spring 统一 0.5s），会轻微改变节奏，调整时需目检灯箱、轮播和页面切换。
+- 同值语义 token 合并：`--transition-fade` → `--transition`（0.3s standard）、`--transition-page` → `--transition-layout`（0.35s standard）；颜色/边框与页面/菜单滑动曲线随之统一，时长不变；0.35s 档保留以对齐 FLIP 350ms。
 
 ### 动画原则
 

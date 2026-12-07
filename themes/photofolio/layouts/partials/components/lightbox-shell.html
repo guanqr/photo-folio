@@ -24,11 +24,6 @@
                     {{/* aria-live：切图后标题变化需被读屏播报；aria-atomic 保证整段重读 */}}
                     <div class="lightbox-caption-row">
                         <div class="lightbox-caption" id="lightbox-caption" aria-live="polite" aria-atomic="true"></div>
-                        {{/* 标题最右侧：照片被日誌引用时的日誌入口（JS 按照片标题/系列填充） */}}
-                        <a class="lightbox-journal-link" id="lightbox-journal-link" hidden
-                           data-label-format="{{ i18n "journal_link_label" (dict "Title" "%TITLE%") }}">
-                            {{ partial "utils/icon.html" (dict "name" "external_link") }}
-                        </a>
                     </div>
                     {{/* 标题下方：分类/系列胶囊行（JS 填充，点击跳转对应页面） */}}
                     <div class="lightbox-tags" id="lightbox-tags">
@@ -40,6 +35,31 @@
                         {{ partial "components/lightbox-meta-exif.html" (dict "lbCfg" $lbCfg) }}
                         {{ partial "components/lightbox-analysis.html" (dict "lbCfg" $lbCfg) }}
                         {{ partial "components/lightbox-bird.html" (dict "birdRegistry" $birdRegistry) }}
+                        {{/* 日誌引用：照片被一篇或多篇日誌引用时显示；恒存在的空 slot
+                             作为详情区末子块（无引用时块隐藏、slot 高度 0，保持
+                             「末子块 auto 边距」居中规则）。列表由
+                             lightbox-journal-refs.js 按照片 slug 从反查表填充（2026-12-07） */}}
+                        <div class="lightbox-journal-refs-slot" id="lightbox-journal-refs-slot">
+                            <div class="lightbox-journal-refs-slot-inner">
+                            <section class="lightbox-journal-refs" id="lightbox-journal-refs" hidden>
+                                <button class="lightbox-journal-refs-trigger" id="lightbox-journal-refs-trigger" type="button"
+                                    aria-expanded="false" aria-controls="lightbox-journal-refs-body">
+                                    <span>{{ i18n "lightbox_journal_refs" }}</span>
+                                    {{ partial "utils/icon.html" (dict "name" "arrow_down" "variant" "thick") }}
+                                </button>
+                                <div class="lightbox-journal-refs-body" id="lightbox-journal-refs-body" aria-hidden="true" inert>
+                                    <div class="lightbox-journal-refs-inner">
+                                        <h4 class="lightbox-section-title lightbox-journal-refs-heading">{{ i18n "lightbox_journal_refs" }}</h4>
+                                        <ul class="lightbox-journal-refs-list" id="lightbox-journal-refs-list"></ul>
+                                        <button class="lightbox-journal-refs-collapse" id="lightbox-journal-refs-collapse" type="button">
+                                            <span>{{ i18n "lightbox_journal_refs_collapse" }}</span>
+                                            {{ partial "utils/icon.html" (dict "name" "arrow_up" "variant" "thick") }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+                            </div>
+                        </div>
                     </div>
                     {{/* 窄屏详情滚动条：抽屉原生滚动条被手势模型隐藏，这里用覆盖层常显
                         位置指示；pointer-events none，不拦截抽屉手势 */}}

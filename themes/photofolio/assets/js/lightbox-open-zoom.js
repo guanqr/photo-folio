@@ -1,5 +1,7 @@
 /**
- * 灯箱缩放浮现（独立模块；集成见 lightbox-switch.js）
+ * 灯箱首开/关闭的 FLIP 缩放浮现（独立模块；集成见 lightbox-switch.js）
+ * 与 lightbox-magnify.js（用户主动放大 1×–4×）区分：本模块只负责打开时
+ * 从缩略图放大到布局位、关闭时逆向缩回，纯动画、不可交互（2026-12-07 改名）
  *
  * - 首开动画：主图从点击缩略图的视口矩形（同框、同位置）FLIP 放大过渡到
  *   居中布局位——与全站 FLIP 同款（FLIP_TRANSITION 曲线/时长）；
@@ -17,8 +19,10 @@
  *   与 start 共用 pendingDone 槽位
  */
 import { FLIP_TRANSITION } from './flip.js';
+import { prefersReducedMotion } from './utils.js';
 
-export function initLightboxZoom({ img, area, reducedMotion }) {
+export function initLightboxOpenZoom({ img, area }) {
+    const reducedMotion = prefersReducedMotion();
     let pendingDone = null; // 在途 transitionend 监听（start 前作废旧动画）
 
     const cancel = () => {

@@ -10,6 +10,10 @@
        日誌輸出純文本摘要與原文鏈接：正文圖片走 data-src 懶加載、閱讀器不會顯示，
        HTML 正文也未必被渲染，故不輸出全文（2026-12-06）。 */ -}}
 {{- $feedCount := site.Params.feedCount | default 20 -}}
+{{- /* 描述按轉義後的 HTML 輸出：多數閱讀器以渲染 HTML 的方式顯示 description，
+       純文本換行會被折成空格；用 &lt;br /&gt; 才能觀感上換行。文本先 htmlEscape
+       防止注入，再把換行替換為轉義的 <br />（2026-12-07）。 */ -}}
+{{- $feedBr := "&lt;br /&gt;" -}}
 {{- $sorted := partialCached "utils/photo-sorted.html" . "display" -}}
 {{- /* 排序鍵 = 發布時間 Unix 秒 + 拍攝時間/日期：整數/字符串比較，避免模板 sort
        直接比較 time 類型；同批次內按拍攝時間降序保持穩定 */ -}}
@@ -79,7 +83,7 @@
         <link>{{ $url }}</link>
         <guid isPermaLink="false">{{ $p.src | transform.XMLEscape }}</guid>
         <pubDate>{{ .at.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
-        <description>{{ $desc | transform.XMLEscape }}</description>
+        <description>{{ $desc | htmlEscape | replaceRE `\n` $feedBr }}</description>
     </item>
         {{- else -}}
         {{- $pg := .page -}}
@@ -101,7 +105,7 @@
         <link>{{ $pg.Permalink }}</link>
         <guid isPermaLink="true">{{ $pg.Permalink }}</guid>
         <pubDate>{{ .at.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
-        <description>{{ $desc | transform.XMLEscape }}</description>
+        <description>{{ $desc | htmlEscape | replaceRE `\n` $feedBr }}</description>
     </item>
         {{- end -}}
     {{- end -}}

@@ -12,6 +12,16 @@
 import { prefersReducedMotion, easeOutCubic, fillTemplate } from './utils.js';
 import { TONAL_ZONE_SHADOW, TONAL_ZONE_HIGH, TONAL_CLIP_DARK, TONAL_CLIP_BRIGHT, ZONE_COUNT, HUE_SEG_COUNT } from './analysis-meta.js';
 
+/* 图表元素的骨架缓存/补间状态集中在 WeakMap，不写元素下划线属性（2026-12-07） */
+const paintStates = new WeakMap();
+const stateOf = (el) => {
+    let st = paintStates.get(el);
+    if (!st) {
+        st = { built: false, els: null, prevYs: null, lastMid: null, raf: null, rects: null };
+        paintStates.set(el, st);
+    }
+    return st;
+};
 
 /* 合并直方图（纯曲线 + 影调注释，连续形变过渡）：
    R/G/B 三通道曲线 + 金色明度曲线——全部为无填充曲线（每通道 256 点
@@ -109,10 +119,11 @@ export function renderPalette(colors, paletteWrap, paletteEl) {
 
 function paintHistogram(histYs, lumYs, histogramSvg, tone) {
     if (!histogramSvg) return;
+    const st = stateOf(histogramSvg);
     const channelColors = [[224, 90, 90], [110, 200, 140], [110, 150, 230]];
     // 骨架（一次性构建）：R/G/B 通道曲线 + 明度曲线 + 影调注释层，元素引用
     // 一并缓存——过渡期间每帧直接用引用，不做 DOM 查询
-    if (!histogramSvg._built) {
+    if (!st.built) {
         histogramSvg.innerHTML = channelColors.map(([r, g, b], i) =>
             `<path class="hist-ch ch${i}" fill="none" stroke="rgb(${r},${g},${b})" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`).join('')
             + `<path class="hist-lum" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`;
@@ -127,34 +138,34 @@ function paintHistogram(histYs, lumYs, histogramSvg, tone) {
             `<line class="hist-p50" y1="4" y2="${HIST_H - 4}" stroke="var(--color-accent)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>`
             + `<path class="hist-mark-shadow" fill="var(--color-clip)"></path>`
             + `<path class="hist-mark-high" fill="var(--color-clip)"></path>`);
-        histogramSvg._els = {
+        st.els = {
             chs: Array.from(histogramSvg.querySelectorAll('.hist-ch')),
             lum: histogramSvg.querySelector('.hist-lum'),
             p50: histogramSvg.querySelector('.hist-p50'),
             markShadow: histogramSvg.querySelector('.hist-mark-shadow'),
             markHigh: histogramSvg.querySelector('.hist-mark-high'),
         };
-        histogramSvg._built = true;
+        st.built = true;
     }
     const p50 = tone ? tone.p50 : 0;
     const apply = (arrs) => {
-        histogramSvg._els.chs.forEach((p, i) => p.setAttribute('d', histLineD(arrs[i])));
-        histogramSvg._els.lum.setAttribute('d', histLineD(arrs[3]));
-        histogramSvg._els.p50.setAttribute('x1', arrs[4][0]);
-        histogramSvg._els.p50.setAttribute('x2', arrs[4][0]);
+        st.els.chs.forEach((p, i) => p.setAttribute('d', histLineD(arrs[i])));
+        st.els.lum.setAttribute('d', histLineD(arrs[3]));
+        st.els.p50.setAttribute('x1', arrs[4][0]);
+        st.els.p50.setAttribute('x2', arrs[4][0]);
     };
     const toArrs = histYs.concat([lumYs || histYs[0], [p50]]);
-    if (histogramSvg._prevYs) {
-        tweenMulti(histogramSvg, histogramSvg._prevYs, toArrs, apply);
+    if (st.prevYs) {
+        tweenMulti(histogramSvg, st.prevYs, toArrs, apply);
     } else {
         apply(toArrs);
     }
-    histogramSvg._prevYs = toArrs;
+    st.prevYs = toArrs;
     // 剪裁标记按警告开关（固定位置，即时切换）
     if (tone) {
-        histogramSvg._els.markShadow.setAttribute('d',
+        st.els.markShadow.setAttribute('d',
             tone.warnings.includes('shadow') ? `M${TONAL_CLIP_DARK},1 l4,0 l-2,6 z` : '');
-        histogramSvg._els.markHigh.setAttribute('d',
+        st.els.markHigh.setAttribute('d',
             tone.warnings.includes('high') ? `M${TONAL_CLIP_BRIGHT},1 l-4,0 l2,6 z` : '');
     }
 }
@@ -190,15 +201,16 @@ const TWEEN_MS = (() => {
 })();
 
 function tweenMulti(el, fromArrs, toArrs, apply) {
-    if (el._raf) {
-        cancelAnimationFrame(el._raf);
-        el._raf = null;
+    const st = stateOf(el);
+    if (st.raf) {
+        cancelAnimationFrame(st.raf);
+        st.raf = null;
         // 中断：以上一帧已应用的中途状态为新起点（若中途状态不存在——如
         // 上一过渡已完成——则退回调用方提供的 fromArrs）
-        if (el._lastMid) fromArrs = el._lastMid;
+        if (st.lastMid) fromArrs = st.lastMid;
     }
     if (prefersReducedMotion()) {
-        el._lastMid = null;
+        st.lastMid = null;
         apply(toArrs);
         return;
     }
@@ -209,20 +221,22 @@ function tweenMulti(el, fromArrs, toArrs, apply) {
         const mid = fromArrs.map((arr, a) => arr.map((v, i) => v + (toArrs[a][i] - v) * k));
         apply(t < 1 ? mid : toArrs);
         if (t < 1) {
-            el._lastMid = mid;
-            el._raf = requestAnimationFrame(step);
+            st.lastMid = mid;
+            st.raf = requestAnimationFrame(step);
         } else {
-            el._lastMid = null;
-            el._raf = null;
+            st.lastMid = null;
+            st.raf = null;
         }
     };
-    el._raf = requestAnimationFrame(step);
+    st.raf = requestAnimationFrame(step);
 }
 
 /* 直方图图例：R/G/B 通道色与明度曲线色（一次性构建，名称来自模板的 i18n 数据属性）；
    R/G/B 为通道身份色（数据可视化、rgb 计算值），明度曲线金色走 CSS 变量 */
 function renderHistLegend(legendEl, labels) {
-    if (!legendEl || legendEl._built) return;
+    if (!legendEl) return;
+    const st = stateOf(legendEl);
+    if (st.built) return;
     const colors = ['rgb(224, 90, 90)', 'rgb(110, 200, 140)', 'rgb(110, 150, 230)'];
     const names = labels.split('|');
     legendEl.textContent = '';
@@ -239,7 +253,7 @@ function renderHistLegend(legendEl, labels) {
         item.append(dot, text);
         legendEl.appendChild(item);
     });
-    legendEl._built = true;
+    st.built = true;
 }
 
 /* 區域系統标尺：11 级等距灰阶（0 纯黑 → X 纯白；与管线 zoneOf 的
@@ -247,14 +261,15 @@ function renderHistLegend(legendEl, labels) {
    P5–P95 占據區域——与長/中/短調的灰階跨度判定同源（2026-10-25） */
 function renderZoneStrip(tone, stripEl, bracketEl) {
     if (!stripEl) return;
-    if (!stripEl._built) {
+    const st = stateOf(stripEl);
+    if (!st.built) {
         stripEl.innerHTML = Array.from({ length: ZONE_COUNT }, (_, n) => {
             const v = Math.round((255 * n) / (ZONE_COUNT - 1));
             return `<span style="background:rgb(${v},${v},${v})"></span>`;
         }).join('');
         // innerHTML 重建会销毁原有的括号子元素：重新挂回再更新位置
         if (bracketEl) stripEl.appendChild(bracketEl);
-        stripEl._built = true;
+        st.built = true;
     }
     if (bracketEl) {
         bracketEl.style.left = (tone.zoneFrom / (ZONE_COUNT - 1)) * 100 + '%';
@@ -270,14 +285,15 @@ function paintSatHistogram(sat, satYs, svg) {
     if (!svg) return;
     const W = 100;
     const H = 48;
-    if (!svg._built) {
+    const st = stateOf(svg);
+    if (!st.built) {
         svg.innerHTML =
             `<rect class="sat-zone-low" y="0" height="${H}" fill="var(--color-sat-zone-low-bg)"></rect>`
             + `<rect class="sat-zone-mid" y="0" height="${H}" fill="var(--color-sat-zone-mid-bg)"></rect>`
             + `<rect class="sat-zone-high" y="0" height="${H}" fill="var(--color-sat-zone-high-bg)"></rect>`
             + `<path class="sat-curve" fill="none" stroke="var(--color-sat-curve)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`
             + `<line class="sat-mean" y1="2" y2="${H - 2}" stroke="var(--color-accent)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>`;
-        svg._els = {
+        st.els = {
             curve: svg.querySelector('.sat-curve'),
             mean: svg.querySelector('.sat-mean'),
             zones: [
@@ -286,7 +302,7 @@ function paintSatHistogram(sat, satYs, svg) {
                 svg.querySelector('.sat-zone-high'),
             ],
         };
-        svg._built = true;
+        st.built = true;
     }
     // 分区边界逐次写入：satBounds 由 schema 校验保证为两项，不再保留 JS 本地回退常量
     const bounds = sat.satBounds;
@@ -296,21 +312,21 @@ function paintSatHistogram(sat, satYs, svg) {
         rect.setAttribute('x', x);
         rect.setAttribute('width', Math.max(0, w));
     };
-    setZone(svg._els.zones[0], 0, b0);
-    setZone(svg._els.zones[1], b0, b1 - b0);
-    setZone(svg._els.zones[2], b1, W - b1);
+    setZone(st.els.zones[0], 0, b0);
+    setZone(st.els.zones[1], b0, b1 - b0);
+    setZone(st.els.zones[2], b1, W - b1);
     const apply = (arrs) => {
         const ys = arrs[0];
         let d = '';
         for (let x = 0; x < W; x++) d += (x === 0 ? 'M' : 'L') + x + ',' + ys[x].toFixed(2);
-        svg._els.curve.setAttribute('d', d);
-        svg._els.mean.setAttribute('x1', arrs[1][0]);
-        svg._els.mean.setAttribute('x2', arrs[1][0]);
+        st.els.curve.setAttribute('d', d);
+        st.els.mean.setAttribute('x1', arrs[1][0]);
+        st.els.mean.setAttribute('x2', arrs[1][0]);
     };
     const toArrs = [satYs, [sat.satMean]];
-    if (svg._prevYs) tweenMulti(svg, svg._prevYs, toArrs, apply);
+    if (st.prevYs) tweenMulti(svg, st.prevYs, toArrs, apply);
     else apply(toArrs);
-    svg._prevYs = toArrs;
+    st.prevYs = toArrs;
 }
 
 /* 色相直方图：36 段（每段 10°），每段填其色相本色，主色相段高亮描边；
@@ -319,14 +335,15 @@ function paintSatHistogram(sat, satYs, svg) {
 function paintHueHistogram(hue, hueYs, svg) {
     if (!svg) return;
     const H = 48;
-    if (!svg._built) {
+    const st = stateOf(svg);
+    if (!st.built) {
         svg.innerHTML = Array.from({ length: HUE_SEG_COUNT }, (_, i) =>
             `<rect x="${i * 10 + 1}" width="8"></rect>`).join('');
-        svg._rects = Array.from(svg.children);
-        svg._built = true;
+        st.rects = Array.from(svg.children);
+        st.built = true;
     }
     // 静态属性与颜色（不随过渡变化）：每次渲染写一次
-    svg._rects.forEach((rect, i) => {
+    st.rects.forEach((rect, i) => {
         const fill = hue.achromatic ? 'hsl(0, 0%, 60%)' : `hsl(${i * 10 + 5}, 70%, 55%)`;
         const dominant = !hue.achromatic && i === hue.hueSeg;
         rect.setAttribute('fill', fill);
@@ -335,7 +352,7 @@ function paintHueHistogram(hue, hueYs, svg) {
         rect.setAttribute('stroke-width', '0.5');
     });
     const apply = (ys) => {
-        svg._rects.forEach((rect, i) => {
+        st.rects.forEach((rect, i) => {
             const y = ys[i];
             rect.setAttribute('y', y.toFixed(2));
             // 切图 tween/浮点边缘可能把零值柱的 y 推到 47 以上，height 算成
@@ -343,9 +360,9 @@ function paintHueHistogram(hue, hueYs, svg) {
             rect.setAttribute('height', Math.max(0, H - 1 - y).toFixed(2));
         });
     };
-    if (svg._prevYs) tweenMulti(svg, [svg._prevYs], [hueYs], (arrs) => apply(arrs[0]));
+    if (st.prevYs) tweenMulti(svg, [st.prevYs], [hueYs], (arrs) => apply(arrs[0]));
     else apply(hueYs);
-    svg._prevYs = hueYs;
+    st.prevYs = hueYs;
 }
 
 /* 渲染影调结论与图表：结论（九调标准命名：高/中/低調 × 長/中/短調，如「低長調」，
@@ -391,14 +408,17 @@ export function renderHue(hue, hueYs, labels, els) {
     const hueIdx = Math.round((hue.hueSeg + 0.5) / (HUE_SEG_COUNT / labels.hue.length)) % labels.hue.length;
     els.name.textContent = hue.achromatic ? labels.gray : labels.hue[hueIdx];
     // 色相轴标注：8 个标准色名沿横向均布（一次性构建）
-    if (els.axisEl && !els.axisEl._built) {
-        els.axisEl.textContent = '';
-        labels.hue.forEach((name) => {
-            const span = document.createElement('span');
-            span.textContent = name;
-            els.axisEl.appendChild(span);
-        });
-        els.axisEl._built = true;
+    if (els.axisEl) {
+        const axisState = stateOf(els.axisEl);
+        if (!axisState.built) {
+            els.axisEl.textContent = '';
+            labels.hue.forEach((name) => {
+                const span = document.createElement('span');
+                span.textContent = name;
+                els.axisEl.appendChild(span);
+            });
+            axisState.built = true;
+        }
     }
     paintHueHistogram(hue, hueYs, els.histEl);
 }

@@ -18,12 +18,11 @@
  * - 展开时分析当前照片由调用方注入 analyze 回调（本模块不认识切换管线；
  *   分析本体为管线预计算结果拉取与渲染，见 lightbox-analysis.js）
  */
-import { anchorWhile } from './utils.js';
+import { anchorWhile, prefersReducedMotion } from './utils.js';
 import { createPanelCenterComp } from './lightbox-panel-comp.js';
 
 export function initLightboxAnalysisControl({
-    trigger, wrap, caption, tagsEl, journalLink, panelDetails, panel,
-    reducedMotion, drawer, analyze
+    trigger, wrap, caption, tagsEl, panelDetails, panel, drawer, analyze
 }) {
     // 四项分析区块全关时模板不渲染 trigger/wrap：调用方仍会构造控制器，
     // 这里返回空实现，避免 getComputedStyle(null) 抛错中断 initLightbox
@@ -31,10 +30,22 @@ export function initLightboxAnalysisControl({
     if (!trigger || !wrap) {
         return { setOpen() {}, reset() {}, cancelCenterComp() {}, cancelAnchor() {} };
     }
+    const reducedMotion = prefersReducedMotion();
+    // 分析内容高度自适应：打开时按 scrollHeight 写 --lb-analysis-h，取代 CSS
+    // 固定 80em 上限；图表异步渲染/换行后由 ResizeObserver 重测（2026-12-07）
+    const chartsEl = document.getElementById('lightbox-charts');
+    const measureOpenHeight = () => {
+        if (!wrap.classList.contains('is-open')) return;
+        wrap.style.setProperty('--lb-analysis-h', `${wrap.scrollHeight}px`);
+    };
+    const chartsObserver = chartsEl && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(measureOpenHeight)
+        : null;
+    if (chartsObserver) chartsObserver.observe(chartsEl);
     // 收起居中补偿与觀鳥圖鑑共用（见 lightbox-panel-comp.js）：标题/胶囊/
     // 详情区的 transform 下滑与翻转残余补偿都收在 helper 内，本模块只负责
     // 计算最终详情区高度并调用 begin/finish
-    const centerComp = createPanelCenterComp({ panel, panelDetails, caption, tagsEl, journalLink, drawer });
+    const centerComp = createPanelCenterComp({ panel, panelDetails, caption, tagsEl, drawer });
     // 切图/展开/重置前作废在途收起：除清除补偿 transform 外，必须同时摘掉
     // 收起收尾监听/定时器；冻结/输入挂起/顶对齐由 panel-comp 的引用计数释放，
     // 不在此直接清零（否则会提前解冻另一侧仍在进行的收起，2026-11-10 #20）
@@ -99,6 +110,7 @@ export function initLightboxAnalysisControl({
             // 触发行随开合平滑收拢（纯 CSS），展开方向无 t=0 布局跳变
             cancelCenterComp(); // 停止滑入/补偿、摘除 transform、释放本侧收起冻结
             drawer.cancelScroll(); // 取消在途回滚/滚底动画，避免展开期间逐帧强制 scrollTop 覆盖用户滚动
+            wrap.style.setProperty('--lb-analysis-h', `${wrap.scrollHeight}px`);
             wrap.style.maxHeight = '';
             wrap.classList.add('is-open');
             analyze(); // 展开即分析当前照片（调用方注入：展开态拉取预计算结果、结果入缓存）
@@ -109,6 +121,7 @@ export function initLightboxAnalysisControl({
             // 过渡结束清除内联值、恢复 class 的 0 基线；reduced-motion 直切
             if (reducedMotion) {
                 wrap.style.maxHeight = '';
+                wrap.style.removeProperty('--lb-analysis-h');
                 wrap.classList.remove('is-open');
                 cancelCenterComp();
             } else {
@@ -146,6 +159,7 @@ export function initLightboxAnalysisControl({
                 const finish = () => {
                     teardownCollapseEnd();
                     wrap.style.maxHeight = ''; // 清除内联、恢复 class 的 0 基线
+                    wrap.style.removeProperty('--lb-analysis-h');
                     centerComp.finish(); // 释放冻结/输入挂起、翻转 is-fit 并做残余补偿
                 };
                 collapseEndHandler = (e) => {
@@ -182,6 +196,7 @@ export function initLightboxAnalysisControl({
         wrap.inert = true; // 关闭灯箱静默重置：与模板初始态一致（2026-10-20）
         wrap.classList.remove('is-open');
         wrap.style.maxHeight = ''; // 清除开合残留内联
+        wrap.style.removeProperty('--lb-analysis-h');
         teardownCollapseEnd(); // 关闭中断在途收尾
         cancelCenterComp(); // 关闭中断在途的滑入/补偿并释放本侧收起冻结
         cancelAnchor();

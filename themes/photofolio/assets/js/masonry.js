@@ -24,13 +24,30 @@
 
 import { prefersReducedMotion, markImageLoaded } from './utils.js';
 import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
-import { FLIP_TRANSITION, FLIP_DURATION } from './flip.js';
 import {
-    getTargetRowHeight, shouldFillLastRow, planRowHeight,
+    DEFAULT_RATIO, getTargetRowHeight, shouldFillLastRow, planRowHeight,
     partitionRows, rowCellAbsorbs, rowCellWidth
 } from './masonry-layout.js';
+import {
+    capturePlanGeometry, captureFlipRects, itemRectInPlan,
+    flipRebuild, scheduleTransientRelease, clearTransientRelease
+} from './masonry-flip.js';
+import { createMasonryFilter } from './masonry-filter.js';
+import { initMasonryState, getMasonryState } from './masonry-state.js';
 
-const DEFAULT_RATIO = 1.5; // 图片宽高比读取失败时的兜底值（3:2）
+const stateOf = (grid) => getMasonryState(grid);
+// 作品项/图片的就绪标记集中为 WeakMap/WeakSet，不再往 DOM 元素挂下划线属性
+const itemImages = new WeakMap();
+const ratioWarnedImages = new WeakSet();
+const ratioWatchedImages = new WeakSet();
+const itemImage = (item) => {
+    let img = itemImages.get(item);
+    if (!img) {
+        img = item.querySelector('img.photo-img');
+        if (img) itemImages.set(item, img);
+    }
+    return img;
+};
 const REVEAL_STAGGER = 60; // 逐张揭示间隔 ms
 const DEFAULT_ROW_LOAD_RATIO = 0.75; // 下一行至少 3/4 进入视口才补载，config 缺省值
 
@@ -38,12 +55,20 @@ let resizeBound = false;
 let windowBound = false;
 let windowRaf = 0;
 let gridObserver = null; // 每页只有一个网格；SPA 换页时断开旧观察，避免持有已脱离文档的整棵网格子树
-let restartFadeTimer = null;
-let restartFadeFinish = null; // 未执行筛选重启的收尾句柄（清 promise + 释放等待者）
+
+// 筛选重启控制器（模块单例：淡出定时器/等待者跨 SPA 换页保留）；
+// 依赖函数均为本模块的 function 声明，初始化时已提升可用
+const filter = createMasonryFilter({
+    clearRenderQueue,
+    rebuildPlanState,
+    revealInitialRows,
+    updateRowsOnScroll
+});
+export const restartMasonryGrid = filter.restartMasonryGrid;
 
 export function initMasonry(skipInitialReveal = false) {
     // SPA 换页：上一页尚未执行的筛选重启作废（避免旧网格继续渲染/启动监听）
-    cancelPendingRestart();
+    filter.cancelPendingRestart();
     const grid = document.getElementById('masonry-grid');
     // 换页先断开旧观察（与 lazy-load 同款：清理先于一切早退——跳转无网格页
     // （about/足迹列表/首页/404）时早退将不可达，观察器会持续持有已脱离
@@ -53,6 +78,7 @@ export function initMasonry(skipInitialReveal = false) {
         gridObserver = null;
     }
     if (!grid) return;
+    initMasonryState(grid); // 网格状态单源（WeakMap）；同页重入保留 origOrder
     clearRenderQueue(grid); // 同页重入/异常残留的行队列先作废
     clearTransientRelease(grid); // 上一轮跨档临时行的收尾定时器作废
 
@@ -65,27 +91,27 @@ export function initMasonry(skipInitialReveal = false) {
 
     // 原始展示顺序基准必须在任何行容器创建前捕获：首屏行会把卡片移出隐藏池，
     // 之后再查 DOM 顺序会变成「隐藏池 + 首屏行」，筛选/重置按错误基准排序（2026-10-31）
-    if (!grid._origOrder) {
-        grid._origOrder = new Map(allItems.map((el, i) => [el, i]));
+    if (!stateOf(grid).origOrder) {
+        stateOf(grid).origOrder = new Map(allItems.map((el, i) => [el, i]));
     }
-    grid._planItems = allItems; // 行计划覆盖的作品集合（筛选重启时替换为筛选结果）
-    grid._shownItems = []; // 已渲染过的作品（视口锚点补偿读取；灯箱集合改按 _planItems，2026-10-31）
-    grid._shownSet = new Set();
-    grid._renderedRows = new Map(); // 已渲染行：行号 → 行容器
-    grid._ratios = new Map(allItems.map((item) => [item, ratioOf(grid, item)]));
-    grid._cardBorder = 0;
-    grid._cardBorderV = 0;
-    grid._gap = 0;
+    stateOf(grid).planItems = allItems; // 行计划覆盖的作品集合（筛选重启时替换为筛选结果）
+    stateOf(grid).shownItems = []; // 已渲染过的作品（视口锚点补偿读取；灯箱集合改按 planItems，2026-10-31）
+    stateOf(grid).shownSet = new Set();
+    stateOf(grid).renderedRows = new Map(); // 已渲染行：行号 → 行容器
+    stateOf(grid).ratios = new Map(allItems.map((item) => [item, ratioOf(grid, item)]));
+    stateOf(grid).cardBorder = 0;
+    stateOf(grid).cardBorderV = 0;
+    stateOf(grid).gap = 0;
     // 行基准档位（数值等级对应 xs=超窄屏 ≤500、sm=窄屏 501-768 与汉堡断点一致、md=中屏 769-1000、lg=宽屏 >1000）；
     // 带滞回，防止断点附近来回切换；按当前宽度初始化
-    grid._tier = null;
+    stateOf(grid).tier = null;
     updateTier(grid);
-    grid._gridGen = 0; // 网格状态代次：筛选重启/跨档重排递增、作废旧批次淡入计时器
-    grid._lastW = 0;
-    grid._windowPaused = skipInitialReveal; // 带筛选参数的 URL：等筛选重启完成后再渲染窗口
+    stateOf(grid).gridGen = 0; // 网格状态代次：筛选重启/跨档重排递增、作废旧批次淡入计时器
+    stateOf(grid).lastW = 0;
+    stateOf(grid).windowPaused = skipInitialReveal; // 带筛选参数的 URL：等筛选重启完成后再渲染窗口
     grid.classList.remove('is-fallback');
     grid.classList.add('is-virtual'); // 行容器绝对定位 + 网格高度 = 完整行计划总高
-    grid._plan = buildPlan(grid); // 整组行计划与每行 top（按当前宽度/档位一次算好）
+    stateOf(grid).plan = buildPlan(grid); // 整组行计划与每行 top（按当前宽度/档位一次算好）
     setGridHeight(grid);
 
     // 观察网格自身尺寸变化（滚动条出现/消失等），自动重排行布局
@@ -112,7 +138,7 @@ export function initMasonry(skipInitialReveal = false) {
    就绪后以自然宽高重算比例并重建行计划，不会整会话按 3:2 裁切竖构图
    （2026-10-28） */
 function ratioOf(grid, item) {
-    const img = item._img || (item._img = item.querySelector('img.photo-img'));
+    const img = itemImage(item);
     if (!img) return DEFAULT_RATIO;
     const w = parseFloat(img.getAttribute('width'));
     const h = parseFloat(img.getAttribute('height'));
@@ -133,30 +159,30 @@ function naturalRatio(img) {
 }
 
 function warnMissingDimensions(img) {
-    if (img._ratioWarned) return;
-    img._ratioWarned = true;
+    if (ratioWarnedImages.has(img)) return;
+    ratioWarnedImages.add(img);
     console.warn('[masonry] width/height missing, using 3:2 until load:',
         img.getAttribute('data-src') || img.src || '(pending)');
 }
 
-/* 缺尺寸图片加载完成：把自然比例写回 _ratios 并重建行计划——
+/* 缺尺寸图片加载完成：把自然比例写回 ratios 并重建行计划——
    行高依赖计划行的 sum，比例变化必须重算整组计划才能生效 */
 function watchRatioOnLoad(grid, item, img) {
-    if (img._ratioWatched) return;
-    img._ratioWatched = true;
+    if (ratioWatchedImages.has(img)) return;
+    ratioWatchedImages.add(img);
     img.addEventListener('load', () => {
-        if (!grid.isConnected || !grid._ratios) return;
+        if (!grid.isConnected || !stateOf(grid).ratios) return;
         const ratio = naturalRatio(img);
-        const old = grid._ratios.get(item);
+        const old = stateOf(grid).ratios.get(item);
         if (!ratio || (old && Math.abs(old - ratio) < 0.001)) return;
-        grid._ratios.set(item, ratio);
+        stateOf(grid).ratios.set(item, ratio);
         // 重新规划整组行并保持视口锚点（与跨档重排同路径）
         rebuildForPlanChange(grid);
     }, { once: true });
 }
 
 /* 按当前宽度/档位为整组（筛选后）作品预计算行计划：
-   行 = 一段连续作品，start/count/sum 以 _planItems 为坐标系；
+   行 = 一段连续作品，start/count/sum 以 planItems 为坐标系；
    全局最后一行可能标记 ragged（默认左对齐留白，铺满判定见 shouldFillLastRow），
    其余行都恰好铺满 */
 function buildPlan(grid) {
@@ -164,15 +190,15 @@ function buildPlan(grid) {
     const gap = getRowGap(grid);
     const border2 = getCardBorder(grid);
     updateTier(grid);
-    const H = getTargetRowHeight(W, gap, border2, grid._tier);
-    const ratios = grid._planItems.map((item) => grid._ratios.get(item) || DEFAULT_RATIO);
+    const H = getTargetRowHeight(W, gap, border2, stateOf(grid).tier);
+    const ratios = stateOf(grid).planItems.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
     // 当前集合最窄照片的宽高比：末行留白判定用（筛选后集合内「放得下一张照片」的口径）
     let minRatio = Infinity;
     ratios.forEach((ratio) => {
         if (ratio < minRatio) minRatio = ratio;
     });
-    grid._planMinRatio = Number.isFinite(minRatio) ? minRatio : DEFAULT_RATIO;
-    const plan = partitionRows(ratios, W, H, gap, border2, true, grid._tier);
+    stateOf(grid).planMinRatio = Number.isFinite(minRatio) ? minRatio : DEFAULT_RATIO;
+    const plan = partitionRows(ratios, W, H, gap, border2, true, stateOf(grid).tier);
     computeRowLayout(grid, plan);
     return plan;
 }
@@ -184,7 +210,7 @@ function computeRowLayout(grid, plan) {
     const gap = getRowGap(grid);
     const border2 = getCardBorder(grid);
     const borderV = getCardBorderV(grid);
-    const H = getTargetRowHeight(W, gap, border2, grid._tier);
+    const H = getTargetRowHeight(W, gap, border2, stateOf(grid).tier);
     const layout = [];
     let top = 0;
     // 常规行（非末行）的最小实际渲染行高：末行留白/放大判定与高度上限以它为基准
@@ -193,34 +219,34 @@ function computeRowLayout(grid, plan) {
         .slice(0, Math.max(0, plan.length - 1))
         .map((row) => Math.round(planRowHeight(row, W, gap, border2, H)));
     const minRowH = regularHeights.length ? Math.min(...regularHeights) : Math.round(H);
-    grid._minRowH = minRowH;
+    stateOf(grid).minRowH = minRowH;
     // 末行若标记为 ragged：逐宽度重判是否放大铺满——同一档位 resize 时
     // 最小行高与余量都在变，判定必须跟着当前宽度走（2026-10-31）
     const last = plan[plan.length - 1];
     if (last && last.ragged) {
-        const ratios = grid._planItems
+        const ratios = stateOf(grid).planItems
             .slice(last.start, last.start + last.count)
-            .map((item) => grid._ratios.get(item) || DEFAULT_RATIO);
-        last.fill = shouldFillLastRow(last, ratios, W, gap, border2, H, minRowH, grid._planMinRatio || DEFAULT_RATIO);
+            .map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
+        last.fill = shouldFillLastRow(last, ratios, W, gap, border2, H, minRowH, stateOf(grid).planMinRatio || DEFAULT_RATIO);
     }
     for (const row of plan) {
         const h = Math.round(planRowHeight(row, W, gap, border2, H, minRowH));
         layout.push({ top, h });
         top += h + borderV + gap;
     }
-    grid._rowLayout = layout;
-    grid._planHeight = layout.length ? top - gap : 0;
-    grid._lastW = W;
-    grid._gap = gap;
-    grid._border2 = border2;
-    grid._borderV = borderV;
+    stateOf(grid).rowLayout = layout;
+    stateOf(grid).planHeight = layout.length ? top - gap : 0;
+    stateOf(grid).lastW = W;
+    stateOf(grid).gap = gap;
+    stateOf(grid).border2 = border2;
+    stateOf(grid).borderV = borderV;
     return layout;
 }
 
 
 
 function setGridHeight(grid) {
-    grid.style.height = (grid._planHeight || 0) + 'px';
+    grid.style.height = (stateOf(grid).planHeight || 0) + 'px';
 }
 
 /* 首屏揭示行数：只覆盖当前可见窗口，不额外预载。
@@ -229,14 +255,14 @@ function initialRowCount(grid) {
     const W = getGridWidth(grid);
     const gap = getRowGap(grid);
     const border2 = getCardBorder(grid);
-    const H = getTargetRowHeight(W, gap, border2, grid._tier);
-    const minRowH = grid._minRowH || H;
+    const H = getTargetRowHeight(W, gap, border2, stateOf(grid).tier);
+    const minRowH = stateOf(grid).minRowH || H;
     const visible = (window.innerHeight || 800) - Math.max(0, grid.getBoundingClientRect().top);
     if (visible <= 0) return 0;
     let acc = 0;
     let n = 0;
-    while (n < grid._plan.length && acc < visible) {
-        const row = grid._plan[n];
+    while (n < stateOf(grid).plan.length && acc < visible) {
+        const row = stateOf(grid).plan[n];
         acc += planRowHeight(row, W, gap, border2, H, minRowH) + gap;
         n++;
     }
@@ -263,20 +289,20 @@ function revealInitialRows(grid) {
 /* 已渲染的连续前缀行数（正常下拉从 0 开始；跳转后前缀可能不变） */
 function renderedPrefixRows(grid) {
     let n = 0;
-    while (grid._renderedRows.has(n)) n++;
+    while (stateOf(grid).renderedRows.has(n)) n++;
     return n;
 }
 
 /* 视口在行计划坐标系中的范围（不加上下预载）：
    用于跳到未渲染区域时补视口内的行 */
 function viewportRowRange(grid) {
-    const layout = grid._rowLayout;
+    const layout = stateOf(grid).rowLayout;
     if (!layout || layout.length === 0) return null;
     const rect = grid.getBoundingClientRect();
     const vh = window.innerHeight || document.documentElement.clientHeight;
     const top = -rect.top;
     const bottom = vh - rect.top;
-    const borderV = grid._borderV || 0;
+    const borderV = stateOf(grid).borderV || 0;
 
     // 第一个「行底 > 视口顶」的行
     let lo = 0;
@@ -307,7 +333,7 @@ function renderVisibleRows(grid, instant = false) {
     if (!range) return;
     const indices = [];
     for (let i = range.start; i < range.end; i++) {
-        if (!grid._renderedRows.has(i)) indices.push(i);
+        if (!stateOf(grid).renderedRows.has(i)) indices.push(i);
     }
     if (instant) {
         indices.forEach((i) => renderRow(grid, i, true));
@@ -324,28 +350,28 @@ function renderVisibleRows(grid, instant = false) {
    visibleOnly：丢弃不在当前视口范围内的待办行（跳转时优先补视口内的行） */
 function enqueueRows(grid, indices, visibleOnly = false) {
     if (!grid || !grid.isConnected || !indices || !indices.length) return;
-    if (!grid._renderQueue) {
-        grid._renderQueue = [];
-        grid._queuedRows = new Set();
+    if (!stateOf(grid).renderQueue) {
+        stateOf(grid).renderQueue = [];
+        stateOf(grid).queuedRows = new Set();
     }
     if (visibleOnly) {
         const keep = new Set(indices);
         const kept = [];
         const keptSet = new Set();
-        for (const i of grid._renderQueue) {
+        for (const i of stateOf(grid).renderQueue) {
             if (keep.has(i)) {
                 kept.push(i);
                 keptSet.add(i);
             }
         }
-        grid._renderQueue = kept;
-        grid._queuedRows = keptSet;
+        stateOf(grid).renderQueue = kept;
+        stateOf(grid).queuedRows = keptSet;
     }
     for (const i of indices) {
-        if (i < 0 || i >= grid._plan.length) continue;
-        if (grid._renderedRows.has(i) || grid._queuedRows.has(i)) continue;
-        grid._queuedRows.add(i);
-        grid._renderQueue.push(i);
+        if (i < 0 || i >= stateOf(grid).plan.length) continue;
+        if (stateOf(grid).renderedRows.has(i) || stateOf(grid).queuedRows.has(i)) continue;
+        stateOf(grid).queuedRows.add(i);
+        stateOf(grid).renderQueue.push(i);
     }
     drainRenderQueue(grid);
 }
@@ -355,22 +381,22 @@ function drainRenderQueue(grid) {
         if (grid) clearRenderQueue(grid);
         return;
     }
-    if (grid._queueTimer) return; // 上一行还没到下一行的时间
-    const queue = grid._renderQueue || [];
+    if (stateOf(grid).queueTimer) return; // 上一行还没到下一行的时间
+    const queue = stateOf(grid).renderQueue || [];
     let next = null;
     while (queue.length) {
         const idx = queue.shift();
-        grid._queuedRows.delete(idx);
-        if (!grid._renderedRows.has(idx) && grid._plan[idx]) {
+        stateOf(grid).queuedRows.delete(idx);
+        if (!stateOf(grid).renderedRows.has(idx) && stateOf(grid).plan[idx]) {
             next = idx;
             break;
         }
     }
     if (next == null) return;
     renderRow(grid, next, false);
-    const count = (grid._plan[next] && grid._plan[next].count) || 1;
-    grid._queueTimer = setTimeout(() => {
-        grid._queueTimer = null;
+    const count = (stateOf(grid).plan[next] && stateOf(grid).plan[next].count) || 1;
+    stateOf(grid).queueTimer = setTimeout(() => {
+        stateOf(grid).queueTimer = null;
         if (!grid.isConnected) {
             clearRenderQueue(grid);
             return;
@@ -381,27 +407,27 @@ function drainRenderQueue(grid) {
 
 function clearRenderQueue(grid) {
     if (!grid) return;
-    if (grid._queueTimer) {
-        clearTimeout(grid._queueTimer);
-        grid._queueTimer = null;
+    if (stateOf(grid).queueTimer) {
+        clearTimeout(stateOf(grid).queueTimer);
+        stateOf(grid).queueTimer = null;
     }
-    grid._renderQueue = [];
-    grid._queuedRows = new Set();
+    stateOf(grid).renderQueue = [];
+    stateOf(grid).queuedRows = new Set();
 }
 
 /* 滚动补载：正常下拉时从已渲染前缀逐行补下一行——下一行至少 rowLoadRatio 比例
    进入视口才加载；视口已越过已渲染内容（拖到未渲染区域）时只补视口内的行，避免空白。
    所有补行都只入队，由串行队列一次建立一行 */
 function updateRowsOnScroll(grid) {
-    if (!grid || !grid.isConnected || grid._windowPaused || !grid._plan || !grid._rowLayout) return;
-    if (grid._restartPromise) return; // 筛选重启会按新集合重建并揭示首屏
-    const plan = grid._plan;
+    if (!grid || !grid.isConnected || stateOf(grid).windowPaused || !stateOf(grid).plan || !stateOf(grid).rowLayout) return;
+    if (stateOf(grid).restartPromise) return; // 筛选重启会按新集合重建并揭示首屏
+    const plan = stateOf(grid).plan;
     if (plan.length === 0) return;
 
     const rect = grid.getBoundingClientRect();
     const vh = window.innerHeight || document.documentElement.clientHeight;
-    const layout = grid._rowLayout;
-    const borderV = grid._borderV || 0;
+    const layout = stateOf(grid).rowLayout;
+    const borderV = stateOf(grid).borderV || 0;
     const prefixN = renderedPrefixRows(grid);
     if (prefixN >= plan.length) return;
     const prefixBottom = prefixN ? layout[prefixN - 1].top + layout[prefixN - 1].h + borderV : 0;
@@ -433,12 +459,12 @@ function updateRowsOnScroll(grid) {
 /* 建立一行：卡片从隐藏池移入绝对定位行容器、赋 src、按计划尺寸排版并淡入。
    instant（深链/跨档重排）：跳过淡入直接显示 */
 function renderRow(grid, rowIndex, instant = false) {
-    if (!grid._renderedRows || grid._renderedRows.has(rowIndex)) return;
-    const row = grid._plan[rowIndex];
-    const layout = grid._rowLayout[rowIndex];
+    if (!stateOf(grid).renderedRows || stateOf(grid).renderedRows.has(rowIndex)) return;
+    const row = stateOf(grid).plan[rowIndex];
+    const layout = stateOf(grid).rowLayout[rowIndex];
     if (!row || !layout) return;
 
-    const items = grid._planItems.slice(row.start, row.start + row.count);
+    const items = stateOf(grid).planItems.slice(row.start, row.start + row.count);
     const rowEl = document.createElement('div');
     rowEl.className = 'masonry-row';
     rowEl.dataset.rowIndex = String(rowIndex);
@@ -446,23 +472,23 @@ function renderRow(grid, rowIndex, instant = false) {
     items.forEach((item) => rowEl.appendChild(item));
     insertRowSorted(grid, rowEl, rowIndex);
 
-    const ratios = items.map((item) => grid._ratios.get(item) || DEFAULT_RATIO);
+    const ratios = items.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
     applyRows(items, [{ start: 0, count: row.count, h: layout.h, ragged: row.ragged, fill: row.fill }], ratios,
-        grid._lastW, grid._gap, grid._border2);
+        stateOf(grid).lastW, stateOf(grid).gap, stateOf(grid).border2);
 
     items.forEach((item) => {
-        if (!grid._shownSet.has(item)) {
-            grid._shownSet.add(item);
-            grid._shownItems.push(item);
+        if (!stateOf(grid).shownSet.has(item)) {
+            stateOf(grid).shownSet.add(item);
+            stateOf(grid).shownItems.push(item);
         }
         prepareItemImage(item);
     });
-    grid._renderedRows.set(rowIndex, rowEl);
-    if (grid._queuedRows) grid._queuedRows.delete(rowIndex);
+    stateOf(grid).renderedRows.set(rowIndex, rowEl);
+    if (stateOf(grid).queuedRows) stateOf(grid).queuedRows.delete(rowIndex);
     revealItems(grid, items, instant);
 }
 
-/* 行容器按行号排序插入，保持 DOM 顺序 = 展示顺序；灯箱集合按 _planItems
+/* 行容器按行号排序插入，保持 DOM 顺序 = 展示顺序；灯箱集合按 planItems
    生成（含隐藏池中无 src 的卡片），不依赖行容器的 DOM 顺序（2026-10-31） */
 function insertRowSorted(grid, rowEl, index) {
     const rows = grid.querySelectorAll(':scope > .masonry-row');
@@ -480,7 +506,7 @@ function insertRowSorted(grid, rowEl, index) {
    AVIF→webp 兜底换源后触发的仍是首个 load，标记不会丢 */
 function prepareItemImage(item) {
     item.classList.remove('is-hidden');
-    const img = item._img || (item._img = item.querySelector('img.photo-img'));
+    const img = itemImage(item);
     if (!img) return;
     if (img.dataset.src && !img.src) {
         img.src = img.dataset.src;
@@ -492,7 +518,7 @@ function prepareItemImage(item) {
 /* 逐张淡入：同一行内 60ms 一张；跨行由渲染队列控制，不会多行同时建立。
    已渲染过的卡片（跨档重排复用）不再重播入场 */
 function revealItems(grid, items, instant) {
-    const gen = grid._gridGen || 0;
+    const gen = stateOf(grid).gridGen || 0;
     items.forEach((item, i) => {
         if (item.classList.contains('is-revealed')) return;
         if (instant || prefersReducedMotion()) {
@@ -500,11 +526,11 @@ function revealItems(grid, items, instant) {
             return;
         }
         setTimeout(() => {
-            if ((grid._gridGen || 0) !== gen || !item.isConnected) return;
+            if ((stateOf(grid).gridGen || 0) !== gen || !item.isConnected) return;
             requestAnimationFrame(() => {
-                if ((grid._gridGen || 0) !== gen || !item.isConnected) return;
+                if ((stateOf(grid).gridGen || 0) !== gen || !item.isConnected) return;
                 requestAnimationFrame(() => {
-                    if ((grid._gridGen || 0) !== gen || !item.isConnected) return;
+                    if ((stateOf(grid).gridGen || 0) !== gen || !item.isConnected) return;
                     item.classList.add('is-revealed');
                 });
             });
@@ -521,15 +547,15 @@ function gridFloat(grid, key, fallback) {
 /* 行内水平间距（缓存）：优先读行容器 columnGap；行容器尚未创建（首批）时读网格自身 rowGap——
    两者由同一条 CSS gap 声明驱动，避免行容器出现前回退到错误默认值导致行宽计算偏差 */
 function getRowGap(grid) {
-    if (grid._gap) return grid._gap;
+    if (stateOf(grid).gap) return stateOf(grid).gap;
     const rowEl = grid.querySelector('.masonry-row');
     let g = rowEl ? parseFloat(getComputedStyle(rowEl).columnGap) : 0;
     if (!g) g = parseFloat(getComputedStyle(grid).rowGap);
     // 只缓存真实读取值、不臆造兜底：CSS 恒声明 gap 0.5em，读取失败时按 0
     // 参与本次排布且不缓存（下次调用重读）——此前 8px 兜底与样式表脱钩、
     // 根字号/间距改动后行宽错档（2026-10-18）
-    grid._gap = g || 0;
-    return grid._gap;
+    stateOf(grid).gap = g || 0;
+    return stateOf(grid).gap;
 }
 
 /* 行基准档位判定（CSS 档位名 → 数值等级 0–3）：
@@ -539,17 +565,17 @@ function getRowGap(grid) {
    档位信号唯一源在样式表（_base.scss）：--layout-tier 基础档位、--layout-tier-exit
    为已越过的最高出口档位（520/788/1020 对应 sm/md/lg）；读取统一走
    breakpoints.readLayoutTiers(true)（保留 xs 档），JS 只读不持有阈值；
-   升档需 exitTier > grid._tier，降档随基础档位立即生效；返回档位是否变化。
+   升档需 exitTier > stateOf(grid).tier，降档随基础档位立即生效；返回档位是否变化。
    iPad Safari 旋转后 JS matchMedia/clientWidth 可能永久陈旧——这里不查询
    matchMedia，改由 orientationchange/screen.orientation 触发重排（见 initMasonryResize） */
 function updateTier(grid) {
     const { tier: baseTier, exit } = readLayoutTiers(true);
     let tier = baseTier;
-    if (grid._tier != null && tier > grid._tier && exit <= grid._tier) {
-        tier = grid._tier;
+    if (stateOf(grid).tier != null && tier > stateOf(grid).tier && exit <= stateOf(grid).tier) {
+        tier = stateOf(grid).tier;
     }
-    const changed = tier !== grid._tier;
-    grid._tier = tier;
+    const changed = tier !== stateOf(grid).tier;
+    stateOf(grid).tier = tier;
     return changed;
 }
 
@@ -569,7 +595,7 @@ function applyRows(items, rows, ratios, W, gap, border2) {
             const item = items[idx];
             if (!item) continue;
             // 缓存 img 引用（resize 逐帧调用时避免每项子树查询）
-            const img = item._img || (item._img = item.querySelector('img.photo-img'));
+            const img = itemImage(item);
             if (!img) continue;
             if (item.style.marginRight) item.style.marginRight = ''; // 清除任何残留的 inline margin（防止历史版本遗留导致行超宽换行）
             const imgW = rowCellWidth(row, k, remaining, ratios[idx], row.h, border2);
@@ -591,33 +617,33 @@ function getGridWidth(grid) {
 
 /* 卡片左右边框总宽（行宽计算需扣除，防止换行） */
 function getCardBorder(grid) {
-    if (grid._cardBorder) return grid._cardBorder;
+    if (stateOf(grid).cardBorder) return stateOf(grid).cardBorder;
     const card = grid.querySelector('.photo-card');
     if (!card) return 2;
     const style = getComputedStyle(card);
     const b = parseFloat(style.borderLeftWidth) || 0;
-    grid._cardBorder = b * 2;
-    return grid._cardBorder;
+    stateOf(grid).cardBorder = b * 2;
+    return stateOf(grid).cardBorder;
 }
 
 /* 卡片上下边框总高：绝对定位行的 top/整页高度必须包含它，
    否则每行少算 2px、行距随行号累积偏移（2026-10-31） */
 function getCardBorderV(grid) {
-    if (grid._cardBorderV) return grid._cardBorderV;
+    if (stateOf(grid).cardBorderV) return stateOf(grid).cardBorderV;
     const card = grid.querySelector('.photo-card');
     if (!card) return 0;
     const style = getComputedStyle(card);
     const top = parseFloat(style.borderTopWidth) || 0;
     const bottom = parseFloat(style.borderBottomWidth) || 0;
-    grid._cardBorderV = top + bottom;
-    return grid._cardBorderV;
+    stateOf(grid).cardBorderV = top + bottom;
+    return stateOf(grid).cardBorderV;
 }
 
 /* ===== 视口锚点：宽度变化/重排后保持视口内内容位置稳定 ===== */
 
 /* 记录当前视口内最上方已渲染作品及其视口偏移；无可见行时返回 null */
 function captureAnchor(grid) {
-    const items = grid._shownItems;
+    const items = stateOf(grid).shownItems;
     if (!items || items.length === 0) return null;
     const vh = window.innerHeight || document.documentElement.clientHeight;
     let best = null;
@@ -633,22 +659,22 @@ function captureAnchor(grid) {
 /* 按新行计划把锚点作品放回原视口偏移（虚拟化行是绝对定位，直接滚动补偿；
    跨档重排的视觉过渡由 rebuildForPlanChange 的 FLIP 负责） */
 function restoreAnchor(grid, anchor) {
-    if (!anchor || !anchor.item || !grid._planItems.includes(anchor.item)) return;
+    if (!anchor || !anchor.item || !stateOf(grid).planItems.includes(anchor.item)) return;
     // 网格顶部仍在视口内时不补偿：保留页头/筛选栏位置，避免 resize 后把页头滚出屏幕
     // （只有用户已滚进网格、视口内内容可能被上移时才做锚点回放）
     if (grid.getBoundingClientRect().top >= 0) return;
-    const idx = grid._planItems.indexOf(anchor.item);
+    const idx = stateOf(grid).planItems.indexOf(anchor.item);
     const rowIdx = rowIndexForItem(grid, idx);
     if (rowIdx < 0) return;
     const gridTop = grid.getBoundingClientRect().top + window.scrollY;
-    const target = gridTop + grid._rowLayout[rowIdx].top - anchor.top;
+    const target = gridTop + stateOf(grid).rowLayout[rowIdx].top - anchor.top;
     if (Math.abs(target - window.scrollY) >= 1) {
         window.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
     }
 }
 
 function rowIndexForItem(grid, idx) {
-    const plan = grid._plan || [];
+    const plan = stateOf(grid).plan || [];
     for (let i = 0; i < plan.length; i++) {
         const row = plan[i];
         if (idx >= row.start && idx < row.start + row.count) return i;
@@ -666,14 +692,14 @@ export function initMasonryResize() {
         let delayTimers = [];
         const relayoutAfterViewportChange = () => {
             const grid = getGrid();
-            if (!grid || !grid._plan) return;
+            if (!grid || !stateOf(grid).plan) return;
             scheduleRelayout(grid);
             // 旋转完成后 iPad Safari 不再派发 resize（且 JS matchMedia 评估可能
             // 陈旧）——延迟重判补上最终档位；档位本身由 CSS 变量提供
             delayTimers.forEach(clearTimeout);
             delayTimers = [300, 800].map((ms) => setTimeout(() => {
                 const g = getGrid();
-                if (g && g._plan) scheduleRelayout(g);
+                if (g && stateOf(g).plan) scheduleRelayout(g);
             }, ms));
         };
         window.addEventListener('resize', relayoutAfterViewportChange);
@@ -699,10 +725,10 @@ export function initMasonryResize() {
 
 /* rAF 节流：每帧最多重排一次 */
 function scheduleRelayout(grid) {
-    if (grid._rafPending) return;
-    grid._rafPending = true;
+    if (stateOf(grid).rafPending) return;
+    stateOf(grid).rafPending = true;
     requestAnimationFrame(() => {
-        grid._rafPending = false;
+        stateOf(grid).rafPending = false;
         relayout(grid);
     });
 }
@@ -710,15 +736,15 @@ function scheduleRelayout(grid) {
 /* 宽度变化：同档位只按新宽度重算行高与行容器 top（行成员冻结）；
    跨档位重新规划整组行并对视口内作品做 FLIP，锚点补偿滚动位置 */
 function relayout(grid) {
-    if (!grid || !grid._plan || !grid._rowLayout) return;
-    if (grid._restartPromise) return; // 筛选重启在即：按新集合统一重排，避免在旧集合上白算
+    if (!grid || !stateOf(grid).plan || !stateOf(grid).rowLayout) return;
+    if (stateOf(grid).restartPromise) return; // 筛选重启在即：按新集合统一重排，避免在旧集合上白算
 
     const W = getGridWidth(grid);
     const modeChanged = updateTier(grid);
     // 宽度与档位均未变（延迟重判/高度变化触发的大量幂等重排）：跳过全量
     // 样式写回；但视口高度可能已变（全屏/F11/拖窗口下边缘），仍需按新视口
     // 补新露出的行，不能直接 return
-    if (!modeChanged && grid._lastW === W) {
+    if (!modeChanged && stateOf(grid).lastW === W) {
         updateRowsOnScroll(grid);
         return;
     }
@@ -729,7 +755,7 @@ function relayout(grid) {
     }
 
     const anchor = captureAnchor(grid);
-    computeRowLayout(grid, grid._plan);
+    computeRowLayout(grid, stateOf(grid).plan);
     setGridHeight(grid);
     applyRenderedRows(grid);
     restoreAnchor(grid, anchor);
@@ -738,212 +764,38 @@ function relayout(grid) {
 
 /* 已渲染行按当前宽度缩放：行不变，只更新 top 与行内图片尺寸 */
 function applyRenderedRows(grid) {
-    grid._renderedRows.forEach((rowEl, rowIndex) => {
-        const row = grid._plan[rowIndex];
-        const layout = grid._rowLayout[rowIndex];
+    stateOf(grid).renderedRows.forEach((rowEl, rowIndex) => {
+        const row = stateOf(grid).plan[rowIndex];
+        const layout = stateOf(grid).rowLayout[rowIndex];
         if (!row || !layout) return;
         rowEl.style.top = layout.top + 'px';
         const items = Array.from(rowEl.children).filter((el) => el.classList.contains('masonry-item'));
-        const ratios = items.map((item) => grid._ratios.get(item) || DEFAULT_RATIO);
+        const ratios = items.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
         applyRows(items, [{ start: 0, count: row.count, h: layout.h, ragged: row.ragged, fill: row.fill }], ratios,
-            grid._lastW, grid._gap, grid._border2);
+            stateOf(grid).lastW, stateOf(grid).gap, stateOf(grid).border2);
     });
 }
 
 /* ===== 跨档位重排 FLIP ===== */
-/* 时长/缓动见 flip.js 的 FLIP_TRANSITION；同档位的冻结缩放保持实时无动画 */
+/* FLIP 几何/动画/临时行收尾见 masonry-flip.js；重建行计划由本模块编排
+   （rebuildForPlanChange 调用捕获 → 重建 → Invert/Play，2026-12-07 拆出） */
 
-/* 清除上一次未完成的 FLIP 残留（内联 transform/transition/transform-origin）——
-   残留会使 First 测量包含旧位移，导致新一轮动画起点错位 */
-function clearFlipStyles(items) {
-    items.forEach((item) => {
-        if (item.style.transform) item.style.transform = '';
-        if (item.style.transition) item.style.transition = '';
-        if (item.style.transformOrigin) item.style.transformOrigin = '';
+/* 清空行容器并按当前集合重建整组行计划（跨档重建与筛选重启共用）：
+   items 非空时替换筛选集合；resetRevealed 供筛选重启重置入场标记。
+   调用方负责代次递增、FLIP 捕获与重建后的渲染/锚点步骤 */
+function rebuildPlanState(grid, { items = null, resetRevealed = false } = {}) {
+    clearRenderQueue(grid);
+    flattenRows(grid);
+    grid.querySelectorAll('.masonry-item').forEach((item) => {
+        item.classList.add('is-hidden');
+        if (resetRevealed) item.classList.remove('is-revealed');
     });
-}
-
-/* 捕获重建前的整组行计划几何：进入视口的新卡片没有 DOM 旧矩形，
-   按旧计划算出它们的旧位置/尺寸，FLIP 才能从原布局位置移入而非浮现 */
-function capturePlanGeometry(grid) {
-    const rect = grid.getBoundingClientRect();
-    return {
-        plan: grid._plan,
-        layout: grid._rowLayout,
-        items: grid._planItems,
-        ratios: grid._ratios,
-        W: grid._lastW,
-        gap: grid._gap,
-        border2: grid._border2,
-        borderV: grid._borderV,
-        gridLeft: rect.left,
-        gridTopDoc: rect.top + window.scrollY,
-        scrollY: window.scrollY
-    };
-}
-
-/* 按旧行计划计算某张作品在重建前的视口矩形（宽度分配与 applyRows 共用
-   rowCellWidth，避免两套取整口径让 FLIP 起点与真实布局错位） */
-function itemRectInPlan(geom, item) {
-    if (!geom || !geom.plan || !geom.layout) return null;
-    const idx = geom.items.indexOf(item);
-    if (idx < 0) return null;
-    let rowIdx = -1;
-    for (let i = 0; i < geom.plan.length; i++) {
-        const row = geom.plan[i];
-        if (idx >= row.start && idx < row.start + row.count) {
-            rowIdx = i;
-            break;
-        }
-    }
-    if (rowIdx < 0) return null;
-    const row = geom.plan[rowIdx];
-    const entry = geom.layout[rowIdx];
-    if (!entry) return null;
-    const top = geom.gridTopDoc + entry.top - geom.scrollY;
-    let x = geom.gridLeft;
-    let remaining = geom.W;
-    for (let k = 0; k < row.count; k++) {
-        const gi = row.start + k;
-        const ratio = geom.ratios.get(geom.items[gi]) || DEFAULT_RATIO;
-        const imgW = rowCellWidth(row, k, remaining, ratio, entry.h, geom.border2);
-        if (!rowCellAbsorbs(row, k)) {
-            remaining -= (imgW + geom.border2) + geom.gap;
-        }
-        const cardW = imgW + geom.border2;
-        if (gi === idx) {
-            return { left: x, top, width: cardW, height: entry.h + geom.borderV };
-        }
-        x += cardW + geom.gap;
-    }
-    return null;
-}
-
-/* 记录重排前视口内已渲染作品的旧矩形（减弱动态时返回 null）。
-   只取视口内：重排后只有视口行会被重建（按窗口渲染），屏外卡片重排后不可见；
-   重建前未渲染、重排后新进入视口的卡片没有旧矩形，直接出现（不从屏外飞入） */
-function captureFlipRects(grid) {
-    if (prefersReducedMotion() || !grid._shownItems.length) return null;
-    clearFlipStyles(grid._shownItems);
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const items = [];
-    const rects = [];
-    grid._shownItems.forEach((item) => {
-        if (!item.isConnected || item.classList.contains('is-hidden')) return;
-        const r = item.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) return;
-        items.push(item);
-        rects.push(r);
-    });
-    return items.length ? { items, rects } : null;
-}
-
-/* FLIP 收尾：transform 过渡结束后清内联 transition 与 transform-origin
-   （transform 已在 Play 时清空）；监听只挂网格一次（事件冒泡，目标为作品项）。
-   不监听 transitioncancel：旧过渡被下一轮 FLIP 取消后，其 cancel 事件会在新
-   过渡起播之后才派发，按「当前仍有 transform 过渡」判断会误清新过渡；改用
-   flipRebuild 起播后的 FLIP_DURATION+50ms 兜底定时器（见下） */
-function bindFlipCleanup(grid) {
-    if (grid._flipCleanupBound) return;
-    grid._flipCleanupBound = true;
-    const cleanup = (e) => {
-        if (e.propertyName !== 'transform') return;
-        const item = e.target;
-        if (!item.classList || !item.classList.contains('masonry-item')) return;
-        if (!(item.style.transition || '').includes('transform')) return;
-        item.style.transition = '';
-        item.style.transformOrigin = '';
-    };
-    grid.addEventListener('transitionend', cleanup);
-}
-
-/* 对重建后的可见作品执行 FLIP：Last 测量 → Invert 回旧位 → Play 过渡到新位。
-   重建后未渲染（is-hidden）或被新视口排除的作品跳过 */
-function flipRebuild(grid, flip) {
-    // 两趟循环：先量测全部 Last，再统一写 Invert——逐项 read→write 交错会让
-    // 每次量测先冲掉上一项写入的样式、逐项重复样式计算（2026-11-09）
-    const moves = [];
-    flip.items.forEach((item, i) => {
-        if (!item.isConnected || item.classList.contains('is-hidden')) return;
-        const f = flip.rects[i];
-        const l = item.getBoundingClientRect();
-        if (l.width <= 0 || l.height <= 0) return;
-        const dx = f.left - l.left;
-        const dy = f.top - l.top;
-        const sx = f.width / l.width;
-        const sy = f.height / l.height;
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 &&
-            Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001) return;
-        moves.push({ item, dx, dy, sx, sy });
-    });
-    if (!moves.length) return;
-    moves.forEach(({ item, dx, dy, sx, sy }) => {
-        item.style.transition = 'none';
-        item.style.transformOrigin = 'top left';
-        item.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    });
-    // 强制回流：单次布局读取即提交全部 Invert 起点（同一任务内完成换位与起播）
-    void moves[0].item.offsetHeight;
-    moves.forEach(({ item }) => {
-        item.style.transition = FLIP_TRANSITION;
-        item.style.transform = '';
-    });
-    bindFlipCleanup(grid);
-    // 中断/取消兜底：不依赖 transitioncancel（旧事件会误伤新过渡），
-    // 起播后 FLIP_DURATION + 50ms 清理仍在 transform 过渡的内联样式；
-    // 新一轮 FLIP 会先作废旧定时器
-    clearTimeout(grid._flipCleanupTimer);
-    grid._flipCleanupTimer = setTimeout(() => {
-        grid._flipCleanupTimer = null;
-        moves.forEach(({ item }) => {
-            if (!(item.style.transition || '').includes('transform')) return;
-            item.style.transition = '';
-            item.style.transformOrigin = '';
-        });
-    }, FLIP_DURATION + 50);
-}
-
-/* 跨档重排后，重建前可见、重建后落入视口外的作品：临时渲染其新行并参与
-   FLIP（滑出视口），动画结束后收回隐藏池；期间若滚入视口则保留。
-   避免卡片在视口边缘瞬消（2026-10-31） */
-function scheduleTransientRelease(grid, rowIndices) {
-    if (!rowIndices.length) return;
-    clearTransientRelease(grid);
-    grid._transientReleaseTimer = setTimeout(() => {
-        grid._transientReleaseTimer = null;
-        if (!grid.isConnected || grid !== document.getElementById('masonry-grid')) return;
-        const range = viewportRowRange(grid);
-        rowIndices.forEach((rowIdx) => {
-            if (range && rowIdx >= range.start && rowIdx < range.end) return; // 期间滚入视口：保留
-            const rowEl = grid._renderedRows.get(rowIdx);
-            if (!rowEl) return;
-            rowEl.querySelectorAll('.masonry-item').forEach((item) => {
-                item.classList.add('is-hidden');
-                item.style.transition = '';
-                item.style.transform = '';
-                item.style.transformOrigin = '';
-                grid._shownSet.delete(item);
-                const pos = grid._shownItems.indexOf(item);
-                if (pos >= 0) grid._shownItems.splice(pos, 1);
-            });
-            // 卡片必须放回网格隐藏池（与 flattenRows 同款顺序插入）——只删行容器会
-            // 把卡片一起从 DOM 摘掉，后续筛选 querySelectorAll 会漏掉这些照片
-            const firstStray = grid.querySelector(':scope > .masonry-item');
-            while (rowEl.firstChild) {
-                if (firstStray) grid.insertBefore(rowEl.firstChild, firstStray);
-                else grid.appendChild(rowEl.firstChild);
-            }
-            rowEl.remove();
-            grid._renderedRows.delete(rowIdx);
-        });
-    }, FLIP_DURATION + 100);
-}
-
-function clearTransientRelease(grid) {
-    if (grid._transientReleaseTimer) {
-        clearTimeout(grid._transientReleaseTimer);
-        grid._transientReleaseTimer = null;
-    }
+    stateOf(grid).renderedRows.clear();
+    stateOf(grid).shownItems = [];
+    stateOf(grid).shownSet = new Set();
+    if (items) stateOf(grid).planItems = items;
+    stateOf(grid).plan = buildPlan(grid);
+    setGridHeight(grid);
 }
 
 /* 行计划整体重建（跨档位 / 比例校正）：拆行回到隐藏池、重新规划、按当前视口窗口渲染。
@@ -951,22 +803,15 @@ function clearTransientRelease(grid) {
    重建前后对视口内可见作品做 FLIP（滑出视口的作品临时保留）；新进入视口的
    作品按旧行计划矩形参与 FLIP，从原布局位置移入而不是浮现；锚点滚动补偿保留 */
 function rebuildForPlanChange(grid) {
-    if (grid._restartPromise) return; // 筛选重启会按更新后的比例重建，无需插队
+    if (stateOf(grid).restartPromise) return; // 筛选重启会按更新后的比例重建，无需插队
     clearTransientRelease(grid); // 上一轮临时行收尾作废（不能误删重建后的新行）
     // 旧行计划几何 + 旧视口矩形都快照后再重建：前者供新进入视口的卡片
     // 反推旧位置，后者供重建前可见卡片 FLIP；两者都基于清理后的布局位置
     const geom = capturePlanGeometry(grid);
     const flip = captureFlipRects(grid);
     const anchor = captureAnchor(grid);
-    grid._gridGen = (grid._gridGen || 0) + 1; // 作废旧批次的淡入计时器
-    clearRenderQueue(grid);
-    flattenRows(grid);
-    grid.querySelectorAll('.masonry-item').forEach((item) => item.classList.add('is-hidden'));
-    grid._renderedRows.clear();
-    grid._shownItems = [];
-    grid._shownSet = new Set();
-    grid._plan = buildPlan(grid);
-    setGridHeight(grid);
+    stateOf(grid).gridGen = (stateOf(grid).gridGen || 0) + 1; // 作废旧批次的淡入计时器
+    rebuildPlanState(grid);
     restoreAnchor(grid, anchor);
     // 重建后按视口补行（instant：不让已看过的照片再淡一次），再交回滚动补载
     renderVisibleRows(grid, true);
@@ -975,8 +820,8 @@ function rebuildForPlanChange(grid) {
         // 重建前可见、重建后落入视口外的作品：临时渲染其新行参与 FLIP
         const leavingRows = new Set();
         flip.items.forEach((item) => {
-            if (grid._shownSet.has(item)) return; // 新视口行已渲染（含留在视口内的 FLIP 项）
-            const idx = grid._planItems.indexOf(item);
+            if (stateOf(grid).shownSet.has(item)) return; // 新视口行已渲染（含留在视口内的 FLIP 项）
+            const idx = stateOf(grid).planItems.indexOf(item);
             if (idx < 0) return;
             const rowIdx = rowIndexForItem(grid, idx);
             if (rowIdx >= 0) leavingRows.add(rowIdx);
@@ -988,10 +833,10 @@ function rebuildForPlanChange(grid) {
         const range = viewportRowRange(grid);
         if (range) {
             for (let r = range.start; r < range.end; r++) {
-                const row = grid._plan[r];
+                const row = stateOf(grid).plan[r];
                 if (!row) continue;
                 for (let k = row.start; k < row.start + row.count; k++) {
-                    const item = grid._planItems[k];
+                    const item = stateOf(grid).planItems[k];
                     if (!item || oldVisible.has(item) || item.classList.contains('is-hidden')) continue;
                     const oldRect = itemRectInPlan(geom, item);
                     if (!oldRect) continue;
@@ -1001,12 +846,12 @@ function rebuildForPlanChange(grid) {
             }
         }
         flipRebuild(grid, flip);
-        scheduleTransientRelease(grid, transient);
+        scheduleTransientRelease(grid, transient, viewportRowRange);
     }
     updateRowsOnScroll(grid);
 }
 
-/* ===== 筛选模式（全部作品页 / 列表页筛选） ===== */
+/* ===== 行容器拍平（行计划重建 / 筛选重启共用） ===== */
 
 /* 将行容器拍平：所有作品（含隐藏的）回到网格直属子级——
    后续重建只重排当前集合，隐藏项必须留在 DOM 里供再次筛选/重置。
@@ -1023,99 +868,20 @@ function flattenRows(grid) {
     });
 }
 
-/* 取消尚未执行的筛选重启：清定时器并收尾（清 grid._restartPromise、释放等待者）。
-   SPA 换页 / 连点筛选时旧重启不再执行；等待者会改等新一次重启 */
-function cancelPendingRestart() {
-    if (restartFadeTimer) {
-        clearTimeout(restartFadeTimer);
-        restartFadeTimer = null;
-    }
-    if (restartFadeFinish) {
-        const finish = restartFadeFinish;
-        restartFadeFinish = null;
-        finish();
-    }
-}
-
-/* 筛选切换 / 清空筛选：按给定作品集合重建行计划与整页高度。
-   入口立即递增 gen，120ms 窗口内的旧滚动/深链不会按旧集合渲染；
-   grid._restartPromise 供 ?p= 深链等待筛选结果稳定。
-   重启前旧集合整体快速淡出（0.12s）：与新窗口内容衔接、替代瞬间消失；
-   连点筛选时旧定时器作废（网格保持淡出态直至最后一次切换执行） */
-export function restartMasonryGrid(grid, items) {
-    if (!grid || !grid._planItems) return;
-
-    cancelPendingRestart(); // 连点筛选：旧重启作废，旧等待者释放后改等新 promise
-    clearRenderQueue(grid); // 旧集合的逐行队列立即停止，等新计划重新入队
-    grid._gridGen = (grid._gridGen || 0) + 1; // 入口即作废 120ms 窗口内的旧批次
-
-    let resolveDone;
-    const done = new Promise((resolve) => { resolveDone = resolve; });
-    const finish = () => {
-        if (grid._restartPromise === done) grid._restartPromise = null;
-        if (restartFadeFinish === finish) restartFadeFinish = null;
-        resolveDone();
-    };
-    grid._restartPromise = done;
-    restartFadeFinish = finish;
-
-    const run = () => {
-        restartFadeTimer = null;
-        restartFadeFinish = null;
-        grid.style.transition = '';
-        grid.style.opacity = '';
-        if (!grid.isConnected) { finish(); return; } // SPA 已换页：不再操作旧网格
-        restartGrid(grid, items);
-        finish();
-    };
-    grid.style.transition = 'opacity 0.12s ease';
-    grid.style.opacity = '0.4';
-    restartFadeTimer = setTimeout(run, 120);
-}
-
-function restartGrid(grid, items) {
-    clearTransientRelease(grid); // 上一轮跨档临时行的收尾定时器作废
-    grid._gridGen = (grid._gridGen || 0) + 1; // 作废在途的旧批次淡入
-    clearRenderQueue(grid);
-    flattenRows(grid);
-    const allItems = Array.from(grid.querySelectorAll('.masonry-item'));
-    clearFlipStyles(allItems); // 在途 FLIP 的内联残留不带入筛选后的布局
-    allItems.forEach((item) => {
-        item.classList.add('is-hidden');
-        item.classList.remove('is-revealed');
-    });
-
-    grid._shownItems = [];
-    grid._shownSet = new Set();
-    grid._renderedRows.clear();
-    grid._planItems = items;
-    grid._windowPaused = false;
-    grid._plan = buildPlan(grid);
-    setGridHeight(grid);
-
-    // 筛选结果更短时滚出网格底部：回退到能看到网格末尾的位置
-    const gridBottom = grid.getBoundingClientRect().top + window.scrollY + grid._planHeight;
-    if (gridBottom < window.scrollY) {
-        window.scrollTo({ top: Math.max(0, gridBottom - window.innerHeight + 160), behavior: 'auto' });
-    }
-    revealInitialRows(grid);
-    updateRowsOnScroll(grid);
-}
-
 /* 深层 ?p= 恢复：把目标作品所在行直接渲染进 DOM（instant），
    由调用方滚入视口后打开灯箱。目标不在当前筛选集合时静默返回。
    同步渲染 + 等待筛选重启稳定，无需再按行逐步揭示 */
 export async function revealUpToItem(grid, item) {
-    if (!grid || !item || !grid._planItems) return;
+    if (!grid || !item || !stateOf(grid).planItems) return;
     // 等待筛选重启稳定（重启期间 plan/行号会变）；此前的 for(attempt<3)
     // 每条路径都 return，重试语义并不存在，直接顺序执行即可
-    while (grid._restartPromise) {
-        await grid._restartPromise;
+    while (stateOf(grid).restartPromise) {
+        await stateOf(grid).restartPromise;
         if (grid !== document.getElementById('masonry-grid')) return;
     }
     if (grid !== document.getElementById('masonry-grid')) return;
-    if (!grid._planItems.includes(item)) return;
-    const idx = grid._planItems.indexOf(item);
+    if (!stateOf(grid).planItems.includes(item)) return;
+    const idx = stateOf(grid).planItems.indexOf(item);
     const rowIdx = rowIndexForItem(grid, idx);
     if (rowIdx < 0) return;
     renderRow(grid, rowIdx, true);

@@ -111,20 +111,20 @@ url = "https://example.com/source"
 ## 页面结构
 
 ### 1. 首页 `/`
-- **全屏轮播**（`.carousel`，高度 `calc(100vh - 4.5em)`、宽度充满页面）：按展示顺序取前 `carouselCount` 张 `featured=true` 照片（分片拼接顺序，手动调序优先）（模板默认 12，站点当前 6）；`object-fit: cover` 居中适当裁剪、无白边；自动播放 5s/张（`params.carouselInterval`，默认 5000ms）+ 左右箭头 + 圆点；**鼠标悬停不再暂停**（仅键盘聚焦圆点暂停）；轮播仅作展示，点击照片不打开灯箱（2026-11-01 用户裁定）
+- **全屏轮播**（`.carousel`，高度 `100vh`、宽度充满页面；导航高度统一由 `--header-h` 提供）：按展示顺序取前 `carouselCount` 张 `featured=true` 照片（分片拼接顺序，手动调序优先）（模板默认 12，站点当前 6）；`object-fit: cover` 居中适当裁剪、无白边；自动播放 5s/张（`params.carouselInterval`，默认 5000ms）+ 左右箭头 + 圆点；**鼠标悬停不再暂停**（仅键盘聚焦圆点暂停）；轮播仅作展示，点击照片不打开灯箱（2026-11-01 用户裁定）
 - **轮播响应式图片**：`[params.imageSizes].carouselWidths`（默认 640/960/1280/1920）生成 `srcset` + `sizes=100vw`；首图 eager/fetchpriority 与 hero-preload 的 `imagesrcset` 同候选；其余 `data-src`/`data-srcset` 按需加载，左右邻居在 `requestIdleCallback` 空闲预取（1.5s 兜底），首屏不再同时拉 3 张 1920 图；AVIF 兜底同时改写 `srcset`
 - 标题与副标题悬浮在轮播图左下角（`.carousel-overlay`，底部渐变压暗保证可读）
 - **顶部导航栏透明**：滚动 ≤10px 时 header 背景透明；下拉后（`.is-scrolled`）显示 `--color-nav-bg` 背景 + 毛玻璃 + 底边框
 - **分类卡片网格**（`categories-grid`）位于轮播图下方、下拉后可见：滚动进入视口时交错渐入（60ms/张）
 - 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（叠字样式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
-- **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距使用固定标尺（标题 `--size-lead`、张数 `--size-small`、内边距 `xxl/lg/sm`），不随卡片宽度缩放
-- **首页分类/系列区块卡片上限**：宽屏（>1000）只显示前 3 张、中屏（769–1000）前 4 张、窄屏（≤768）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML，无 JS 依赖、同时移出 Tab 序与读屏；选择器只作用于 `.home-section`，目录页同用 `.grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
+- **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距为流体排版——500px 以下取瀑布流悬停信息下限（标题 `--size-small`、张数 `--size-meta`、内边距 `space-xl/sm/xs`），1000px 以上取分类卡原宽屏上限（`--size-lead/small`、`space-xxl/lg/sm`），中间按视口线性过渡
+- **首页分类/系列区块卡片上限**：宽屏（>1000，3 列）只显示前 3 张、两列区间（501–1000）前 4 张、单列区间（≤500）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML，无 JS 依赖、同时移出 Tab 序与读屏；选择器只作用于 `.home-section`，目录页同用 `.grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
 
 ### 2. 歸檔 `/archives/` 及分类页 `/scenery/` 等
 - 瀑布流照片展示
 - 组照封面与内页一律作为普通卡片展示（不渲染系列图标/徽章），点击触发 Lightbox；系列入口由导航与系列页承担
-- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `page-others.html`）复用首页/目录页同款卡片：同一 `.grid`（1/2/3 列）、3:2 封面、标题/张数/圆形描边带尾箭头与内边距完全一致，封面按 `imageSizes.category`（1000）取图；换列 FLIP 与滞回由 `cards-flip.js` 统一接管（档位只读 `--layout-tier`/`--layout-tier-exit`，并监听 `orientationchange`），不再使用独立的 4 列/2 列小卡网格
+- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `page-others.html`）复用首页/目录页同款卡片：同一 `.grid`（1/2/2/3 列）、3:2 封面、标题/张数/圆形描边带尾箭头与内边距完全一致，封面按 `imageSizes.category`（1000）取图；换列 FLIP 与滞回由 `cards-flip.js` 统一接管（档位只读 `--layout-tier`/`--layout-tier-exit`，并监听 `orientationchange`），不再使用独立的 4 列/2 列小卡网格
 - **面包屑已移除**（全站）
 
 ### 2.5 归档页筛选（仅 `/archives/`）
@@ -144,9 +144,9 @@ url = "https://example.com/source"
 
 ### 3.5 拍攝日誌 `/journal/` 及 `/journal/{slug}/`
 - **列表頁**：`/journal/` 為按年份分組的歸檔列表（標題「日誌」，參考博客歸檔頁：行首小圓點 + 標題 + 右側 MM.DD 日期（月/日零填充、等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖，直接顯示，不做滾動入場），頂欄「日誌」直接進入；不再有總覽、標籤、歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
-- **文章頁**：42em 居中單欄閱讀；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 2em / h2 1.8em / h3 1.6em / h4 1.4em；正文行高 2、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img
+- **文章頁**：正文 42em 居中單欄；左右留白 = 42 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1），布局寬 ≈74.09em；可用寬度不足時留白按寬度收縮、最小 1em；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 `--size-heading-secondary`（2.0736em）/ h2 `--size-heading-sub`（1.728em）/ h3 `--size-heading-tertiary`（1.44em）/ h4 `--size-lead`（1.2em）；正文行高 `--leading-reading`（2）、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img
 - **標籤**：標籤 taxonomy、標籤目錄、term 頁、文章/列表標籤全部移除
-- **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` 等）；`content/journal/archives/` 與 `content/journal/tags/` 僅留草稿空殼；樣式單源 `pages/_journal.scss`
+- **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` 等）；樣式單源 `pages/_journal.scss`
 
 ### 4. 足迹 `/footprint/` 及地区页 `/footprint/{slug}/`
 - **足迹世界地图**：自绘 SVG 等距圆柱投影（零外部库/瓦片），视图 = 照片点迹 ∪ **有照片省份的完整包围盒**（省份完整可见；海外国家不并入包围盒）；**省份/国家为独立填充区块**（高精度省/国填充 + 描边；高精度区块用单层深色实色，边缘即高精度轮廓；低精度陆地填充与描边在省/国区域内由 mask 挖掉、区域外保留低精度海岸线，两套线在边界处直接衔接，无缺口；海外国家主岛（跨度 >2° 且落在国界 bbox 内）的低精度填充与描边整条隐藏，由高精度国界提供轮廓；实心小岛保留填充和描边，长条/退化 sliver 整条不绘制（保留小岛轮廓、消除东海的细直线闭合轮廓）；悬停/聚焦提亮、点击跳转地点详情页；无照片地区 pointer-events none）；全部照片坐标形成**点迹**（光环为 `--color-accent` 径向渐变辉光 + 核心两层、纯展示）；鼠标/触控笔悬停与键盘聚焦显示弹层（地名/张数/年份跨度），**触屏不显示弹层、点按直接跳转地点详情页**（footprint-tooltip.js 按 pointerType 判定）；区块须声明 `cursor: pointer`（iOS 只向可交互或 cursor:pointer 元素派发 click）；陆地/省界/国家几何静态数据 + 同源 fetch 记忆化（失败降级为网格+点迹）；IntersectionObserver 懒加载（rootMargin 600px）；`prefers-reduced-motion` 完整降级；带边框圆角框架（内容裁剪到 viewBox，区块宽度与导航栏一致）
@@ -162,7 +162,7 @@ url = "https://example.com/source"
 - **SVG 图标统一管理**：所有 SVG 图标必须定义在 `data/svg.toml` 中，模板通过 `{{ $.Site.Data.svg.xxx | safeHTML }}` 引用，**严禁在 HTML 模板中直接硬编码 `<svg>` 标签**
 - 新增图标时先在 `svg.toml` 添加定义（含 `xmlns`、`viewBox` 等完整属性），再在模板中引用
 - **共享数据管线用 partial**：`utils/photo-sorted.html`（展示顺序）、`utils/location-registry.html`（地点注册表）、`utils/camera-name.html`（机身商用名映射）——新模板不得重复实现
-- **页面骨架单源**：页面头与空状态骨架用 `components/page-header.html`（全站照片栏目）、`journal/list-head.html`（日誌列表类页面）、`components/empty-state.html`（2026-10-18 自 13 处复制收敛；日誌页头 2026-12-06 收敛），新页面不得复制骨架；`page-header` 的标题/描述/计数居中，标题字号/字重与日志页一致（2em / 600），描述（分类/系列诗句）与计数统一为 LXGW（`--font-meta`）+ `--size-small` + `--color-text-muted`，底边线按 78em 容器内容宽（约 76em）；页头纵向节奏与日志页统一：顶部 φ × 2em、底部 2em、分隔线到内容 φ × 2em，照片页与日志页标题顶部队齐；正文内容底边距为 φ × 2em，加页脚 `margin-top` 2em 后页尾为 φ² × 2em，内容顶 : 页尾 ≈ 1 : φ
+- **页面骨架单源**：页面头与空状态骨架用 `components/page-header.html`（全站照片栏目）、`journal/list-head.html`（日誌列表类页面）、`components/empty-state.html`（2026-10-18 自 13 处复制收敛；日誌页头 2026-12-06 收敛），新页面不得复制骨架；`page-header` 的标题/描述/计数居中，标题字号/字重与日志页一致（`--size-heading-secondary` / 600），描述（分类/系列诗句）与计数统一为 LXGW（`--font-meta`）+ `--size-small` + `--color-text-muted`，底边线按容器内容宽（74.088em 外宽 - 左右各 1em ≈72.088em）；页头纵向节奏与日志页统一：顶部 φ × `--space-xxl`、底部 `--space-xxl`、分隔线到内容 φ × `--space-xxl`，照片页与日志页标题顶部队齐；正文内容底边距为 φ × `--space-xxl`，加页脚 `margin-top` `--space-xxl` 后页尾为 φ² × `--space-xxl`，内容顶 : 页尾 ≈ 1 : φ
 - **灯箱壳分块**：`lightbox-shell.html` 只保留容器骨架（图片区/面板底栏/箭头/缩略图条/气泡容器），顶栏、地点日期+EXIF、图像分析、觀鳥圖鑑拆为 `components/lightbox-{topbar,meta-exif,analysis,bird}.html`；区块开关 `lbCfg` 与鸟种注册表经 dict 传入分块
 - **瀑布流网格单源**：照片网格标记与卡片循环统一由 `components/masonry-grid.html` 渲染；日誌列表统一由 `journal/archive-list.html` 渲染，新列表页不得复制骨架
 - 页面注入 JSON 数据用 `<script type="application/json">` + `jsonify | safeJS`（Hugo 会把 script 内容转义成带引号字符串，漏 safeJS 会导致 JSON.parse 得到字符串）
@@ -172,15 +172,20 @@ url = "https://example.com/source"
 
 ## JS 模块
 
+- DOM 元素不承载模块状态：跨模块用导入 API / CustomEvent，模块内状态用 WeakMap / WeakSet（网格、图片就绪标记、辉光层、背景层、图表骨架/补间缓存等）；不再挂 `_xxx` 下划线属性
+
 | 文件 | 功能 |
 |---|---|
 | `main.js` | 入口，DOMContentLoaded 统一初始化；全局模块只跑一次，页面模块按入口按需加载 |
 | `entry-loader.js` | 页面级入口按需加载：读 `#js-entry-urls` 的指纹 URL、注入脚本、失败可重试 |
 | `entries/*.js` | 按页/按需入口（list/home/map/about/lightbox，以及灯箱内按需的 lightbox-analysis/lightbox-bird）：打包对应模块并注册到 `window.__MimoEntries` |
 | `lightbox-boot.js` | 灯箱懒启动：首次点击/`?p=` 深链时并行加载灯箱样式、fetch 骨架页、加载灯箱入口并重放点击；失败重试 |
-| `lightbox-bridge.js` | SPA 导航关闭灯箱的薄桥（避免静态 import 把灯箱入口拉回核心 bundle；关闭函数经 window 注册——核心与灯箱入口各自打包本模块，模块级变量互不相通） |
+| `lightbox-bridge.js` | SPA 导航关闭灯箱的薄桥：经 window 派发 `pf:lightbox-close` CustomEvent，灯箱入口监听；跨 bundle 且不占用全局属性 |
 | `gallery-filter-params.js` | 筛选 URL 参数键单源（核心 bundle 与 list 入口共用） |
-| `masonry.js` | 网格引擎：整组行计划与完整页面高度、首屏可见窗口 + 下拉逐行补载（刷新恢复只揭示视口行、所有补行走串行队列一次建立一行、已渲染行保留）、自然行高布局（数学部分见 `masonry-layout.js`）、档位判定（CSS `--layout-tier`/`--layout-tier-exit` 单源 + 高度变化补行）、resize 重排（同档缩放 / 跨档 FLIP + 锚点补偿）、筛选重启（`restartMasonryGrid`）、`?p=` 深链直接渲染目标行、缺宽高照片 load 后按自然比例自愈 |
+| `masonry.js` | 网格引擎：整组行计划与完整页面高度、首屏可见窗口 + 下拉逐行补载（刷新恢复只揭示视口行、所有补行走串行队列一次建立一行、已渲染行保留）、自然行高布局（数学部分见 `masonry-layout.js`）、档位判定（CSS `--layout-tier`/`--layout-tier-exit` 单源 + 高度变化补行）、resize 重排（同档缩放 + 锚点补偿）、`?p=` 深链直接渲染目标行、缺宽高照片 load 后按自然比例自愈；跨档 FLIP 见 `masonry-flip.js`，筛选重启见 `masonry-filter.js`，网格状态单源见 `masonry-state.js` |
+| `masonry-flip.js` | 跨档位重排 FLIP：旧行计划几何/视口矩形捕获、Invert/Play、内联样式清理、滑出视口的临时行延迟收回；不反向 import masonry.js |
+| `masonry-filter.js` | 筛选切换/清空重启：120ms 淡出衔接、连点作废旧重启、`restartPromise` 供 `?p=` 深链等待；行计划重建经注入的 `rebuildPlanState` 完成 |
+| `masonry-state.js` | 瀑布流网格状态单源：WeakMap（全局 Symbol 在 list/lightbox 入口间共享）保存行计划、渲染队列、档位与筛选重启等；外部模块经 `getPlanItems` / `getGridGen` / `getRestartPromise` / `getOriginalOrder` 读取 |
 | `masonry-layout.js` | 瀑布流排版纯函数（零 DOM）：`rowHeight`/`getTargetRowHeight`/`partitionRows`/`shouldFillLastRow`/`planRowHeight`/`rowCellAbsorbs`/`rowCellWidth`/`isSquareRatio` |
 | `gallery-filter.js` | 全部作品筛选：四组胶囊、URL 同步（pushState）、按窗口重启 |
 | `footprint-map.js` | 足迹世界地图：等距圆柱投影、省/国区块、点迹/弹层/懒加载；三份几何数据并行拉取、失败分别降级 |
@@ -188,9 +193,10 @@ url = "https://example.com/source"
 | `footprint-geometry.js` | 地图投影/包围盒等几何工具 |
 | `footprint-tooltip.js` | 地图弹层（pointerType 门控） |
 | `lightbox.js` | 灯箱入口、全局点击委托与分析面板编排 |
-| `lightbox-switch.js` | 灯箱打开/切图/关闭状态机与滑入滑出管线（监听/定时器经 `lightbox-lifecycle` 命名组注册，begin() 换代清理） |
+| `lightbox-switch.js` | 灯箱打开/切图/关闭状态机与滑入滑出管线（监听/定时器经 `lightbox-lifecycle` 命名组注册，begin() 换代清理）；主图展示源见 `lightbox-display-src.js` |
+| `lightbox-display-src.js` | 主图展示源：窄屏降档、断点升级（只升不降）与 AVIF 兜底回退；与切图共享 lifecycle，升级组随 open/close 换代作废 |
 | `lightbox-lifecycle.js` | 灯箱异步生命周期：AbortController + epoch 统一登记监听/定时器、按组清理与代次校验 |
-| `lightbox-zoom.js` | 首开/关闭缩放 FLIP |
+| `lightbox-open-zoom.js` | 首开/关闭 FLIP 缩放浮现（与 `lightbox-magnify.js` 的主图放大区分） |
 | `lightbox-glow.js` | 辉光层创建/就绪/淡入/剪枝 |
 | `lightbox-backdrop.js` | 毛玻璃背景层 |
 | `lightbox-collection.js` | 作品收集（按行计划覆盖当前页面全部照片，含未渲染卡片）与邻居预载缓存 |
@@ -209,6 +215,7 @@ url = "https://example.com/source"
 | `lightbox-analysis-help.js` | 图表说明气泡：问号按钮开合、fixed 定位与视口钳制、滚动/resize 跟随、Esc 与外部点击收起 |
 | `lightbox-panel-comp.js` | 灯箱详情区收起居中补偿（图像分析与觀鳥圖鑑共用：冻结 is-fit、transform 下滑、翻转残余补偿） |
 | `lightbox-bird.js` | 觀鳥圖鑑（独立 entry，首次遇到鸟种照片才加载）：species 查表填充分类/分布/棲息/習性/資料來源、缺资料空状态、默认收起与开合、抽屉刷新 |
+| `lightbox-journal-refs.js` | 日誌引用列表：按照片 slug 从构建期反查表取全部引用文章，详情栏末尾折叠区展示小圆点/标题/日期链接；默认收起、开合状态跨切图保持、关闭复位，收起补偿与圖鑑共用 |
 | `lazy-load.js` | 图片懒加载（data-src 模式） |
 | `header-scroll.js` | 滚动时 header 背景切换 |
 | `mobile-nav.js` | 移动端导航：汉堡菜单切换 |
@@ -305,8 +312,9 @@ url = "https://example.com/source"
     footerFont = "..."
     metaFont = "..."
     # 基础字号：唯一开放配置的字号项；注入 --base-font-size，由 _base.scss 的 html font-size 消费
-    # 其余档位按固定倍率定义在 _base.scss 的 --size-*（H1 2.5 / H2 2 / H3 1.5 / lead 1.25 /
-    # body 1 / small 0.875 / meta 0.75，footer 与 small 同值），随基础字号等比缩放，不开放配置
+    # 其余档位按 --ratio-modular: 1.2 的几何阶梯定义在 _base.scss 的 --size-*（body=1em 锚；
+    # H1 1.2^5 / H2 1.2^4 / 二级区块 1.2^3 / H3 1.2^2 / lead 1.2 / small 1.2^-1 /
+    # meta 1.2^-2，footer 与 small 同值），随基础字号等比缩放，不开放配置
     baseFontSize = "16px"
 ```
 

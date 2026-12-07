@@ -97,7 +97,7 @@ export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exif
         if (p.series && p.seriesUrl) pills.push({ key: 'series', text: p.series, url: p.seriesUrl });
         const wanted = new Set(pills.map((t) => t.key));
 
-        // 整类标签不再存在：先淡出；延时移除与 --transition-fade 同长
+        // 整类标签不再存在：先淡出；延时移除与 --transition 同长
         Array.from(tagsInner.children).forEach((el) => {
             if (!el.dataset.tagKey || wanted.has(el.dataset.tagKey)) return;
             if (el.classList.contains('is-leaving')) return;

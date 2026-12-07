@@ -1,24 +1,32 @@
-{{- /* 日誌 → 照片反查（照片燈箱標題右側的日誌入口）：
+{{- /* 日誌 → 照片反查（灯箱「日誌引用」列表，2026-12-07）：
        只看正文 Markdown 图片——图片 src 文件名与本站照片数据比对，命中后按该照片
-       标题（灯箱标题）映射到日誌。不依赖 front matter photos，series 只是照片分组；
-       同一张照片只在一篇日誌中引用一次。 */ -}}
+       的 slug（文件名去扩展名）建表；同一张照片可被多篇日誌引用（旅行日记、
+       摄影经验复盘等），同一篇日誌内重复引用只记一次。不依赖 front matter photos，
+       series 只是照片分组。返回值：{ slug: [{url,title,date,dateText}, ...] }，
+       文章按日期倒序（遍历顺序即倒序，逐篇追加）。页面无关，按
+       "journal-photo-links" 缓存。 */ -}}
 {{- $photoIndex := partialCached "utils/photo-index.html" site "index" -}}
 {{- $links := dict -}}
 {{- range (where site.RegularPages "Section" "journal").ByDate.Reverse -}}
-    {{- $entry := dict "url" .RelPermalink "title" .Title -}}
-    {{- $keys := slice -}}
+    {{- $entry := dict
+        "url" .RelPermalink
+        "title" .Title
+        "date" (.Date | time.Format "2006-01-02")
+        "dateText" (i18n "date_format_full" (dict "Year" .Date.Year "Month" (int .Date.Month) "Day" .Date.Day)) -}}
+    {{- $slugs := slice -}}
     {{- range findRESubmatch `!\[[^\]]*\]\(([^)\s]+)` .RawContent -}}
         {{- $base := path.Base (urls.Parse (index . 1)).Path -}}
         {{- with index $photoIndex $base -}}
-            {{- with .alt -}}
-                {{- $keys = $keys | append . -}}
-            {{- end -}}
+            {{- $slug := .src | path.Base | strings.TrimSuffix (path.Ext .src) -}}
+            {{- $slugs = $slugs | append $slug -}}
         {{- end -}}
     {{- end -}}
-    {{- range $keys -}}
-        {{- if not (index $links .) -}}
-            {{- $links = merge $links (dict . $entry) -}}
+    {{- range uniq $slugs -}}
+        {{- $prev := index $links . -}}
+        {{- if not $prev -}}
+            {{- $prev = slice -}}
         {{- end -}}
+        {{- $links = merge $links (dict . ($prev | append $entry)) -}}
     {{- end -}}
 {{- end -}}
 {{- return $links -}}
