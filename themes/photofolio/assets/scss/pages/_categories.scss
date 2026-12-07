@@ -83,6 +83,30 @@
     .grid { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* 单卡宽度纯 calc 推导：容器可用宽（上限 74.088em、左右各 1em 内边距）
+   减去当前列数的间隙后均分；卡片的流式排版只依赖这个结果，不使用 cqi */
+.grid > .category-card {
+    --category-card-w: calc(
+        min(100vw, var(--container-width)) - 2 * var(--space-md)
+    );
+}
+
+@media (min-width: 501px) {
+    .grid > .category-card {
+        --category-card-w: calc(
+            (min(100vw, var(--container-width)) - 3 * var(--space-md)) / 2
+        );
+    }
+}
+
+@media (min-width: 1001px) {
+    .grid > .category-card {
+        --category-card-w: calc(
+            (min(100vw, var(--container-width)) - 4 * var(--space-md)) / 3
+        );
+    }
+}
+
 /* 分类/系列叠字卡（2026-12-02）：首页与 /categories/、/series/ 目录页共用——封面铺满
    卡片，标题/诗句/张数压在底部渐变上（复用照片悬停同一套 token），右侧带跳转箭头。
    首页可见数量沿用宽屏 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
@@ -92,8 +116,6 @@
     position: relative;
     display: block;
     aspect-ratio: 3 / 2;
-    /* 流體排版的查詢容器：資訊層的 cqi 以單卡寬度為基準，不再讀視口寬度 */
-    container-type: inline-size;
     border-radius: var(--radius-xs);
     overflow: hidden;
     transition:
@@ -130,18 +152,47 @@
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
         /* 流体排版：下限 = 瀑布流悬停信息（标题/地点小字与内边距），
-           上限 = 分类卡原有宽屏设计；以单卡宽度为基准（cqi = 卡片宽度的 1%），
-           约 384px 宽卡取上限，更窄的卡片自然钳制在下限。
+           上限 = 分类卡原有宽屏设计；单卡宽度由 --category-card-w 纯 calc
+           推导，在约 280–374px 宽卡之间线性过渡，两端由 clamp 钳制。
            下限：title --size-small / count --size-meta；padding space-xl/sm/xs；
            gap space-xxs。上限：title --size-lead / count --size-small；
            padding space-xxl/lg/sm；gap space-xs（2026-12-07） */
-        --category-title-size: clamp(var(--size-small), 5cqi, var(--size-lead));
-        --category-count-size: clamp(var(--size-meta), 3.4722cqi, var(--size-small));
-        --category-pad-top: clamp(var(--space-xl), 7.2cqi, var(--space-xxl));
-        --category-pad-side: clamp(var(--space-sm), 5cqi, var(--space-lg));
-        --category-pad-bottom: clamp(var(--space-xs), 3.125cqi, var(--space-sm));
-        --category-row-gap: clamp(var(--space-xxs), 2.0833cqi, var(--space-xs));
-        --category-col-gap: clamp(var(--space-xs), 3.125cqi, var(--space-sm));
+        --category-fluid-min: calc(var(--space-md) * 17.5); /* 280px */
+        --category-title-size: clamp(
+            var(--size-small),
+            calc(var(--size-small) + (var(--category-card-w) - var(--category-fluid-min)) * 0.06241),
+            var(--size-lead)
+        );
+        --category-count-size: clamp(
+            var(--size-meta),
+            calc(var(--size-meta) + (var(--category-card-w) - var(--category-fluid-min)) * 0.02364),
+            var(--size-small)
+        );
+        --category-pad-top: clamp(
+            var(--space-xl),
+            calc(var(--space-xl) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04902),
+            var(--space-xxl)
+        );
+        --category-pad-side: clamp(
+            var(--space-sm),
+            calc(var(--space-sm) + (var(--category-card-w) - var(--category-fluid-min)) * 0.0766),
+            var(--space-lg)
+        );
+        --category-pad-bottom: clamp(
+            var(--space-xs),
+            calc(var(--space-xs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+            var(--space-sm)
+        );
+        --category-row-gap: clamp(
+            var(--space-xxs),
+            calc(var(--space-xxs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+            var(--space-xs)
+        );
+        --category-col-gap: clamp(
+            var(--space-xs),
+            calc(var(--space-xs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+            var(--space-sm)
+        );
         gap: var(--category-row-gap) var(--category-col-gap);
         padding: var(--category-pad-top) var(--category-pad-side) var(--category-pad-bottom);
         background: var(--photo-hover-overlay);
@@ -177,6 +228,7 @@
         grid-row: 1 / span 2;
         align-self: center;
     }
+
 }
 
 /* 目录卡跳转箭头（与返回顶部/灯箱控件同款）：带尾箭头（arrow_up_right）+
