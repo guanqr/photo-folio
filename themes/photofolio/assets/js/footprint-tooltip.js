@@ -17,14 +17,14 @@
  */
 import { prefersReducedMotion, fillTemplate } from './utils.js';
 
-// 淡出时长与 .fm-tooltip 的 transition（--transition = 0.3s）一致
+// 淡出时长与 .footprint-tooltip 的 transition（--transition-standard = 0.3s）一致
 const TOOLTIP_FADE_MS = 300;
 
 export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat }) {
     const mapRect = () => root.getBoundingClientRect();
 
     // 弹层内容与定位渲染（先恢复显示并测量——读取 offset 强制初始态样式生效，
-    // 随后加 fm-visible 才有淡入过渡）。
+    // 随后加 footprint-visible 才有淡入过渡）。
     const render = (el, anchorX, anchorY) => {
         const { name, count, minYear, maxYear } = el.dataset;
         const years = minYear === maxYear
@@ -65,7 +65,7 @@ export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat })
         if (topVp < rect.top + 8) topVp = y + 16;
         tooltip.style.left = (leftVp - rect.left) + 'px';
         tooltip.style.top = (topVp - rect.top) + 'px';
-        tooltip.classList.add('fm-visible');
+        tooltip.classList.add('footprint-visible');
     };
 
     // 已显示时换区块：幽灵垫在主弹层之下（后插入者在上）——两框重叠时
@@ -77,14 +77,14 @@ export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat })
         // 先入 DOM、强制提交带类样式（opacity 1），再摘类触发淡出——
         // 顺序颠倒时幽灵的首次计算样式就是 0，过渡无从播放、旧弹层瞬间消失
         void ghost.offsetWidth;
-        ghost.classList.remove('fm-visible');
+        ghost.classList.remove('footprint-visible');
         setTimeout(() => ghost.remove(), prefersReducedMotion() ? 0 : TOOLTIP_FADE_MS);
 
         // 主弹层同步瞬移到隐藏态：关过渡 + 内联 opacity 0，强制提交 0 基准，
-        // 再恢复样式表过渡并交还类控制——render 加回 fm-visible 后必然从已提交的
+        // 再恢复样式表过渡并交还类控制——render 加回 footprint-visible 后必然从已提交的
         // 0 起淡入（不依赖 display:none 抑制过渡的行为，WebKit 下同样可靠）
         tooltip.style.transition = 'none';
-        tooltip.classList.remove('fm-visible');
+        tooltip.classList.remove('footprint-visible');
         tooltip.style.opacity = '0';
         void tooltip.offsetWidth;
         tooltip.style.transition = '';
@@ -94,8 +94,8 @@ export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat })
 
     const show = (el, anchorX, anchorY) => {
         // 同一区块重复触发：无需动作（避免无意义的淡出淡入闪烁）
-        if (tooltip.classList.contains('fm-visible') && tooltip.dataset.slug === (el.dataset.slug || '')) return;
-        if (tooltip.classList.contains('fm-visible')) {
+        if (tooltip.classList.contains('footprint-visible') && tooltip.dataset.slug === (el.dataset.slug || '')) return;
+        if (tooltip.classList.contains('footprint-visible')) {
             swap(el, anchorX, anchorY);
             return;
         }
@@ -103,12 +103,12 @@ export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat })
     };
 
     const hide = () => {
-        tooltip.classList.remove('fm-visible');
+        tooltip.classList.remove('footprint-visible');
         if (tooltip.hideTimer) clearTimeout(tooltip.hideTimer);
         tooltip.hideTimer = setTimeout(() => {
             tooltip.hideTimer = null;
             // 淡出期间被重新显示（再次悬停/点按）时放弃本次隐藏
-            if (!tooltip.classList.contains('fm-visible')) {
+            if (!tooltip.classList.contains('footprint-visible')) {
                 tooltip.style.display = 'none';
             }
         }, prefersReducedMotion() ? 0 : TOOLTIP_FADE_MS);
@@ -116,20 +116,20 @@ export function initFootprintTooltip({ root, tooltip, countFormat, yearFormat })
 
     const onPointerEnter = (e) => {
         if (e.pointerType === 'touch') return; // 触屏无悬停：点按直接跳转详情页（鼠标/触控笔悬停照常）
-        const link = e.target.closest('.fm-region');
+        const link = e.target.closest('.footprint-region');
         if (link && link.dataset.slug) show(link, e.clientX, e.clientY);
     };
     const onPointerLeave = (e) => {
-        if (e.target.closest('.fm-region')) hide();
+        if (e.target.closest('.footprint-region')) hide();
     };
     const onFocusIn = (e) => {
-        const link = e.target.closest('.fm-region');
+        const link = e.target.closest('.footprint-region');
         if (link && link.dataset.slug) show(link);
     };
     const onFocusOut = (e) => {
         // 焦点在区块之间移动时不闪烁（focusin 会立即重新显示）
-        if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.fm-region')) return;
-        if (e.target.closest('.fm-region')) hide();
+        if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.footprint-region')) return;
+        if (e.target.closest('.footprint-region')) hide();
     };
     root.addEventListener('pointerenter', onPointerEnter, true);
     root.addEventListener('pointerleave', onPointerLeave, true);

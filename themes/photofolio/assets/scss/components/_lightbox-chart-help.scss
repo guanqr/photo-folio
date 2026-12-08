@@ -19,7 +19,7 @@
     background: none;
     color: var(--color-text-muted);
     cursor: pointer;
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 
     svg {
         width: 100%;
@@ -46,12 +46,12 @@
     border-radius: 0.25em;
     /* 毛玻璃：半透明卡色 + backdrop-filter 二次模糊/提饱和——背后是灯箱已模糊
        压暗的照片层，玻璃感主要来自透出的照片色调；同首页轮播按钮（2026-11-26） */
-    background: hsla(var(--dark-card-h), var(--dark-card-s), var(--dark-card-l), var(--alpha-strong));
+    background: hsla(var(--dark-card-h), var(--dark-card-s), var(--dark-card-l), var(--alpha-1));
     backdrop-filter: blur(0.75em) saturate(1.4);
     -webkit-backdrop-filter: blur(0.75em) saturate(1.4);
     color: var(--color-text-secondary);
     font-family: var(--font-meta);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     line-height: var(--ratio-golden);
     text-align: justify;
     text-justify: inter-ideograph; /* 末行不拉伸：单行短文案被撑满会拉大字间距（2026-11-26） */
@@ -59,7 +59,7 @@
     overflow-y: auto; /* 短视口下长文案内部滚动（高度上限由 JS 写入） */
     overscroll-behavior: contain;
     opacity: 0;
-    transition: opacity var(--transition-fast);
+    transition: opacity var(--transition-micro);
     pointer-events: auto;
 
     &.is-open {

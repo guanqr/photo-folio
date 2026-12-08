@@ -15,7 +15,7 @@
 import { restartMasonryGrid } from './masonry.js';
 import { getOriginalOrder, setOriginalOrder } from './masonry-state.js';
 import { prefersReducedMotion, easeOutCubic, pushQueryState } from './utils.js';
-import { PARAM_KEYS } from './gallery-filter-params.js';
+import { PARAM_KEYS } from './archive-filter-params.js';
 
 const YEAR_BUCKET_PREFIX = 'before-'; // 年份合并档 data-value 前缀（与模板生成规则对应）
 const boundBars = new WeakSet(); // SPA 重复初始化幂等（不写 DOM 元素属性）
@@ -48,8 +48,8 @@ function animateCount(el, target) {
     countAnimRaf = requestAnimationFrame(step);
 }
 
-export function initGalleryFilter() {
-    const bar = document.querySelector('.gallery-filters');
+export function initArchiveFilter() {
+    const bar = document.querySelector('.archive-filters');
     const grid = document.getElementById('masonry-grid');
     if (!bar || !grid) return;
     if (boundBars.has(bar)) return; // SPA 重复初始化幂等
@@ -106,7 +106,7 @@ export function initGalleryFilter() {
     /* 横向滚动渐隐遮罩（左右两端）：深度分别随「已滚动距离」与「右侧剩余
        可滚动距离」连续变化——≤ FADE_RAMP 时由无渐隐平滑加深到满格，
        滚到对应端点时该侧完全消失。--filter-fade-l/-r 是渐变两端的 alpha
-       （1 = 无渐隐、0 = 满格），由 CSS mask-image 消费（_gallery.scss） */
+       （1 = 无渐隐、0 = 满格），由 CSS mask-image 消费（_photo-page.scss） */
     const updateMask = (box) => {
         const scrolled = Math.max(0, box.scrollLeft);
         const remaining = Math.max(
@@ -166,7 +166,7 @@ export function initGalleryFilter() {
         // 空状态：筛选激活且无匹配时显示。
         // 卡片由模板预渲染（渲染条件与筛选栏相同——bar 存在则节点恒存在，
         // 无需 JS 兜底创建），这里只切换 hidden
-        const emptyEl = document.getElementById('gallery-filter-empty');
+        const emptyEl = document.getElementById('archive-filter-empty');
         if (emptyEl) emptyEl.hidden = !(active && matching.length === 0);
 
         // 网格重启（0.12s 淡出后真正执行）：按新集合重建行计划与整页高度，
@@ -204,7 +204,7 @@ export function initGalleryFilter() {
     if (!resizeBound) {
         resizeBound = true;
         window.addEventListener('resize', () => {
-            document.querySelectorAll('.gallery-filters .filter-options').forEach(updateMask);
+            document.querySelectorAll('.archive-filters .filter-options').forEach(updateMask);
         }, { passive: true });
     }
 

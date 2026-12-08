@@ -14,7 +14,7 @@
    背景图像不可过渡：悬停瞬间出现；离开时边框色按原过渡淡回中性色。 */
 @media (hover: hover) {
     .photo-card:hover,
-    .category-card:hover {
+    .collection-card:hover {
         border-color: transparent;
         background-image:
             linear-gradient(var(--color-bg-card), var(--color-bg-card)),

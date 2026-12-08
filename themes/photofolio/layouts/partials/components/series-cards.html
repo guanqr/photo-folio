@@ -2,7 +2,7 @@
        卡片按各系列最新照片时间降序排列（见下方排序块）
        输入：.covers（series + is_cover 封面作品集）、.allPhotos（全站展示顺序作品集，用于统计各系列总张数与最新照片时间）
        卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
-       列数由 cards-flip 按 1/2/3 列接管 */ -}}
+       列数由 cards-flip 按 1/2/2/3 列接管 */ -}}
 {{- $seriesCounts := dict -}}
 {{- /* 各系列最新照片时间（time 最大值，含系列内页）：卡片排序键 */ -}}
 {{- $seriesLatest := dict -}}
@@ -30,19 +30,36 @@
 {{- range $orderedCovers -}}{{- $sortedCovers = $sortedCovers | append .cover -}}{{- end -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}
 {{- $coverWidth := $cfg.category | default 1000 -}}
-<div class="grid">
+{{- $priority := .priority | default false -}}
+{{- $cardIndex := 0 -}}
+<div class="card-grid">
     {{- range $cover := $sortedCovers -}}
-        <a href="{{ partialCached "utils/series-url.html" $cover.series $cover.series }}" class="category-card">
-            <div class="category-image">
-                {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy">
+        <a href="{{ partialCached "utils/series-url.html" $cover.series $cover.series }}" class="collection-card">
+            <div class="collection-media">
+                {{ if and $priority (eq $cardIndex 0) }}
+                    {{ partial "utils/picture.html" (dict
+                        "src" $cover.src
+                        "hash" ($cover.hash | default "")
+                        "site" site
+                        "widths" (slice 400 800 $coverWidth)
+                        "fallbackWidth" $coverWidth
+                        "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
+                        "quality" ($cfg.quality | default 80)
+                        "alt" $cover.series
+                        "loading" "lazy"
+                        "fetchpriority" true) }}
+                {{ else }}
+                    {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
+                    <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy">
+                {{ end }}
             </div>
-            <div class="category-info">
-                <h3 class="category-title">{{ $cover.series }}</h3>
-                <p class="category-count">{{ i18n "photo_count" (dict "Count" (index $seriesCounts $cover.series)) }}</p>
+            <div class="collection-info">
+                <h3 class="collection-title">{{ $cover.series }}</h3>
+                <p class="collection-count">{{ i18n "photo_count" (dict "Count" (index $seriesCounts $cover.series)) }}</p>
                 {{- /* 右侧跳转箭头：首页/目录页叠字卡与底部入口卡一致 */ -}}
-                <span class="category-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
+                <span class="collection-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
             </div>
         </a>
+        {{- $cardIndex = add $cardIndex 1 -}}
     {{- end -}}
 </div>

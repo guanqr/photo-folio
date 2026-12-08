@@ -116,8 +116,8 @@ export function initLightboxSwitch({
     });
 
     let mainSlideStarted = false; // 主图是否已开始滑入/揭示（辉光不得先于主图淡入）
-    const slideTransition = reducedMotion ? 'none' : 'transform var(--transition), opacity var(--transition)';
-    // 滑入/滑出收尾兜底：--transition 为 0.3s，+100ms 余量。过渡被取消
+    const slideTransition = reducedMotion ? 'none' : 'transform var(--transition-standard), opacity var(--transition-standard)';
+    // 滑入/滑出收尾兜底：--transition-standard 为 0.3s，+100ms 余量。过渡被取消
     // 或全局压制时 transitionend 不派发，超时按完成收尾（2026-11-09）
     const SLIDE_FALLBACK_MS = 400;
 
@@ -551,7 +551,7 @@ export function initLightboxSwitch({
         updateArrows();
     }
 
-    // keepUrl：SPA 导航关闭（见 lightbox.js closeLightbox）保留目标 URL 的
+    // keepUrl：SPA 导航关闭（见 lightbox.js requestLightboxClose）保留目标 URL 的
     // ?p=——前进/后退到 ?p= 条目后由 openLightboxFromUrl 恢复灯箱（无条件
     // 清理会把恢复条目的 p 抹掉并改写历史）；按钮/Escape/胶囊跳转关闭恒清理
     function close({ keepUrl = false } = {}) {
@@ -575,7 +575,7 @@ export function initLightboxSwitch({
             // 容器淡出与缩小同时长——visibility 翻转须用同一档（0.4s），
             // 否则 visibility 提前翻转、缩小动画尾部被切断（此前同任务内即被
             // 清空、覆盖从未生效——清除移入下方 collapse 收尾，2026-10-18）
-            lightbox.style.transition = 'opacity var(--transition-reveal-fast), visibility var(--transition-reveal-fast)';
+            lightbox.style.transition = 'opacity var(--transition-reveal-quick), visibility var(--transition-reveal-quick)';
         }
         lightbox.classList.remove('active');
         exitDialog(!keepUrl); // 恢复背景 inert 并还原焦点（SPA 导航关闭不还原，见 exitDialog 注释）

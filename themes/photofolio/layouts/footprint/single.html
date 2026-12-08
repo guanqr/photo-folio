@@ -7,7 +7,7 @@
 {{ $realPhotos := where $sortedPhotos "location" $locationName }}
 {{ $totalRealCount := len $realPhotos }}
 
-<section class="gallery-page">
+<section class="photo-page">
     {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "total_photos" "count" $totalRealCount) }}
 
     <div class="masonry-container">

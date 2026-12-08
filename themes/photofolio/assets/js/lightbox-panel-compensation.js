@@ -6,7 +6,7 @@
  * 图像分析采用的方案是：过渡窗口内冻结 is-fit（保持非居中、详情区仍可
  * 滚动），整组按最终剩余空间的一半做 transform 下滑，与内容收缩同曲线；
  * 过渡结束释放冻结、翻转 is-fit，并用同一任务内的残余 transform 拉回，
- * 再做 0.3s 吸收，翻转本身零瞬跳。2026-11-03 自 lightbox-analysis-control
+ * 再做 0.3s 吸收，翻转本身零瞬跳。2026-11-03 自 lightbox-analysis-section
  * 抽出，供图鉴收起复用。
  *
  * 调用约定：调用方在 begin 前给出最终详情区高度（窄屏不做补偿、不可调用）；
@@ -40,15 +40,15 @@ function releaseHold(drawer, panelDetails) {
     }
 }
 
-export function createPanelCenterComp({
-    panel, panelDetails, caption, tagsEl, drawer,
+export function createPanelCenterCompensation({
+    panel, panelDetails, caption, chipsEl, drawer,
     slideTransition = 'var(--transition-reveal)'
 }) {
     if (!panel || !panelDetails) {
         return { begin: () => 0, finish() {}, cancel() {} };
     }
 
-    const compEls = [caption, tagsEl, panelDetails].filter(Boolean);
+    const compEls = [caption, chipsEl, panelDetails].filter(Boolean);
     let held = false;
 
     function cancel() {
@@ -101,7 +101,7 @@ export function createPanelCenterComp({
                 });
                 void caption.offsetHeight; // 提交起点
                 compEls.forEach((el) => {
-                    el.style.transition = 'transform var(--transition)';
+                    el.style.transition = 'transform var(--transition-standard)';
                     el.style.transform = '';
                 });
             }

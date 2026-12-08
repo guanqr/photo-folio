@@ -10,11 +10,11 @@
  *   （2026-12-07）
  */
 import { anchorWhile, prefersReducedMotion } from './utils.js';
-import { createPanelCenterComp } from './lightbox-panel-comp.js';
+import { createPanelCenterCompensation } from './lightbox-panel-compensation.js';
 
 export function initLightboxJournalRefs({
     block, trigger, body, list, collapseBtn, slotEl, fallbackFocus,
-    panel, panelDetails, caption, tagsEl, drawer
+    panel, panelDetails, caption, chipsEl, drawer
 }) {
     if (!block || !trigger || !body || !list) {
         return { render() {}, reset() {}, cancelAnchor() {}, cancelCenterComp() {} };
@@ -33,9 +33,9 @@ export function initLightboxJournalRefs({
 
     const scrollContainer = panelDetails || body.closest('.lightbox-panel-details');
     const panelEl = panel || (scrollContainer && scrollContainer.closest('.lightbox-panel'));
-    const centerComp = createPanelCenterComp({
-        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, drawer,
-        slideTransition: 'var(--transition-reveal-fast)'
+    const centerComp = createPanelCenterCompensation({
+        panel: panelEl, panelDetails: scrollContainer, caption, chipsEl, drawer,
+        slideTransition: 'var(--transition-reveal-quick)'
     });
 
     // 块存在性交给 slot 内层 grid 过渡（同觀鳥圖鑑）：块本身不用 hidden 切换，

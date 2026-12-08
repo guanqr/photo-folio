@@ -1,6 +1,6 @@
 /**
  * 按页加载独立入口 bundle（IIFE）：baseof 注入 #js-entry-urls（名称→指纹 URL），
- * 入口脚本加载后把 init 函数注册到 window.__MimoEntries，核心 bundle 只保留
+ * 入口脚本加载后把 init 函数注册到 window.__pfEntries，核心 bundle 只保留
  * 全站模块，页面模块按需拉取。URL 一次性读取；失败允许下次重试。
  */
 let urls = null;
@@ -15,7 +15,7 @@ function readUrls() {
 }
 
 export function loadEntry(name) {
-    const registry = window.__MimoEntries;
+    const registry = window.__pfEntries;
     if (registry && registry[name]) return Promise.resolve(registry[name]);
     if (pending.has(name)) return pending.get(name);
 
@@ -27,7 +27,7 @@ export function loadEntry(name) {
         script.src = src;
         script.async = true;
         script.onload = () => {
-            const mod = window.__MimoEntries && window.__MimoEntries[name];
+            const mod = window.__pfEntries && window.__pfEntries[name];
             if (mod) {
                 resolve(mod);
             } else {

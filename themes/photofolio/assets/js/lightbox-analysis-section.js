@@ -19,10 +19,10 @@
  *   分析本体为管线预计算结果拉取与渲染，见 lightbox-analysis.js）
  */
 import { anchorWhile, prefersReducedMotion } from './utils.js';
-import { createPanelCenterComp } from './lightbox-panel-comp.js';
+import { createPanelCenterCompensation } from './lightbox-panel-compensation.js';
 
-export function initLightboxAnalysisControl({
-    trigger, wrap, caption, tagsEl, panelDetails, panel, drawer, analyze
+export function initLightboxAnalysisSection({
+    trigger, wrap, caption, chipsEl, panelDetails, panel, drawer, analyze
 }) {
     // 四项分析区块全关时模板不渲染 trigger/wrap：调用方仍会构造控制器，
     // 这里返回空实现，避免 getComputedStyle(null) 抛错中断 initLightbox
@@ -42,10 +42,10 @@ export function initLightboxAnalysisControl({
         ? new ResizeObserver(measureOpenHeight)
         : null;
     if (chartsObserver) chartsObserver.observe(chartsEl);
-    // 收起居中补偿与觀鳥圖鑑共用（见 lightbox-panel-comp.js）：标题/胶囊/
+    // 收起居中补偿与觀鳥圖鑑共用（见 lightbox-panel-compensation.js）：标题/胶囊/
     // 详情区的 transform 下滑与翻转残余补偿都收在 helper 内，本模块只负责
     // 计算最终详情区高度并调用 begin/finish
-    const centerComp = createPanelCenterComp({ panel, panelDetails, caption, tagsEl, drawer });
+    const centerComp = createPanelCenterCompensation({ panel, panelDetails, caption, chipsEl, drawer });
     // 切图/展开/重置前作废在途收起：除清除补偿 transform 外，必须同时摘掉
     // 收起收尾监听/定时器；冻结/输入挂起/顶对齐由 panel-comp 的引用计数释放，
     // 不在此直接清零（否则会提前解冻另一侧仍在进行的收起，2026-11-10 #20）

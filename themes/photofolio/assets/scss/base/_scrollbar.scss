@@ -15,7 +15,7 @@
 
 ::-webkit-scrollbar-thumb {
     background-color: var(--color-border);
-    border-radius: var(--radius-xs); /* 两端圆角（0.25em = 条宽一半，胶囊端） */
+    border-radius: var(--radius-sm); /* 两端圆角（0.25em = 条宽一半，胶囊端） */
 
     &:hover {
         background-color: var(--color-accent-medium);

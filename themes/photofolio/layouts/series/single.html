@@ -20,7 +20,7 @@
     {{ errorf "%s" (i18n "error_series_cover_count" (dict "Name" $seriesName "Count" (len $covers))) }}
 {{ end }}
 
-<section class="gallery-page">
+<section class="photo-page">
     {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "total_photos" "count" (len $photos)) }}
 
     {{ if gt (len $photos) 0 }}
@@ -43,7 +43,7 @@
 
     {{/* 联动跳转：页面最下端以卡片展示其他系列入口（排除当前系列） */}}
     {{ $otherCovers := partial "components/series-covers.html" (dict "photos" $sortedPhotos "exclude" $seriesName) }}
-    {{ partial "page-others.html" (dict "titleKey" "other_series" "cardPartial" "components/series-cards.html" "cardCtx" (dict "covers" $otherCovers "allPhotos" $sortedPhotos) "hasCards" (gt (len $otherCovers) 0)) }}
+    {{ partial "related-cards.html" (dict "titleKey" "other_series" "cardPartial" "components/series-cards.html" "cardCtx" (dict "covers" $otherCovers "allPhotos" $sortedPhotos) "hasCards" (gt (len $otherCovers) 0)) }}
 
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}
     {{ partial "utils/jsonld-photos.html" (dict "photos" $photos "title" .Title "url" .Permalink) }}

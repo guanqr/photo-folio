@@ -1,4 +1,4 @@
 import { initLightbox, openLightboxFromUrl } from '../lightbox.js';
 
-window.__MimoEntries = window.__MimoEntries || {};
-window.__MimoEntries.lightbox = { initLightbox, openLightboxFromUrl };
+window.__pfEntries = window.__pfEntries || {};
+window.__pfEntries.lightbox = { initLightbox, openLightboxFromUrl };

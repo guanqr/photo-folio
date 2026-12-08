@@ -8,8 +8,8 @@
 .footprint-layout {
     max-width: var(--container-width);
     margin: 0 auto;
-    /* 顶部与全站页头统一：φ × --space-xxl；底部与页脚间距统一；横向与窄屏一致 */
-    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
+    /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一；横向与窄屏一致 */
+    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
 
     .footprint-map-section {
         padding: 0;
@@ -29,8 +29,8 @@
     position: relative;
     width: 100%;
     aspect-ratio: 5 / 3; /* JS 构建后内联覆盖为实际视图比；兜底防 CLS */
-    border-radius: var(--radius-sm); /* 大图卡档 8px：地图框按图片容器口径、非卡片档（2026-11-26） */
-    transition: background-color var(--transition), border-color var(--transition);
+    border-radius: var(--radius-md); /* 大图卡档 8px：地图框按图片容器口径、非卡片档（2026-11-26） */
+    transition: background-color var(--transition-standard), border-color var(--transition-standard);
 
     svg {
         display: block;
@@ -62,12 +62,12 @@
        （round 线帽线接更贵），掉帧卡顿且与页面其余部分不同步——
        大地块与点迹瞬时切换最省性能，页面级元素（地图框/图例/弹层）保留主题渐隐 */
     /* 低精度陆地填充：与描边一起在高精度区域内由 mask 挖掉 */
-    .fm-land-fill path {
+    .footprint-land-fill path {
         fill: var(--color-map-fill);
     }
 
     /* 低精度陆地描边：高精度区域内由 mask 挖掉，区域外保留海岸线 */
-    .fm-land-stroke path {
+    .footprint-land-stroke path {
         fill: none;
         stroke: var(--color-map-border);
         stroke-width: 0.5;
@@ -77,19 +77,19 @@
 
     /* mask 亮度值（黑遮白显，非可见主题色）：黑色省/国界形状把陆地填充与描边
        一起挖掉；高精度区块用单层深色实色，边缘即高精度轮廓 */
-    .fm-land-mask-region {
+    .footprint-land-mask-region {
         fill: black;
         stroke: none;
     }
 
     /* 整条不绘制：主岛低精度 land path（跨度 >2° 且落在国界 bbox 内）
        与长条/退化 sliver；实心小岛保留填充和描边 */
-    .fm-land-hidden {
+    .footprint-land-hidden {
         display: none;
     }
 
     /* 高精度省/国区块：填充 + 描边；无照片地区中性填充、不可交互 */
-    .fm-regions .fm-region {
+    .footprint-regions .footprint-region {
         fill: var(--color-map-region-fill);
         stroke: var(--color-map-border);
         stroke-width: 0.5;
@@ -122,11 +122,11 @@
     /* 经纬线：细虚线、用地图分界线色 75% 不透明——比陆地块体淡一档但清晰可辨。
        网格绘制在省/国区块之上（视觉需要），必须整组禁用指针命中，否则细线会
        截走区块的悬停/点击（2026-10-31） */
-    .fm-grid {
+    .footprint-grid {
         pointer-events: none;
     }
 
-    .fm-grid line {
+    .footprint-grid line {
         stroke: var(--color-map-border);
         stroke-opacity: 0.75;
         stroke-width: 0.5;
@@ -137,13 +137,13 @@
     /* 照片点迹：光环 + 核心两层（旧光点同款结构），纯展示（整组 pointer-events none）。
        点迹错峰入场：JS 按序号注入 animation-delay（起播 80ms + 10ms 步进），
        地图几何先于光点呈现；用 animation（而非 transition + 类切换）保证首帧必从 0 起播 */
-    .fm-photo-dots {
+    .footprint-photo-dots {
         pointer-events: none;
 
         g {
             /* backwards：延迟期回填 from 关键帧（opacity 0）；基态恒为 1——
                动画不 tick 的环境点迹默认可见，不会卡在透明 */
-            animation: dot-reveal var(--transition-reveal-fast) backwards;
+            animation: dot-reveal var(--transition-reveal-quick) backwards;
         }
     }
 
@@ -153,20 +153,20 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .fm-photo-dots g {
+        .footprint-photo-dots g {
             animation: none;
         }
     }
 
-    /* 光晕填充由 JS 生成的 radialGradient（#fm-photo-glow）提供：
+    /* 光晕填充由 JS 生成的 radialGradient（#footprint-photo-glow）提供：
        --color-accent 中心亮、边缘透明，形成辉光衰减；不再用纯色半透明圆 */
-    .fm-photo-dot {
+    .footprint-photo-dot {
         fill: var(--color-accent);
     }
 }
 
 /* 弹层：地名 / 张数 / 年份跨度 */
-.fm-tooltip {
+.footprint-tooltip {
     @extend %card-surface;
     position: absolute;
     left: 0;
@@ -175,34 +175,34 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-xxs);
-    padding: var(--space-xs) var(--space-md);
-    border-radius: var(--radius-sm);
+    gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-base);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-pop);
     pointer-events: none;
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
     transform: translateY(0.3em);
-    transition: opacity var(--transition), visibility var(--transition), transform var(--transition), background-color var(--transition), border-color var(--transition);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard), transform var(--transition-standard), background-color var(--transition-standard), border-color var(--transition-standard);
 
     strong {
-        font-size: var(--size-small);
+        font-size: var(--size-sm);
         font-weight: 600;
         color: var(--color-text);
-        transition: color var(--transition);
+        transition: color var(--transition-standard);
     }
 
     span {
         font-family: var(--font-meta);
-        font-size: var(--size-small);
+        font-size: var(--size-sm);
         color: var(--color-text-muted);
-        transition: color var(--transition);
+        transition: color var(--transition-standard);
 
         &:first-of-type { color: var(--color-accent); }
     }
 
-    &.fm-visible {
+    &.footprint-visible {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
@@ -217,9 +217,9 @@
     justify-content: center;
 
     a {
-        @extend %pill-ghost;
-        padding: var(--space-xxs) var(--space-sm);
-        font-size: var(--size-small);
+        @extend %chip-ghost;
+        padding: var(--space-2xs) var(--space-sm);
+        font-size: var(--size-sm);
 
         &:hover {
             color: var(--color-accent); /* 覆盖基类的文字色 */

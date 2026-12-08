@@ -3,18 +3,18 @@
 .page-description,
 .page-count {
     font-family: var(--font-meta);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     color: var(--color-text-muted);
 }
 
 /* ===== Empty State & Placeholder ===== */
 .empty-state {
     text-align: center;
-    padding: var(--space-giant) var(--space-xxl);
+    padding: var(--space-5xl) var(--space-2xl);
     background: var(--color-bg-secondary);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-lg);
     border: 0.0625em dashed var(--color-border);
-    margin: var(--space-xxl) 0;
+    margin: var(--space-2xl) 0;
 
     .empty-icon {
         font-size: 3em;
@@ -24,25 +24,25 @@
 
     h3 {
         font-family: var(--font-heading);
-        font-size: var(--size-heading-tertiary);
-        margin-bottom: var(--space-md);
+        font-size: var(--size-xl);
+        margin-bottom: var(--space-base);
         color: var(--color-text-secondary);
     }
 
     .empty-hint {
-        margin-top: var(--space-md);
+        margin-top: var(--space-base);
         color: var(--color-text-muted);
-        font-size: var(--size-small);
-        transition: color var(--transition);
+        font-size: var(--size-sm);
+        transition: color var(--transition-standard);
     }
 
     code {
         font-family: var(--font-meta);
         background: var(--color-bg-card);
-        padding: var(--space-xxs) var(--space-xs);
-        border-radius: var(--radius-xs);
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-sm);
         color: var(--color-accent);
-        font-size: var(--size-small);
+        font-size: var(--size-sm);
     }
 }
 
@@ -52,15 +52,15 @@
     /* 隐藏/显示用 bottom 位移（不用 transform——fixed + transform + 过渡时长>0
        是 WebKit 旋转后视口宽度永久取旧值的常驻触发模式，iPad Safari 横竖屏
        样式不切换的根因之一，故彻底移除 transform） */
-    bottom: calc(var(--space-giant) * -1);
-    right: var(--space-xxl);
+    bottom: calc(var(--space-5xl) * -1);
+    right: var(--space-2xl);
     width: var(--control-md);
     height: var(--control-md);
     border-radius: 50%;
     background-color: var(--color-bg-card);
     color: var(--color-text-secondary);
     border: 0.0625em solid var(--color-border);
-    box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-subtle));
+    box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -70,7 +70,7 @@
     /* 初始隐藏状态 */
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition), visibility var(--transition), bottom var(--transition-spring), color var(--transition);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard), bottom var(--transition-lift), color var(--transition-standard);
 
     /* hover 仅图标转强调色，不填充背景 */
     &:hover,
@@ -87,7 +87,7 @@
     &.active {
         opacity: 1;
         visibility: visible;
-        bottom: var(--space-xxl);
+        bottom: var(--space-2xl);
     }
 
     svg {

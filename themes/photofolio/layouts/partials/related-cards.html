@@ -1,10 +1,10 @@
 {{- /* 页面底端「其他系列/分類」联动卡片区块（系列详情页与分类详情页共用）：
        上下文 = dict "titleKey"（i18n 键）"cardPartial"（卡片 partial 名）
        "cardCtx"（卡片 partial 上下文）"hasCards"（是否有卡片）
-       卡片与首页/目录页同款（.grid 叠字卡，1/2/3 列），不再使用独立小卡网格 */ -}}
+       卡片与首页/目录页同款（.card-grid 叠字卡，1/2/2/3 列），不再使用独立小卡网格 */ -}}
 {{- if .hasCards -}}
-<div class="container section-list-grid page-others">
-    <h2 class="page-others-title">{{ i18n .titleKey }}</h2>
+<div class="container section-list-grid related-cards">
+    <h2 class="related-cards-title">{{ i18n .titleKey }}</h2>
     {{ partial .cardPartial .cardCtx }}
 </div>
 {{- end -}}

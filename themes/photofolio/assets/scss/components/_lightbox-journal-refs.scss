@@ -15,15 +15,15 @@
 /* slot 由 revealSynced 写 opacity 随图片同步揭示；内层 grid 行负责
    “有引用 ↔ 无引用”的块高度与透明度过渡 */
 .lightbox-journal-refs-slot {
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-standard);
 }
 
 .lightbox-journal-refs-slot-inner {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-fast),
-                opacity var(--transition-reveal-fast);
+    transition: grid-template-rows var(--transition-reveal-quick),
+                opacity var(--transition-reveal-quick);
 }
 
 .lightbox-journal-refs-slot.is-present .lightbox-journal-refs-slot-inner {
@@ -53,7 +53,7 @@
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-fast), opacity var(--transition-reveal-fast);
+    transition: grid-template-rows var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
 }
 
 .lightbox-journal-refs.is-open .lightbox-journal-refs-body {
@@ -68,7 +68,7 @@
 
 /* 展开后的区块标题：复用图表区块标题样式，与触发行文案同名 */
 .lightbox-journal-refs-heading {
-    margin-top: var(--space-md);
+    margin-top: var(--space-base);
 }
 
 /* 行首小圆点（与日誌归档列表同款）：列表重建无需重排序号 */
@@ -88,14 +88,14 @@
     content: "";
     flex: none;
     align-self: center;
-    width: calc(var(--size-body) / 3);
-    height: calc(var(--size-body) / 3);
+    width: calc(var(--size-base) / 3);
+    height: calc(var(--size-base) / 3);
     background: var(--color-text-muted);
     border-radius: 50%;
     /* flex 居中落在行盒中心，中文墨迹视觉中心略高：上移约 0.05em 对齐字面
        （2026-12-07 预览实测） */
     transform: translateY(-0.05em);
-    transition: background-color var(--transition);
+    transition: background-color var(--transition-standard);
 }
 
 .lightbox-journal-refs-item:hover::before,
@@ -112,10 +112,10 @@
     flex: 1 1 auto;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-md);
+    gap: var(--space-base);
     min-width: 0;
     color: var(--color-text-secondary);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     line-height: var(--leading-relaxed);
     text-decoration: none;
 
@@ -133,8 +133,8 @@
 .lightbox-journal-refs-date {
     flex: none;
     color: var(--color-text-muted);
-    /* 字号继承链接的 --size-small（0.8333em ≈ 13.33px）；此处不能再写
-       --size-small，em 会相对父级再缩一档变成约 11.11px（2026-12-07） */
+    /* 字号继承链接的 --size-sm（0.8333em ≈ 13.33px）；此处不能再写
+       --size-sm，em 会相对父级再缩一档变成约 11.11px（2026-12-07） */
     font-family: var(--font-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

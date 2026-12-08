@@ -1,4 +1,4 @@
 import { initFootprintMap } from '../footprint-map.js';
 
-window.__MimoEntries = window.__MimoEntries || {};
-window.__MimoEntries.map = { initFootprintMap };
+window.__pfEntries = window.__pfEntries || {};
+window.__pfEntries.map = { initFootprintMap };

@@ -33,7 +33,7 @@
     transition: max-height var(--transition-reveal), opacity var(--transition-reveal), visibility var(--transition-reveal);
 
     &.is-open {
-        /* 高度由 lightbox-analysis-control.js 按内容 scrollHeight 实测写入；
+        /* 高度由 lightbox-analysis-section.js 按内容 scrollHeight 实测写入；
            无 JS 回退 none（直接展开，不做高度动画），不再使用固定 80em */
         max-height: var(--lb-analysis-h, none);
         opacity: 1;

@@ -20,11 +20,11 @@
 
 ### 加载策略（整页容器 + 渐进加载）
 - **整组行计划 + 完整页面高度**：初始化按 `width/height` 与当前宽度一次算完整组行计划（`planItems` / `plan`）与每行 top（`rowLayout`），网格高度设为总高——滚动条长度从一开始就覆盖全部照片，可直接拖到底
-- **初始化前两行占位**：baseof/SPA 换页给网格加 `is-masonry-pending`，按当前档位以 `aspect-ratio` 预留两行 3:2 照片高度（4/3/2/1 列 → `3/1`、`9/4`、`3/2`、`3/4`）；masonry-ready 或 4s 兜底后移除。用于避免空网格高度 0 把页尾 `page-others` 标题顶进视口；不隐藏 page-others，保持其原有懒加载/淡入；无 JS 时无该标记
+- **初始化前两行占位**：baseof/SPA 换页给网格加 `is-masonry-pending`，按当前档位以 `aspect-ratio` 预留两行 3:2 照片高度（4/3/2/1 列 → `3/1`、`9/4`、`3/2`、`3/4`）；masonry-ready 或 4s 兜底后移除。用于避免空网格高度 0 把页尾 `related-cards` 标题顶进视口；不隐藏 related-cards，保持其原有懒加载/淡入；无 JS 时无该标记
 - **首屏只揭示可见窗口**：`initialRowCount` 累计行高到当前可见高度即停，不额外预载；网格在首屏下方时初始为 0，滚近后由补载逻辑处理。首屏行进入串行渲染队列，一次只建立一行（图片请求与入场都逐行）；行容器绝对定位（`.masonry-grid.is-virtual`，`top` 取计划位置）
 - **刷新恢复滚动位置**：网格顶部已在视口上方时，首屏只揭示当前视口内的行并逐行建立（不从顶部前缀开始，避免恢复位置走 instant 分支而无动画）
 - **正常下拉逐行补载**：下一行至少 `rowLoadRatio`（站点当前 0.5，即一半高度）进入视口后才从已渲染前缀逐行建立；未渲染卡片留在隐藏池（`is-hidden`、无 `src`、不请求图片）
-- **首行 LCP 预载**：`[params.grid].lcpPreload`（默认 4）把前 N 张卡片的 `img` 在 HTML 里直接写 `src`（仍保留 `data-src` 供灯箱/懒载），首张 `fetchpriority=high`；preload scanner 不再等 defer bundle 执行才看到图片，`0` 关闭
+- **首行 LCP 预载**：`[params.card-grid].lcpPreload`（默认 4）把前 N 张卡片的 `img` 在 HTML 里直接写 `src`（仍保留 `data-src` 供灯箱/懒载），首张 `fetchpriority=high`；preload scanner 不再等 defer bundle 执行才看到图片，`0` 关闭
 - **跳到未渲染区域只补视口内的行**：拖滚动条越过已渲染内容时只把视口内的行加入队列；队列一次只建立一行（图片请求与入场都逐行），不把中间空档全部加载
 - **已渲染行保留**：滚过的行不回收（滚回不闪）；行内逐张 60ms 淡入，图片未到时由 LQIP 模糊底图占位
 - **筛选重启 / 深链稳定**：`restartMasonryGrid`（`masonry-filter.js`）重建整组行计划与页面高度（120ms 淡出衔接），按当前视口揭示后交回逐行补载；`restartPromise`（`masonry-state.js`）在重启完成后释放，`?p=` 深链等待稳定后直接渲染目标所在行（instant）、滚入视口打开，目标不在筛选集合时静默放弃；SPA 换页清理未执行的筛选重启定时器
@@ -36,7 +36,7 @@
 - **rAF 逐帧重排（无 debounce）**：每帧最多执行一次；宽度/档位未变但视口高度变化（全屏/F11/拖高窗口）时仍按新视口补行；跨档位重建后按视口补行（instant），再交回逐行补载
 
 ### 照片卡片
-- `.photo-card`：圆角（`--radius-xs`，0.25em / 4px；分类/系列大卡用 `--radius-sm` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
+- `.photo-card`：圆角（`--radius-sm`，0.25em / 4px；分类/系列大卡用 `--radius-md` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
 - `.photo-wrapper`：统一 div 容器，`position: relative`，`overflow: hidden`
 - **卡片悬停显示标题 + 「地点 · 日期」两行小字**（地点取 `photo.location`、日期沿用 i18n 完整日期，空项自动省略；触屏无悬停）；标题与完整元信息（地点/分类/日期/EXIF）经 `.photo-card` 的 `data-title` / `data-place` / `data-category` / `data-date` / `data-focus` / `data-aperture` / `data-shutter` / `data-iso` / `data-camera` / `data-lens` 传给灯箱（不再使用 `data-exif` 聚合属性）
 - 所有照片（含组照封面与内页）均为普通卡片，点击触发 Lightbox；点击委托守卫排除 `<a>` 内元素（卡片内部不再有系列链接）

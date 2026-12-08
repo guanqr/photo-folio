@@ -9,7 +9,7 @@
  */
 export const LIGHTBOX_CLOSE_EVENT = 'pf:lightbox-close';
 
-export function closeLightbox() {
+export function requestLightboxClose() {
     window.dispatchEvent(new CustomEvent(LIGHTBOX_CLOSE_EVENT, {
         detail: { keepUrl: true }
     }));

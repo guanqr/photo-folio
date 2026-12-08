@@ -1,4 +1,4 @@
 import { initLightboxBird } from '../lightbox-bird.js';
 
-window.__MimoEntries = window.__MimoEntries || {};
-window.__MimoEntries['lightbox-bird'] = { initLightboxBird };
+window.__pfEntries = window.__pfEntries || {};
+window.__pfEntries['lightbox-bird'] = { initLightboxBird };

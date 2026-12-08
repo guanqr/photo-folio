@@ -1,4 +1,4 @@
 import { initAboutStats } from '../about-stats.js';
 
-window.__MimoEntries = window.__MimoEntries || {};
-window.__MimoEntries.about = { initAboutStats };
+window.__pfEntries = window.__pfEntries || {};
+window.__pfEntries.about = { initAboutStats };

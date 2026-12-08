@@ -54,41 +54,42 @@
 
 ### 模块化比例 1.2
 
-- 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：正文 1em 为锚，meta / small 向下递推，lead / H3 / H2 / H1 向上递推；间距从 `--space-md: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em。
+- 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：字号以 base 1em 为锚，xs / sm 向下，lg / xl / 2xl / 3xl / 4xl 向上；间距从 `--space-base: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em。
 - 轮播大屏标题、空状态图标、404 大字等展示级 3em / 6em 是仅有的字号例外。
-- 导航高度收敛为 `--header-h`，页面上边距与日誌锚点滚动预留共用同一值。
+- 导航高度收敛为 `--header-height`，页面上边距与日誌锚点滚动预留共用同一值。
 
 ### 黄金分割 φ
 
 - 正文行高 φ = 1.618；日誌阅读栏 42em，左右留白各 42 / φ² ≈ 16.04em，**栏宽 : 单侧留白 = φ² : 1 ≈ 2.618 : 1**；全站容器 = 42 + 2 × 16.04 ≈ 74.09em，导航、页脚与其他页面容器都与日誌外缘对齐。
-- 页面头上、下留白为 φ : 1；正文底部留白 = φ × `--space-xxl`，页脚再追加 `--space-xxl`，形成页尾 φ² 的节奏。
+- 页面头上、下留白为 φ : 1；正文底部留白 = φ × `--space-2xl`，页脚再追加 `--space-2xl`，形成页尾 φ² 的节奏。
 - 轮播副标题 = 主标题 / φ；灯箱 EXIF 行距、区块间距等也按 φ 关系取整。
 - 行高收敛为 `--leading-none / tight / heading / body / relaxed / reading` 六档：正文 `body = φ`，日誌正文 `reading = 2`。
 
 ### 透明度与颜色
 
-- 透明度使用 1/φ 阶梯：`strong` 0.618 / `medium` 0.382 / `subtle` 0.236 / `faint` 0.146 / `faintest` 0.090 / `ghost` 0.056；强调色、纯 UI 遮罩、卡片悬停、阴影与边框均引用该阶梯。
+- 透明度使用 1/φ 阶梯：`--alpha-1` 0.618 / `--alpha-2` 0.382 / `--alpha-3` 0.236 / `--alpha-4` 0.146 / `--alpha-5` 0.090 / `--alpha-6` 0.056；强调色、纯 UI 遮罩、卡片悬停、阴影与边框均引用该阶梯。
 - 暗色 `color-bg` 色相 202.5° 为锚，`color-accent` 172.5°（邻近色 Δ30°），`--dark-lum-curve` 52.5°（三等分色 Δ120°）；亮色 `color-bg` 214.3° → `color-accent` 184.3°（Δ30°）。
 - 主题与 UI 颜色一律经 HSL 分量变量派生，组件内不写 `#hex` / `rgb()` 字面量；数据可视化的 R/G/B 通道身份色是例外。暗色弱化文字亮度 49%，对比度达 WCAG AA。
 
 ### 圆角与阴影
 
-- 圆角使用 `--radius-hairline` 0.125em / `--radius-xs` 0.25em / `--radius-sm` 0.5em / `--radius-card` 0.75em / `--radius-pill` 50em 梯度；图片缩略卡与下拉、小部件共用 `--radius-xs`，不再另设别名。
-- 阴影偏移与模糊引用 `--space-*`，透明度引用 `--alpha-faint`；卡片悬停与浮层弹层共用同一套阴影 token。
+- 圆角使用 `--radius-xs` 0.125em / `--radius-sm` 0.25em / `--radius-md` 0.5em / `--radius-lg` 0.75em / `--radius-round` 50em 梯度；图片缩略卡与下拉、小部件共用 `--radius-sm`，不再另设别名。
+- 阴影偏移与模糊引用 `--space-*`，透明度引用 `--alpha-4`；卡片悬停与浮层弹层共用同一套阴影 token。
 
 ### 过渡与动效
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--transition` | 0.3s standard | 标准交互、颜色/边框/背景 |
-| `--transition-fast` | 0.2s ease | 微交互、按压、短淡入 |
+| `--transition-standard` | 0.3s standard | 标准交互、颜色/边框/背景 |
+| `--transition-micro` | 0.2s ease | 微交互、按压、短淡入 |
 | `--transition-layout` | 0.35s standard | 尺寸、展开、滑块几何（与 FLIP 350ms 对齐） |
-| `--transition-spring` | 0.5s spring | 卡片/按钮悬停抬升 |
+| `--transition-lift` | 0.5s spring | 卡片/按钮悬停抬升 |
 | `--transition-reveal` | 0.6s ease | 图片、占位图、面板入场 |
-| `--transition-reveal-fast` | 0.4s ease | 行与小元素入场 |
-| `--transition-image-reveal` | 1.0s | 照片慢显形、占位退场 |
+| `--transition-reveal-quick` | 0.4s ease | 行与小元素入场 |
+| `--duration-image-reveal` | 1.0s | 照片慢显形、占位退场 |
 | `--transition-chart` | 0.4s chart | 直方图/色相图连续形变 |
 
+- 时长源独立为 `--duration-micro/base/layout/lift/reveal/reveal-quick/chart/image-reveal`，上表 transition 只做时长与缓动的组合。
 - `transition` 明确列出属性、不写 `all`；`animation` 与 `transition` 互斥；入场只动 `opacity`；全站支持 `prefers-reduced-motion` 降级。
 - 灯箱跨断点只柔化图片区，信息栏不播放入场动画；辉光可越过图片区边界自然衰减，避免面板边缘硬裁。
 
@@ -96,7 +97,7 @@
 
 - 断点 500 / 768 / 1000px，升档带 20px 滞回（521 / 789 / 1021px）；JS 只读 CSS 的 `--layout-tier` / `--layout-tier-exit`，不自行维护像素阈值。
 - CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、SCSS 媒体查询与档位滞回的一致性。
-- `.photo-card` / `.masonry-row` / `.category-card` / 日誌 `figure` 使用 `contain: layout style` 隔离局部布局与样式计算；不使用会裁剪悬停阴影的 `contain: paint` / `content-visibility`。
+- `.photo-card` / `.masonry-row` / `.collection-card` / 日誌 `figure` 使用 `contain: layout style` 隔离局部布局与样式计算；不使用会裁剪悬停阴影的 `contain: paint` / `content-visibility`。
 
 ## 📐 瀑布流排布算法
 

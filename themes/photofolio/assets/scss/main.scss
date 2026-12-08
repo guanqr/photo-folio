@@ -6,7 +6,7 @@
 // 目录分层（2026-10-17 对齐博客）：base 基础 / layout 布局 / pages 页面模块 /
 // components 交互部件；响应式覆盖虽在 base/ 但必须最后引入。
 
-// 1. 基础与变量 (必须最先引入；%pill / %reveal-entry 等占位符经 base 转发自 primitives)
+// 1. 基础与变量 (必须最先引入；%chip / %reveal-entry 等占位符经 base 转发自 primitives)
 @use "base/base";
 @use "base/scrollbar";
 
@@ -16,8 +16,8 @@
 
 // 3. 页面模块
 @use "pages/carousel";
-@use "pages/categories";
-@use "pages/gallery";
+@use "pages/collection-cards";
+@use "pages/photo-page";
 @use "pages/footprint";
 @use "pages/series";
 @use "pages/about";

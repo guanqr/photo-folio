@@ -78,7 +78,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
 
     function apply(px, animate) {
         panelDetails.style.transition = animate
-            ? 'max-height var(--transition-reveal-fast), opacity var(--transition)'
+            ? 'max-height var(--transition-reveal-quick), opacity var(--transition-standard)'
             : 'none';
         panelDetails.style.maxHeight = px + 'px';
         // 溢出始终 hidden（窄屏滚动完全由手势/滚轮模型接管，程序化 scrollTop 不受影响）——

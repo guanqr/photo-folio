@@ -17,6 +17,7 @@
     {{ if gt (len $carouselPhotos) 0 }}
         <div class="carousel" id="home-carousel" data-autoplay-ms="{{ .Site.Params.carouselInterval }}">
             <div class="carousel-track">
+                {{ $carouselCfg := site.Params.imageSizes | default dict }}
                 {{ range $i, $photo := $carouselPhotos }}
                 {{ $cs := partial "utils/carousel-srcset.html" (dict "photo" $photo "site" $.Site) }}
                 {{/* URL 属性整段经 safeHTMLAttr 输出：srcset 含空格/逗号，交给 Hugo 会被按
@@ -32,9 +33,22 @@
                         {{/* 首张保持 src/srcset + eager + fetchpriority（LCP 元素，hero-preload
                             同步 imagesrcset）；其余张 data-src/data-srcset 由 JS 按需加载，
                             邻居在 requestIdleCallback 中预取 */}}
-                        {{/* 首张另带内联 AVIF 兜底：preload 请求早于 defer bundle，
-                            error 可能先于 JS 监听到达（非 AVIF 环境二次访问确定性复现） */}}
-                        <img {{ if eq $i 0 }}{{ $srcAttr | safeHTMLAttr }} {{ $srcsetAttr | safeHTMLAttr }} loading="eager" fetchpriority="high" onerror="this.onerror=null;if(this.srcset)this.srcset=this.srcset.split('format,avif').join('format,webp');if(this.getAttribute('src')&&this.getAttribute('src').includes('format,avif'))this.src=this.src.split('format,avif').join('format,webp')"{{ else }}{{ $dataSrcAttr | safeHTMLAttr }} {{ $dataSrcsetAttr | safeHTMLAttr }}{{ end }} sizes="100vw" decoding="async" alt="{{ $photo.alt }}" class="carousel-img">
+                        {{ if eq $i 0 }}
+                            {{ partial "utils/picture.html" (dict
+                                "src" $photo.src
+                                "hash" ($photo.hash | default "")
+                                "site" site
+                                "widths" ($carouselCfg.carouselWidths | default (slice 640 960 1280 1920))
+                                "fallbackWidth" ($carouselCfg.carousel | default 1920)
+                                "quality" ($carouselCfg.carouselQuality | default 85)
+                                "sizes" "100vw"
+                                "alt" $photo.alt
+                                "class" "carousel-img"
+                                "loading" "eager"
+                                "fetchpriority" true) }}
+                        {{ else }}
+                            <img {{ $dataSrcAttr | safeHTMLAttr }} {{ $dataSrcsetAttr | safeHTMLAttr }} sizes="100vw" decoding="async" alt="{{ $photo.alt }}" class="carousel-img">
+                        {{ end }}
                     </div>
                 </div>
                 {{ end }}

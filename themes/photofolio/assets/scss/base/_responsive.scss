@@ -3,14 +3,14 @@
 @media (max-width: 768px) {
     .header-inner,
     .footer-inner {
-        padding: 0 var(--space-md);
+        padding: 0 var(--space-base);
     }
 
     /* .container 的窄屏横向留白已在 _base 统一为 1em，此处无需再声明 */
 
     .footer-inner {
         flex-direction: column;
-        gap: var(--space-md);
+        gap: var(--space-base);
         text-align: center;
     }
 
@@ -33,7 +33,7 @@
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         /* 内容下移避开顶部导航栏（--space-page-top）+ 2em 间距；左右 1em 页边距与窄屏 header-inner 一致 */
-        padding: calc(var(--space-page-top) + var(--space-xxl)) var(--space-md) var(--space-xxl);
+        padding: calc(var(--space-page-top) + var(--space-2xl)) var(--space-base) var(--space-2xl);
 
         /* 页面已滚动时：面板直接以不透明打开，不做背景渐变 */
         &.nav-solid {
@@ -55,7 +55,7 @@
         &.active {
             background: var(--color-nav-bg);
             /* 底部同款淡投影（与滚动态导航栏一致）：面板下缘与页面内容分隔 */
-            box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-ghost));
+            box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-6));
             opacity: 1 !important;
             visibility: visible !important;
             transform: translateY(0) !important;
@@ -65,13 +65,13 @@
         ul {
             display: flex;
             flex-direction: column;
-            gap: var(--space-md);
+            gap: var(--space-base);
             align-items: stretch; /* 整行拉伸：文字固定最左、圆点可定位到最右 */
         }
 
         a, .nav-parent {
             position: relative;
-            font-size: var(--size-lead);
+            font-size: var(--size-lg);
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -132,7 +132,7 @@
             background: none;
             border: none;
             box-shadow: none;
-            transition: max-height var(--transition-layout), opacity var(--transition), visibility var(--transition);
+            transition: max-height var(--transition-layout), opacity var(--transition-standard), visibility var(--transition-standard);
         }
 
         .nav-dropdown-inner {
@@ -140,14 +140,14 @@
             min-height: 0;
             display: flex;
             flex-direction: column;
-            gap: var(--space-xxs);
+            gap: var(--space-2xs);
             padding: 0 0 0 var(--space-xl); /* 只保留左右缩进，不增加上下行距 */
             align-items: stretch; /* 子项整行拉伸：文字保持缩进、圆点贴屏幕最右 */
         }
 
         .nav-dropdown a {
-            font-size: var(--size-body);
-            padding: var(--space-xxs) 0;
+            font-size: var(--size-base);
+            padding: var(--space-2xs) 0;
         }
 
         /* 窄屏箭头旋转只跟随 sub-open——触屏点击后 :hover 粘性保持，
@@ -196,13 +196,13 @@
 
         ul {
             flex-direction: row;
-            gap: var(--space-xxl);
+            gap: var(--space-2xl);
             align-items: center;
             white-space: nowrap;
         }
 
         a {
-            font-size: var(--size-body);
+            font-size: var(--size-base);
             white-space: nowrap;
         }
 

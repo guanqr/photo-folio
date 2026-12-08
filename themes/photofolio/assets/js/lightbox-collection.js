@@ -16,7 +16,7 @@
  *   返回键回退历史、规范化比较防乱序参数误推）
  */
 import { isImageReady, pushQueryState, loadWithAvifFallback, replaceImageWidth } from './utils.js';
-import { getGridGen, getPlanItems } from './masonry-state.js';
+import { getGridGeneration, getPlanItems } from './masonry-state.js';
 
 export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     // 预加载缓存（裸 Image 引用）：已就绪与在途（complete=false）的条目都保留
@@ -64,7 +64,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         const grid = document.getElementById('masonry-grid');
         return {
             grid,
-            gen: grid ? getGridGen(grid) : -1,
+            gen: grid ? getGridGeneration(grid) : -1,
             plan: grid ? getPlanItems(grid) : null
         };
     };

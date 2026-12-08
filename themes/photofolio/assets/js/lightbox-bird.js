@@ -12,11 +12,11 @@
  * - 关闭灯箱静默复位为收起（同图像分析），开合时刷新窄屏抽屉高度/箭头
  */
 import { fillTemplate, anchorWhile, prefersReducedMotion } from './utils.js';
-import { createPanelCenterComp } from './lightbox-panel-comp.js';
+import { createPanelCenterCompensation } from './lightbox-panel-compensation.js';
 
 export function initLightboxBird({
     block, trigger, body, nameEl, sourceList, drawer, fallbackFocus,
-    panel, panelDetails, caption, tagsEl
+    panel, panelDetails, caption, chipsEl
 }) {
     if (!block || !trigger || !body) return { render() {}, reset() {}, cancelAnchor() {}, cancelCenterComp() {} };
 
@@ -56,12 +56,12 @@ export function initLightboxBird({
     block.setAttribute('aria-hidden', 'true');
     const scrollContainer = panelDetails || body.closest('.lightbox-panel-details');
     const panelEl = panel || (scrollContainer && scrollContainer.closest('.lightbox-panel'));
-    // 收起居中补偿与图像分析共用（见 lightbox-panel-comp.js）；图鉴 body/slot
-    // 收起用 --transition-reveal-fast（0.4s），下滑同长、收尾定时器同步对齐
+    // 收起居中补偿与图像分析共用（见 lightbox-panel-compensation.js）；图鉴 body/slot
+    // 收起用 --transition-reveal-quick（0.4s），下滑同长、收尾定时器同步对齐
     //（2026-11-10 审查 #29）
-    const centerComp = createPanelCenterComp({
-        panel: panelEl, panelDetails: scrollContainer, caption, tagsEl, drawer,
-        slideTransition: 'var(--transition-reveal-fast)'
+    const centerComp = createPanelCenterCompensation({
+        panel: panelEl, panelDetails: scrollContainer, caption, chipsEl, drawer,
+        slideTransition: 'var(--transition-reveal-quick)'
     });
     let open = false;
     let renderedId = null; // 已构建資料來源链接的鸟种 id（同一鸟种不重建）

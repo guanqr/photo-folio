@@ -28,15 +28,15 @@ export function initMobileNav() {
 
     // 开合过渡公共前缀：位移/淡入/可见性（两变体共用，避免逐字重复）
     const TRANSITION_BASE =
-        'transform var(--transition-layout), opacity var(--transition), visibility var(--transition), ';
+        'transform var(--transition-layout), opacity var(--transition-standard), visibility var(--transition-standard), ';
 
     const TRANSITION_STYLE =
-        TRANSITION_BASE + 'background var(--transition), backdrop-filter var(--transition), -webkit-backdrop-filter var(--transition), box-shadow var(--transition)';
+        TRANSITION_BASE + 'background var(--transition-standard), backdrop-filter var(--transition-standard), -webkit-backdrop-filter var(--transition-standard), box-shadow var(--transition-standard)';
 
     // 仅位移/淡入的过渡（页面已滚动时用：面板直接不透明打开，不做背景渐变；
     // 底部阴影仍随开合渐入渐出，与未滚动态一致）
     const TRANSITION_STYLE_NO_BG =
-        TRANSITION_BASE + 'box-shadow var(--transition)';
+        TRANSITION_BASE + 'box-shadow var(--transition-standard)';
 
     let pendingEnd = null; // 在途 transitionend 收尾槽位（开合前作废旧监听，防幽灵收尾）
 

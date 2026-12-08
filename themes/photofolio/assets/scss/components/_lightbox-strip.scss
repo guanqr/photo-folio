@@ -5,39 +5,39 @@
    窄屏条在抽屉下方；抽屉上限在 lightbox-drawer 中同步扣除本条高度。 */
 .lightbox {
     /* 条高（含上下留白）；无缩略图条时为 0 */
-    --lightbox-strip-h: 0em;
-    --lightbox-strip-thumb-h: 3.375em;
+    --lightbox-strip-height: 0em;
+    --lightbox-strip-thumb-height: 3.375em;
 
     &.has-strip {
-        --lightbox-strip-h: 4.75em;
+        --lightbox-strip-height: 4.75em;
     }
 }
 
 /* ≤1000px（与灯箱抽屉断点一致，见 utils.js BP_LIGHTBOX_NARROW）：条更矮 */
 @media (max-width: 1000px) {
     .lightbox {
-        --lightbox-strip-thumb-h: 2.75em;
+        --lightbox-strip-thumb-height: 2.75em;
 
         &.has-strip {
-            --lightbox-strip-h: 4em;
+            --lightbox-strip-height: 4em;
         }
     }
 
     /* 窄屏条是内容区之外的 flex 行：负 bottom 把箭头容器补回整页高度，
        箭头始终位于页面高度中线（全屏时变量为 0，自然回到 inset:0） */
     .lightbox-arrows {
-        bottom: calc(-1 * var(--lightbox-strip-h, 0em));
+        bottom: calc(-1 * var(--lightbox-strip-height, 0em));
     }
 }
 
 .lightbox-strip {
     flex: none;
     position: relative;
-    z-index: 2; /* 与 .lightbox-content 同层，高于毛玻璃背景 */
-    height: var(--lightbox-strip-h);
+    z-index: 2; /* 与 .lightbox-body 同层，高于毛玻璃背景 */
+    height: var(--lightbox-strip-height);
     /* 主图缩放时淡出但保留布局（见 _lightbox-magnify.scss） */
     transition: opacity var(--transition-layout), visibility var(--transition-layout);
-    padding: 0 var(--space-md); /* 与顶栏/箭头边距一致 */
+    padding: 0 var(--space-base); /* 与顶栏/箭头边距一致 */
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -59,12 +59,12 @@
     }
 
     .lightbox-img-area {
-        padding-bottom: calc(var(--space-md) + var(--lightbox-strip-h, 0em));
+        padding-bottom: calc(var(--space-base) + var(--lightbox-strip-height, 0em));
     }
 
     .lightbox-panel {
         /* 与图片区底部同值：内容底边与照片底边对齐（顶部同为 4em 顶栏留白） */
-        padding-bottom: calc(var(--space-md) + var(--lightbox-strip-h, 0em));
+        padding-bottom: calc(var(--space-base) + var(--lightbox-strip-height, 0em));
     }
 }
 
@@ -95,17 +95,17 @@
     /* 按钮不继承页面字号（UA 默认 ~13.3px），会让 em 尺寸偏小；
        继承后缩略图高度/比例宽与灯箱其它 em 尺寸同一基准 */
     font: inherit;
-    height: var(--lightbox-strip-thumb-h);
-    width: calc(var(--strip-ratio, 1.5) * var(--lightbox-strip-thumb-h));
+    height: var(--lightbox-strip-thumb-height);
+    width: calc(var(--strip-ratio, 1.5) * var(--lightbox-strip-thumb-height));
     box-sizing: border-box;
     padding: 0;
-    border: 0.0625em solid hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faint));
+    border: 0.0625em solid hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-4));
     border-radius: 0.1875em;
     background: none;
     overflow: hidden;
     opacity: 0.42;
     cursor: pointer;
-    transition: opacity var(--transition), border-color var(--transition), box-shadow var(--transition);
+    transition: opacity var(--transition-standard), border-color var(--transition-standard), box-shadow var(--transition-standard);
     -webkit-user-drag: none;
 
     img {

@@ -29,7 +29,7 @@ const DESKTOP_MAP_RATIO = 0.45;
 const RATIO_MIN_W = BP_DESKTOP_MIN - 1; // 窄屏区域起点（768）：与全站窄屏上限互补，经单源推导
 const RATIO_MAX_W = 1200;
 
-export function targetHForWidth(width) {
+export function targetHeightForWidth(width) {
     const r = Math.min(1, Math.max(0, (width - RATIO_MIN_W) / (RATIO_MAX_W - RATIO_MIN_W)));
     return Math.round(VIEW_W * (NARROW_MAP_RATIO + (DESKTOP_MAP_RATIO - NARROW_MAP_RATIO) * r));
 }
@@ -161,7 +161,7 @@ export function buildRegionLayer(g, data, pr, locationData, statsByName, nameOf,
         const siteName = nameOf(key);
         const entry = siteName ? locationData.find((d) => d.name === siteName) : null;
         const attrs = {
-            class: 'fm-region' + (entry ? '' : ' is-inert'),
+            class: 'footprint-region' + (entry ? '' : ' is-inert'),
             'data-name': siteName || key,
         };
         if (entry) {

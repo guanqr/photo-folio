@@ -5,10 +5,10 @@
    规则都会在两份样式表里重复输出 */
 
 /* 胶囊几何基类：筛选按钮、轮播胶囊按钮、地图降级链接共用（边框色各自声明） */
-%pill {
+%chip {
     border-style: solid;
     border-width: 0.0625em;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-round);
 }
 
 /* 卡片表面基类：卡片底色 + 细边框（圆角档/阴影/悬停由使用方按需声明） */
@@ -27,12 +27,12 @@
 }
 
 /* 幽灵胶囊基类：透明底 + 边框/文字基色；hover 强调描边（文字色由使用方覆盖） */
-%pill-ghost {
-    @extend %pill;
+%chip-ghost {
+    @extend %chip;
     background: transparent;
     border-color: var(--color-border);
     color: var(--color-text-secondary);
-    transition: border-color var(--transition), color var(--transition);
+    transition: border-color var(--transition-standard), color var(--transition-standard);
 
     &:hover {
         border-color: var(--color-accent-subtle);
@@ -40,13 +40,13 @@
 }
 
 /* 胶囊激活态：强调色填充 + 卡片色文字 */
-%pill-active {
+%chip-active {
     background: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-bg-card);
 }
 
-/* 滚动入场基类：初始隐藏并下移，揭示时淡入归位（masonry-item / category-card 共用） */
+/* 滚动入场基类：初始隐藏并下移，揭示时淡入归位（masonry-item / collection-card 共用） */
 %reveal-entry {
     opacity: 0;
     transform: translateY(1.5em);
@@ -77,14 +77,14 @@
         'YTUC' 710;
 }
 
-/* 区块标题基类：字体栈/字重/颜色/过渡统一（home-section-title / page-others-title 共用，
+/* 区块标题基类：字体栈/字重/颜色/过渡统一（home-section-title / related-cards-title 共用，
    字号与间距由使用方按 h1/h2 档位声明） */
 %section-heading {
     font-family: var(--font-heading);
     @include amstelvar-title;
     font-weight: 600;
     color: var(--color-text);
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 }
 
 /* 灯箱详情区通用触发行：图像分析与觀鳥圖鑑共用（两处曾逐条复制，任一处
@@ -95,24 +95,24 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    margin-top: var(--space-md);
-    padding: var(--space-xxs) 0;
-    max-height: 2em; /* 略高于自然高度（一行 --size-small + 0.5em 边距） */
+    margin-top: var(--space-base);
+    padding: var(--space-2xs) 0;
+    max-height: 2em; /* 略高于自然高度（一行 --size-sm + 0.5em 边距） */
     overflow: hidden;
     background: none;
     border: none;
     color: var(--color-text-muted);
     font-family: var(--font-meta);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity var(--transition), color var(--transition),
+    transition: opacity var(--transition-standard), color var(--transition-standard),
         max-height var(--transition-reveal), margin-top var(--transition-reveal), padding var(--transition-reveal);
 
     svg {
         width: var(--icon-sm);
         height: var(--icon-sm);
-        transition: transform var(--transition-spring);
+        transition: transform var(--transition-lift);
     }
 
     &:hover {
@@ -136,16 +136,16 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    margin: var(--space-md) 0 0;
-    padding: var(--space-xxs) 0;
+    margin: var(--space-base) 0 0;
+    padding: var(--space-2xs) 0;
     background: none;
     border: none;
     color: var(--color-text-muted);
     font-family: var(--font-meta);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 
     svg {
         width: var(--icon-sm);
@@ -160,7 +160,7 @@
 /* 详情区正文：觀鳥圖鑑正文 */
 @mixin lightbox-detail-text {
     margin: 0;
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
 }

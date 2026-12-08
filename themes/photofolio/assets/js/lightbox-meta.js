@@ -1,18 +1,18 @@
 /**
  * 灯箱元信息面板渲染（独立模块；集成见 lightbox.js）
  *
- * - 地点/日期简行、EXIF 分行列表、标题下方分类/系列胶囊——由照片对象填充；
+ * - 地点/日期简行、EXIF 分行列表、标题下方分类/系列chip——由照片对象填充；
  *   标题（caption）与节气标识仍由 lightbox.js 直接写入
  * - 镜头型号展示缩减：仅保留到光圈值为止（`f/x-x` 与「焦距/光圈」`x/y` 两种
  *   EXIF 写法），其后的字母/系列后缀（Z、VR、S、Di III VC VXD…）不展示；
  *   型号统一大写——照片数据原始记录不动，仅灯箱展示处理
- * - EXIF 行结构（图标/标签）由模板渲染，这里只填值——行配置与 li 列表
+ * - EXIF 行结构（图标/chip）由模板渲染，这里只填值——行配置与 li 列表
  *   恒定，初始化时一次建好，切图时不再重建；单位/缺失文案由模板 data-* 的
  *   i18n 格式串提供，JS 不再硬编码 mm/f//ISO/s/N/A
  */
 import { fillTemplate } from './utils.js';
 
-export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exifList }) {
+export function initLightboxMeta({ chipsEl, metaEl, metaPlaceEl, metaDateEl, exifList }) {
     const shortLens = (lens) => {
         // 光圈两种写法：f/4-6.3 与「焦距/光圈」16/1.8（Viltrox AF 16/1.8 Z 实测，
         // 2026-11-30）；只认前一种时其 Z 后缀截不掉。截到光圈值末尾后统一大写，
@@ -75,31 +75,31 @@ export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exif
         });
     }
 
-    // 标题下方的分类/系列胶囊（点击跳转对应页面）：常驻标签保留，仅对新增/
-    // 删除的标签做淡入淡出；标签行本身从空↔有高度折叠（见 _lightbox-panel.scss）
-    const tagsInner = tagsEl ? (tagsEl.querySelector('.lightbox-tags-inner') || tagsEl) : null;
+    // 标题下方的分类/系列chip（点击跳转对应页面）：常驻chip保留，仅对新增/
+    // 删除的chip做淡入淡出；chip行本身从空↔有高度折叠（见 _lightbox-panel.scss）
+    const chipsInner = chipsEl ? (chipsEl.querySelector('.lightbox-chips-inner') || chipsEl) : null;
 
-    function makeTag(t) {
+    function makeChip(t) {
         const a = document.createElement('a');
-        a.className = 'lightbox-tag';
+        a.className = 'lightbox-chip';
         a.href = t.url;
         a.textContent = t.text;
-        a.dataset.tagKey = t.key;
+        a.dataset.chipKey = t.key;
         return a;
     }
 
-    function renderTags(p) {
-        if (!tagsEl || !tagsInner) return;
-        // key 用标签类型而非值：分类值变化只更新文字（文字不淡出），
-        // 只有系列标签等“整类标签有↔无”才走淡入/淡出
-        const pills = [];
-        if (p.category && p.categoryUrl) pills.push({ key: 'category', text: p.category, url: p.categoryUrl });
-        if (p.series && p.seriesUrl) pills.push({ key: 'series', text: p.series, url: p.seriesUrl });
-        const wanted = new Set(pills.map((t) => t.key));
+    function renderChips(p) {
+        if (!chipsEl || !chipsInner) return;
+        // key 用chip类型而非值：分类值变化只更新文字（文字不淡出），
+        // 只有系列chip等“整类chip有↔无”才走淡入/淡出
+        const chips = [];
+        if (p.category && p.categoryUrl) chips.push({ key: 'category', text: p.category, url: p.categoryUrl });
+        if (p.series && p.seriesUrl) chips.push({ key: 'series', text: p.series, url: p.seriesUrl });
+        const wanted = new Set(chips.map((t) => t.key));
 
-        // 整类标签不再存在：先淡出；延时移除与 --transition 同长
-        Array.from(tagsInner.children).forEach((el) => {
-            if (!el.dataset.tagKey || wanted.has(el.dataset.tagKey)) return;
+        // 整类chip不再存在：先淡出；延时移除与 --transition-standard 同长
+        Array.from(chipsInner.children).forEach((el) => {
+            if (!el.dataset.chipKey || wanted.has(el.dataset.chipKey)) return;
             if (el.classList.contains('is-leaving')) return;
             el.classList.add('is-leaving');
             el.setAttribute('aria-hidden', 'true');
@@ -107,15 +107,15 @@ export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exif
             setTimeout(() => { if (el.isConnected) el.remove(); }, 320);
         });
 
-        // 同类型标签复用并原位更新文字；整类新增才插入并淡入
-        pills.forEach((t, i) => {
-            let el = Array.from(tagsInner.children).find((node) => (
-                node.dataset.tagKey === t.key && !node.classList.contains('is-leaving')
+        // 同类型chip复用并原位更新文字；整类新增才插入并淡入
+        chips.forEach((t, i) => {
+            let el = Array.from(chipsInner.children).find((node) => (
+                node.dataset.chipKey === t.key && !node.classList.contains('is-leaving')
             ));
             if (!el) {
-                el = makeTag(t);
+                el = makeChip(t);
                 el.classList.add('is-entering');
-                tagsInner.insertBefore(el, tagsInner.children[i] || null);
+                chipsInner.insertBefore(el, chipsInner.children[i] || null);
                 void el.offsetWidth; // 先提交 entering 起点，再移除 class 触发过渡
                 requestAnimationFrame(() => el.classList.remove('is-entering'));
             } else {
@@ -123,7 +123,7 @@ export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exif
                 if (el.textContent !== t.text) el.textContent = t.text;
             }
         });
-        tagsEl.classList.toggle('is-visible', pills.length > 0);
+        chipsEl.classList.toggle('is-visible', chips.length > 0);
     }
 
     return {
@@ -131,7 +131,7 @@ export function initLightboxMeta({ tagsEl, metaEl, metaPlaceEl, metaDateEl, exif
         render(p) {
             setMeta(p);
             renderExif(p);
-            renderTags(p);
+            renderChips(p);
         }
     };
 }

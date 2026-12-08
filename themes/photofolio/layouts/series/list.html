@@ -4,13 +4,13 @@
 {{/* 只过滤出所有的“系列封面” */}}
 {{ $coverPhotos := partial "components/series-covers.html" (dict "photos" $sortedPhotos) }}
 
-<section class="gallery-page">
+<section class="photo-page">
     {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "series_count" "count" (len $coverPhotos)) }}
 
     <div class="container section-list-grid">
         {{ if gt (len $coverPhotos) 0 }}
             {{/* 系列目录：与首页系列区块同款卡片（封面图 + 系列名 + 总张数） */}}
-            {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos) }}
+            {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos "priority" true) }}
         {{ else }}
         {{ partial "components/empty-state.html" (dict "titleKey" "no_series" "hintKey" "no_series_hint") }}
         {{ end }}

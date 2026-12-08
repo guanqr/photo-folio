@@ -5,27 +5,27 @@
    避免相邻区块的上下边距叠加出大空隙 */
 .home-section {
     /* 顶部间距 = 页脚 margin-top（2em）+ 底部留白（1.5em），与页面底端节奏一致 */
-    margin-top: calc(var(--space-xxl) + var(--space-xl));
-    padding-bottom: var(--space-footer-gap); /* φ × --space-xxl + 页脚 margin-top --space-xxl = 页尾 φ² × --space-xxl */
+    margin-top: calc(var(--space-2xl) + var(--space-xl));
+    padding-bottom: var(--space-footer-gap); /* φ × --space-2xl + 页脚 margin-top --space-2xl = 页尾 φ² × --space-2xl */
 }
 
 /* 区块标题行：标题在左、「查看全部」胶囊在右；上下留白一致（各 1.25em，2026-11-26
    由标题自身的 margin 上移到行容器，标题与按钮共享同一行基线区的外边距） */
 .home-section-head {
     display: flex;
-    /* 基线对齐：flex-end 对齐的是盒子底边，标题 --size-heading-primary 与链接 --size-small 的行间留白
+    /* 基线对齐：flex-end 对齐的是盒子底边，标题 --size-4xl 与链接 --size-sm 的行间留白
        不同，盒底齐平反而文字错位；baseline 让两侧文字底部落在同一线（2026-11-26） */
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-md);
+    gap: var(--space-base);
     margin: var(--space-lg) 0;
 }
 
 /* 区块标题：H1 字号（外边距由 .home-section-head 统一控制） */
 .home-section-title {
     @extend %section-heading;
-    /* 区块标题 = 卡片标题 × 黄金比例（--size-lead 1.2em × 1.618 ≈ 1.94em） */
-    font-size: calc(var(--size-lead) * var(--ratio-golden));
+    /* 区块标题 = 卡片标题 × 黄金比例（--size-lg 1.2em × 1.618 ≈ 1.94em） */
+    font-size: calc(var(--size-lg) * var(--ratio-golden));
     margin: 0;
 }
 
@@ -34,14 +34,14 @@
 .home-section-more {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-2xs);
     flex: none;
     font-family: var(--font-meta);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     white-space: nowrap;
     text-decoration: none;
     color: var(--color-text-muted);
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 
     svg {
         width: var(--icon-sm);
@@ -54,10 +54,10 @@
 }
 
 /* 移动优先：≤500 单列 → 501–1000 两列 → ≥1001 三列（501 与瀑布流窄屏档位对齐） */
-.grid {
+.card-grid {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
-    gap: var(--space-md);
+    gap: var(--space-base);
 
     /* 裁剪列数切换 FLIP 的瞬态 transform 溢出（2026-10-18 诊断）：cards-flip 的
        Invert 阶段把卡片经 translate/scale 摆回旧列位置，宽→窄切换时旧位置超出
@@ -76,33 +76,33 @@
    保持两列；1001 起的 lg 档由 _base.scss 的 --layout-tier 表达（JS 只读变量）。
    JS 内联列数优先，本段保留为无 JS 降级 */
 @media (min-width: 501px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (min-width: 1001px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* 单卡宽度纯 calc 推导：容器可用宽（上限 74.088em、左右各 1em 内边距）
    减去当前列数的间隙后均分；卡片的流式排版只依赖这个结果，不使用 cqi */
-.grid > .category-card {
-    --category-card-w: calc(
-        min(100vw, var(--container-width)) - 2 * var(--space-md)
+.card-grid > .collection-card {
+    --collection-card-width: calc(
+        min(100vw, var(--container-width)) - 2 * var(--space-base)
     );
 }
 
 @media (min-width: 501px) {
-    .grid > .category-card {
-        --category-card-w: calc(
-            (min(100vw, var(--container-width)) - 3 * var(--space-md)) / 2
+    .card-grid > .collection-card {
+        --collection-card-width: calc(
+            (min(100vw, var(--container-width)) - 3 * var(--space-base)) / 2
         );
     }
 }
 
 @media (min-width: 1001px) {
-    .grid > .category-card {
-        --category-card-w: calc(
-            (min(100vw, var(--container-width)) - 4 * var(--space-md)) / 3
+    .card-grid > .collection-card {
+        --collection-card-width: calc(
+            (min(100vw, var(--container-width)) - 4 * var(--space-base)) / 3
         );
     }
 }
@@ -112,24 +112,28 @@
    首页可见数量沿用宽屏 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
    渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（501/1001，
    JS 侧只读 --layout-tier）。页面底部「其他分類/系列」入口小卡有独立样式 */
-.grid > .category-card {
+.card-grid > .collection-card {
     position: relative;
     display: block;
     aspect-ratio: 3 / 2;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
     overflow: hidden;
     transition:
-        transform var(--transition-spring),
-        border-color var(--transition),
-        box-shadow var(--transition),
-        background-color var(--transition),
+        transform var(--transition-lift),
+        border-color var(--transition-standard),
+        box-shadow var(--transition-standard),
+        background-color var(--transition-standard),
         opacity var(--transition-reveal);
 
     /* 叠字卡：封面铺满卡片，标题/张数压在底部渐变上（复用照片悬停同一套 token） */
-    .category-image {
+    .collection-media {
         position: absolute;
         inset: 0;
         aspect-ratio: auto;
+
+        picture {
+            display: contents; /* 首卡 picture 不改变 img 的绝对定位/铺满布局 */
+        }
 
         img {
             width: 100%;
@@ -143,7 +147,7 @@
         @include card-hover(-0.15em, var(--shadow-card));
     }
 
-    .category-info {
+    .collection-info {
         position: absolute;
         left: 0;
         right: 0;
@@ -152,58 +156,58 @@
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
         /* 流体排版：下限 = 瀑布流悬停信息（标题/地点小字与内边距），
-           上限 = 分类卡原有宽屏设计；单卡宽度由 --category-card-w 纯 calc
+           上限 = 分类卡原有宽屏设计；单卡宽度由 --collection-card-width 纯 calc
            推导，在约 280–374px 宽卡之间线性过渡，两端由 clamp 钳制。
-           下限：title --size-small / count --size-meta；padding space-xl/sm/xs；
-           gap space-xxs。上限：title --size-lead / count --size-small；
+           下限：title --size-sm / count --size-xs；padding space-xl/sm/xs；
+           gap space-xxs。上限：title --size-lg / count --size-sm；
            padding space-xxl/lg/sm；gap space-xs（2026-12-07） */
-        --category-fluid-min: calc(var(--space-md) * 17.5); /* 280px */
-        --category-title-size: clamp(
-            var(--size-small),
-            calc(var(--size-small) + (var(--category-card-w) - var(--category-fluid-min)) * 0.06241),
-            var(--size-lead)
+        --collection-fluid-min: calc(var(--space-base) * 17.5); /* 280px */
+        --collection-title-size: clamp(
+            var(--size-sm),
+            calc(var(--size-sm) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.06241),
+            var(--size-lg)
         );
-        --category-count-size: clamp(
-            var(--size-meta),
-            calc(var(--size-meta) + (var(--category-card-w) - var(--category-fluid-min)) * 0.02364),
-            var(--size-small)
+        --collection-count-size: clamp(
+            var(--size-xs),
+            calc(var(--size-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.02364),
+            var(--size-sm)
         );
-        --category-pad-top: clamp(
+        --collection-pad-top: clamp(
             var(--space-xl),
-            calc(var(--space-xl) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04902),
-            var(--space-xxl)
+            calc(var(--space-xl) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04902),
+            var(--space-2xl)
         );
-        --category-pad-side: clamp(
+        --collection-pad-side: clamp(
             var(--space-sm),
-            calc(var(--space-sm) + (var(--category-card-w) - var(--category-fluid-min)) * 0.0766),
+            calc(var(--space-sm) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.0766),
             var(--space-lg)
         );
-        --category-pad-bottom: clamp(
+        --collection-pad-bottom: clamp(
             var(--space-xs),
-            calc(var(--space-xs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+            calc(var(--space-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
             var(--space-sm)
         );
-        --category-row-gap: clamp(
-            var(--space-xxs),
-            calc(var(--space-xxs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+        --collection-row-gap: clamp(
+            var(--space-2xs),
+            calc(var(--space-2xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
             var(--space-xs)
         );
-        --category-col-gap: clamp(
+        --collection-col-gap: clamp(
             var(--space-xs),
-            calc(var(--space-xs) + (var(--category-card-w) - var(--category-fluid-min)) * 0.04255),
+            calc(var(--space-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
             var(--space-sm)
         );
-        gap: var(--category-row-gap) var(--category-col-gap);
-        padding: var(--category-pad-top) var(--category-pad-side) var(--category-pad-bottom);
+        gap: var(--collection-row-gap) var(--collection-col-gap);
+        padding: var(--collection-pad-top) var(--collection-pad-side) var(--collection-pad-bottom);
         background: var(--photo-hover-overlay);
     }
 
-    .category-title {
+    .collection-title {
         grid-column: 1;
         grid-row: 1;
         min-width: 0; /* 允许收缩，长名称走省略号 */
         font-family: var(--font-body);
-        font-size: var(--category-title-size);
+        font-size: var(--collection-title-size);
         font-weight: 600;
         line-height: var(--leading-tight);
         color: var(--color-photo-hover-title);
@@ -212,18 +216,18 @@
         text-overflow: ellipsis;
     }
 
-    .category-count {
+    .collection-count {
         grid-column: 1;
         grid-row: 2;
         font-family: var(--font-meta);
-        font-size: var(--category-count-size);
+        font-size: var(--collection-count-size);
         font-weight: 400;
         line-height: var(--leading-tight);
         color: var(--color-photo-hover-meta);
     }
 
     /* 右侧跳转箭头：跨标题/张数两行垂直居中 */
-    .category-arrow {
+    .collection-arrow {
         grid-column: 2;
         grid-row: 1 / span 2;
         align-self: center;
@@ -233,7 +237,7 @@
 
 /* 目录卡跳转箭头（与返回顶部/灯箱控件同款）：带尾箭头（arrow_up_right）+
    圆形描边、无阴影；直径 --control-sm（2.5em / 40px）；各上下文只声明网格位置 */
-.category-arrow {
+.collection-arrow {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -242,7 +246,7 @@
     border: 0.0625em solid var(--color-photo-hover-meta);
     border-radius: 50%;
     color: var(--color-photo-hover-meta);
-    transition: color var(--transition), border-color var(--transition);
+    transition: color var(--transition-standard), border-color var(--transition-standard);
 
     svg {
         display: block;
@@ -251,7 +255,7 @@
     }
 }
 
-.category-card:hover .category-arrow {
+.collection-card:hover .collection-arrow {
     color: var(--color-photo-hover-title);
     border-color: var(--color-photo-hover-title);
 }
@@ -259,50 +263,50 @@
 /* 第 4 张卡片跨断点进出时做淡出/淡入（宽屏隐藏、中屏 2×2 恢复）：display 走
    allow-discrete 过渡——元素保持渲染、透明度过渡结束后才真正 display:none，
    不再瞬变；@starting-style 为 display:none → block 补起始透明度。过渡声明需
-   覆盖基类全部属性（.category-card 的同款列表 + opacity/display），改基类
+   覆盖基类全部属性（.collection-card 的同款列表 + opacity/display），改基类
    transition 时同步这里。行数变化本身无法过渡，仍在该淡出结束时一次性完成 */
-.home-section .grid > .category-card:nth-child(4) {
+.home-section .card-grid > .collection-card:nth-child(4) {
     transition:
-        transform var(--transition-spring),
-        border-color var(--transition),
-        box-shadow var(--transition),
-        background-color var(--transition),
-        opacity var(--transition-fast),
-        display var(--transition-fast) allow-discrete;
+        transform var(--transition-lift),
+        border-color var(--transition-standard),
+        box-shadow var(--transition-standard),
+        background-color var(--transition-standard),
+        opacity var(--transition-micro),
+        display var(--transition-micro) allow-discrete;
 }
 
-.home-section .grid > .category-card:nth-child(n + 4) {
+.home-section .card-grid > .collection-card:nth-child(n + 4) {
     display: none;
     opacity: 0; /* 隐藏态：退出淡出由此计算 1 → 0，display 在过渡结束后才翻转 */
 }
 
 @media (min-width: 501px) and (max-width: 1000px) {
     /* 两列区间恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
-    .home-section .grid > .category-card:nth-child(4) {
+    .home-section .card-grid > .collection-card:nth-child(4) {
         display: block;
         opacity: 1;
     }
 
-    .home-section .grid > .category-card:nth-child(n + 5) {
+    .home-section .card-grid > .collection-card:nth-child(n + 5) {
         display: none;
     }
 }
 
 @starting-style {
-    .home-section .grid > .category-card:nth-child(4) { opacity: 0; }
+    .home-section .card-grid > .collection-card:nth-child(4) { opacity: 0; }
 }
 
 /* 分类卡片：上图下文结构 */
-.category-card {
+.collection-card {
     @extend %reveal-entry;
     @extend %card-surface;
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius-sm); /* 图片大卡：8px，小于 UI 容器 12px */
+    border-radius: var(--radius-md); /* 图片大卡：8px，小于 UI 容器 12px */
     overflow: hidden;
     /* 隔离布局/样式；不含 paint，保留悬停阴影与上移 */
     contain: layout style;
-    transition: transform var(--transition-spring), border-color var(--transition), box-shadow var(--transition), background-color var(--transition), opacity var(--transition-reveal);
+    transition: transform var(--transition-lift), border-color var(--transition-standard), box-shadow var(--transition-standard), background-color var(--transition-standard), opacity var(--transition-reveal);
 
     &:hover {
         @include card-hover(-0.35em, var(--shadow-pop));
@@ -310,7 +314,7 @@
 }
 
 /* 图片容器：固定比例，不覆盖文字 */
-.category-image {
+.collection-media {
     position: relative;
     width: 100%;
     aspect-ratio: 3/2;
@@ -326,22 +330,22 @@
 }
 
 /* 底部信息区域：自然流式布局 */
-.category-info {
+.collection-info {
     padding: var(--space-xl);
     display: flex;
     flex-direction: column;
-    gap: var(--space-xxs);
+    gap: var(--space-2xs);
     flex: 1;
 }
 
-.category-title {
+.collection-title {
     @extend %section-heading;
-    font-size: var(--size-heading-tertiary);
+    font-size: var(--size-xl);
 }
 
-.category-count {
-    font-size: var(--size-small);
+.collection-count {
+    font-size: var(--size-sm);
     color: var(--color-accent);
     font-weight: 500;
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 }

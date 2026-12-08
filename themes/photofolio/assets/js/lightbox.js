@@ -10,7 +10,7 @@ import { initLightboxCounter } from './lightbox-counter.js';
 import { initLightboxFullscreen } from './lightbox-fullscreen.js';
 import { initLightboxMagnify } from './lightbox-magnify.js';
 import { initLightboxSwitch } from './lightbox-switch.js';
-import { initLightboxAnalysisControl } from './lightbox-analysis-control.js';
+import { initLightboxAnalysisSection } from './lightbox-analysis-section.js';
 import { initLightboxAnalysisHelp } from './lightbox-analysis-help.js';
 import { initLightboxJournalRefs } from './lightbox-journal-refs.js';
 import { loadEntry } from './entry-loader.js';
@@ -38,7 +38,7 @@ export function initLightbox() {
     const lightboxImgLoading = document.getElementById('lightbox-img-loading');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const lightboxSolarTerm = document.getElementById('lightbox-solar-term');
-    const tagsEl = document.getElementById('lightbox-tags');
+    const chipsEl = document.getElementById('lightbox-chips');
     const lightboxMeta = document.getElementById('lightbox-meta');
     const lightboxMetaPlace = document.querySelector('#lightbox-meta-place .lightbox-meta-text');
     const lightboxMetaDate = document.querySelector('#lightbox-meta-date .lightbox-meta-text');
@@ -115,7 +115,7 @@ export function initLightbox() {
     // 随图片同步淡入的元信息元素：打开时全部隐藏，图片加载完成后统一揭示——
     // 标题 / 分类与系列胶囊 / 地点日期简行 / EXIF / 分析触发行 / 直方图与色卡 / 影调与色彩
     const revealSynced = [
-        lightboxCaption, tagsEl, lightboxMeta, exifList, analysisTrigger,
+        lightboxCaption, chipsEl, lightboxMeta, exifList, analysisTrigger,
         paletteWrap, tonalWrap, satWrap, hueWrap, analysisErrorEl,
         lightboxBirdSlot, lightboxJournalRefsSlot,
     ].filter(Boolean);
@@ -165,7 +165,7 @@ export function initLightbox() {
                 block: lightboxBird, trigger: lightboxBirdTrigger, body: lightboxBirdBody,
                 nameEl: lightboxBirdName, sourceList: lightboxBirdSources, drawer,
                 // 桌面收起居中补偿与图像分析共用（标题/胶囊/详情区 + 面板）
-                panel, panelDetails, caption: lightboxCaption, tagsEl,
+                panel, panelDetails, caption: lightboxCaption, chipsEl,
                 // 切到无图鉴的照片时，块内聚焦节点被隐藏，焦点交给常显的关闭按钮
                 fallbackFocus: lightboxClose
             });
@@ -232,13 +232,13 @@ export function initLightbox() {
         block: lightboxJournalRefs, trigger: lightboxJournalRefsTrigger, body: lightboxJournalRefsBody,
         list: lightboxJournalRefsList,
         collapseBtn: lightboxJournalRefsCollapse, slotEl: lightboxJournalRefsSlot,
-        drawer, panel, panelDetails, caption: lightboxCaption, tagsEl,
+        drawer, panel, panelDetails, caption: lightboxCaption, chipsEl,
         fallbackFocus: lightboxClose
     });
 
     // 元信息面板渲染（独立模块见 lightbox-meta.js）：简行/EXIF/胶囊填充
     const meta = initLightboxMeta({
-        tagsEl,
+        chipsEl,
         metaEl: lightboxMeta,
         metaPlaceEl: lightboxMetaPlace,
         metaDateEl: lightboxMetaDate,
@@ -380,7 +380,7 @@ export function initLightbox() {
     // 捏合，缩放后拖动平移；面板与缩略图条淡出但保留布局，不触发重排
     magnify = initLightboxMagnify({
         lightbox, img: lightboxImg, area: lightboxImgArea,
-        content: lightbox.querySelector('.lightbox-content'),
+        content: lightbox.querySelector('.lightbox-body'),
         button: document.getElementById('lightbox-magnify'),
         // 全屏模式禁用主图缩放：按钮隐藏、滚轮/捏合/点击/双击均不响应
         isBlocked: () => !lightbox.classList.contains('active')
@@ -397,12 +397,12 @@ export function initLightbox() {
         }
     });
 
-    // 分析区开合控制（独立模块见 lightbox-analysis-control.js）：展开收起过渡、
+    // 分析区开合控制（独立模块见 lightbox-analysis-section.js）：展开收起过渡、
     // 收起位置补偿、关闭静默重置——展开时渲染当前照片分析（数据通常已由切换
     // 管线预取就绪；缓存未命中时现场拉取，由本文件注入）
-    const analysisControl = initLightboxAnalysisControl({
+    const analysisControl = initLightboxAnalysisSection({
         trigger: analysisTrigger, wrap: analysisWrap,
-        caption: lightboxCaption, tagsEl, panelDetails, panel,
+        caption: lightboxCaption, chipsEl, panelDetails, panel,
         drawer,
         analyze: analyzeCurrent
     });
@@ -465,8 +465,8 @@ export function initLightbox() {
     }
 
     // 分类/系列胶囊：点击关闭灯箱（跳转由 SPA 常规拦截处理）
-    if (tagsEl) {
-        tagsEl.addEventListener('click', (e) => {
+    if (chipsEl) {
+        chipsEl.addEventListener('click', (e) => {
             if (e.target.closest('a')) switchModule.close();
         });
     }

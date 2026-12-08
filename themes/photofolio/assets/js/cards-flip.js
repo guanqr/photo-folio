@@ -3,7 +3,7 @@
 // - 档位信号与瀑布流同源：只读 :root 的 --layout-tier / --layout-tier-exit
 //   （CSS 媒体查询写入）。不用 window.innerWidth/matchMedia——iPad Safari 旋转后
 //   这些值可能永久陈旧，CSS 变量会随媒体查询重新求值（2026-11-14）
-// - 列数 = 1/2/2/3（首页、目录页与底部入口卡统一 .grid）：xs 单列、
+// - 列数 = 1/2/2/3（首页、目录页与底部入口卡统一 .card-grid）：xs 单列、
 //   sm/md 两列、lg 三列，与瀑布流窄屏断点对齐（2026-12-07）
 // - 滞回：升档需 exit 档位越过当前档位（比基础档位高 20px），降档立即生效，
 //   与瀑布流 masonry.js updateTier 同一规则
@@ -44,7 +44,7 @@ function flipColumns(grid, entry, nextCols) {
     resetFlipFinish(entry);
     // 兜底摘裁剪类（减弱动态路径不挂类、上轮动画中断残留一并清理）
     grid.classList.remove('is-flipping');
-    const cards = [...grid.querySelectorAll('.category-card')];
+    const cards = [...grid.querySelectorAll('.collection-card')];
     if (prefersReducedMotion()) {
         applyCols(grid, nextCols); // 减弱动态：直接切换，不播放动画
         entry.cols = nextCols;
@@ -53,14 +53,14 @@ function flipColumns(grid, entry, nextCols) {
     // First：当前（旧列数）真实位置——先清掉上一轮动画残留并强制回流
     clearFlipInline(cards);
     void grid.offsetWidth;
-    const first = recordFlipRects(grid, '.category-card');
+    const first = recordFlipRects(grid, '.collection-card');
     // 改列数并强制回流：受控重排（与 masonry 在同一同步任务内完成量测）
     applyCols(grid, nextCols);
     void grid.offsetWidth;
-    const lasts = recordFlipRects(grid, '.category-card');
+    const lasts = recordFlipRects(grid, '.collection-card');
     // FLIP 窗口挂裁剪类：Invert 的 transform 溢出只在动画期间存在，
     // 裁剪随收尾定时器摘除（静态裁剪会把左右列卡片的悬停阴影切出硬边，
-    // 见 _categories.scss .grid.is-flipping 注释）
+    // 见 _collection-cards.scss .card-grid.is-flipping 注释）
     grid.classList.add('is-flipping');
     // Invert：把卡片摆回旧位置与旧尺寸（位移 + 缩放，左上角同一起点复合）
     cards.forEach((card, i) => {
@@ -110,7 +110,7 @@ export function initCardsFlip() {
         }
     }
 
-    document.querySelectorAll('.grid').forEach((grid) => {
+    document.querySelectorAll('.card-grid').forEach((grid) => {
         if (observed.has(grid)) return;
         const entry = { ro: null, cols: null, finishTimer: null };
         entry.cols = initialCols();

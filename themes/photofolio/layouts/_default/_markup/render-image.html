@@ -10,6 +10,9 @@
        img（不重写 URL/不加占位） */ -}}
 {{- $alt := .Text -}}
 {{- $caption := .Title -}}
+{{- /* 日誌正文首图是常见 LCP：直接写 src 让预加载扫描器提前发现，并提高优先级；
+       其余图片继续 data-src 懒加载 */ -}}
+{{- $firstImage := and (eq .Page.Section "journal") (eq .Ordinal 0) -}}
 {{- if not $caption -}}
     {{- if not (findRE `(?i)\.(jpe?g|png|webp|avif)$` $alt 1) -}}
         {{- $caption = $alt -}}
@@ -19,6 +22,8 @@
 
 {{- $dest := .Destination -}}
 {{- $parsed := urls.Parse $dest -}}
+{{- $picCfg := site.Params.imageSizes | default dict -}}
+{{- $journalWidth := $picCfg.journal | default 1344 -}}
 {{- $isSiteImage := false -}}
 {{- if strings.HasPrefix $parsed.Path "/images/" -}}
     {{- if $parsed.Host -}}
@@ -33,19 +38,18 @@
 
 {{- $src := $dest -}}
 {{- $blurUrl := "" -}}
+{{- $hash := "" -}}
 {{- $imgWidth := "" -}}
 {{- $imgHeight := "" -}}
 {{- if $isSiteImage -}}
     {{- $base := path.Base $parsed.Path -}}
     {{- $photo := index (partialCached "utils/photo-index.html" site "index") $base -}}
-    {{- $hash := "" -}}
     {{- with $photo -}}
         {{- $hash = .hash | default "" -}}
         {{- $imgWidth = .width -}}
         {{- $imgHeight = .height -}}
     {{- end -}}
     {{- $cfg := site.Params.imageSizes | default dict -}}
-    {{- $journalWidth := $cfg.journal | default 1344 -}}
     {{- $src = partial "utils/img-url-cached.html" (dict "src" $parsed.Path "site" site "hash" $hash "width" $journalWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) -}}
     {{- $blurUrl = partial "utils/photo-blur-url.html" (dict "photo" (dict "src" $parsed.Path "hash" $hash) "site" site) -}}
 {{- end -}}
@@ -54,10 +58,27 @@
 <figure class="journal-figure">
     {{- if $isSiteImage -}}
     <div class="journal-figure-media"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
-        <img data-src="{{ $src }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $imgWidth }} width="{{ . }}"{{ end }}{{ with $imgHeight }} height="{{ . }}"{{ end }}>
+        {{ if $firstImage }}
+            {{ partial "utils/picture.html" (dict
+                "src" $parsed.Path
+                "hash" $hash
+                "site" site
+                "widths" (slice 672 $journalWidth)
+                "fallbackWidth" $journalWidth
+                "sizes" "(min-width: 1001px) 42em, 100vw"
+                "quality" ($picCfg.quality | default 80)
+                "alt" (.Title | default .Text)
+                "title" (.Title | default "")
+                "imgWidth" $imgWidth
+                "imgHeight" $imgHeight
+                "loading" "lazy"
+                "fetchpriority" true) }}
+        {{ else }}
+            <img data-src="{{ $src }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $imgWidth }} width="{{ . }}"{{ end }}{{ with $imgHeight }} height="{{ . }}"{{ end }}>
+        {{ end }}
     </div>
     {{- else -}}
-    <img src="{{ $dest | safeURL }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+    <img src="{{ $dest | safeURL }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy"{{ if $firstImage }} fetchpriority="high"{{ end }} decoding="async">
     {{- end -}}
     {{- with $caption }}<figcaption>{{ i18n "journal_figure_caption" (dict "Mark" $mark "Title" .) }}</figcaption>{{ end }}
 </figure>

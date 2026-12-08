@@ -3,15 +3,15 @@
    组件内重新声明被亮色主题覆盖的变量（取值自 :root 的 --dark-* 固定四元组） */
 .lightbox {
     /* 顶栏高度：图片区/面板顶部留白须与之恒等，不随间距标尺变化 */
-    --lightbox-topbar-h: 4em;
+    --lightbox-topbar-height: 4em;
     --color-text: var(--dark-text);
     --color-text-secondary: var(--dark-text-secondary);
     --color-text-muted: var(--dark-text-muted);
     --color-border: var(--dark-border);
     --color-bg-card: var(--dark-card);
     --color-accent: var(--dark-accent);
-    --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-faint));
-    --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-subtle));
+    --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-4));
+    --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-3));
     --color-zone-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
     --color-zone-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
     --color-zone-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
@@ -23,7 +23,7 @@
     --color-zone-high-fg: var(--color-white);
     --color-sat-curve: var(--dark-text);
     --color-clip: var(--dark-accent);
-    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faintest));
+    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
 }
 
 .lightbox {
@@ -35,10 +35,10 @@
     flex-direction: column; /* 上下分区：顶部关闭栏、下方主区 */
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition), visibility var(--transition);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard);
 
     /* 桌面端右侧元信息面板宽度（箭头按钮右移避让用同一变量） */
-    --lightbox-panel-w: 22em;
+    --lightbox-panel-width: 22em;
 
     &.active {
         opacity: 1;
@@ -70,11 +70,11 @@
     will-change: opacity;
     pointer-events: none;
     opacity: 0;
-    transition: opacity var(--transition); /* 首开淡入；切图淡入淡出由 JS 内联 0.7s 驱动（对齐参考站 duration-700） */
+    transition: opacity var(--transition-standard); /* 首开淡入；切图淡入淡出由 JS 内联 0.7s 驱动（对齐参考站 duration-700） */
 }
 
 /* 主区：移动优先纵向（图片上、元信息下），桌面端横向（图片左、元信息面板右） */
-.lightbox-content {
+.lightbox-body {
     position: relative;
     z-index: 2;
     flex: 1;
@@ -87,7 +87,7 @@
     touch-action: none;
 }
 
-.lightbox-main {
+.lightbox-stage {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -102,9 +102,9 @@
     left: 0;
     right: 0;
     z-index: 3;
-    height: var(--lightbox-topbar-h);
+    height: var(--lightbox-topbar-height);
     /* 全屏闲置隐藏时淡出（is-idle，见 _lightbox-fullscreen.scss） */
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-standard);
 }
 
 /* 当前照片编号：顶栏 4em 的垂直中心与播放/关闭按钮中心重合（0.5em + 1.5em）；
@@ -112,14 +112,14 @@
 .lightbox-counter {
     position: absolute;
     top: 50%;
-    left: var(--space-md);
+    left: var(--space-base);
     transform: translateY(-50%);
     font-family: var(--font-meta);
-    font-size: var(--size-body);
+    font-size: var(--size-base);
     font-variant-numeric: tabular-nums;
     line-height: var(--leading-none);
     color: var(--color-lightbox-ctrl-text);
-    text-shadow: 0 0.08em 0.3em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong));
+    text-shadow: 0 0.08em 0.3em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
     pointer-events: none;
 }
 
@@ -129,7 +129,7 @@
 .lightbox-topbar-actions {
     position: absolute;
     top: 50%;
-    right: var(--space-md);
+    right: var(--space-base);
     display: flex;
     gap: var(--space-xs);
     transform: translateY(-50%);
@@ -156,7 +156,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background var(--transition-fast), color var(--transition-fast);
+    transition: background var(--transition-micro), color var(--transition-micro);
     -webkit-tap-highlight-color: transparent;
 
     svg {
@@ -175,7 +175,7 @@
     @extend %lightbox-ctrl;
 
     svg {
-        transition: transform var(--transition-spring);
+        transition: transform var(--transition-lift);
     }
 
     &:hover {
@@ -191,7 +191,7 @@
     pointer-events: none;
     /* 全屏闲置隐藏时淡出（is-idle，见 _lightbox-fullscreen.scss）；
        缩放时与面板一起隐藏（visibility 在淡出结束后才翻转） */
-    transition: opacity var(--transition), visibility var(--transition);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard);
 }
 
 /* 自动播放开关：与关闭/全屏按钮同行，位于全屏按钮左侧；play/pause 图标随
@@ -207,7 +207,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: opacity var(--transition-fast), transform var(--transition-spring);
+        transition: opacity var(--transition-micro), transform var(--transition-lift);
     }
 
     .lightbox-autoplay-play {
@@ -249,7 +249,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: opacity var(--transition-fast), transform var(--transition-spring);
+        transition: opacity var(--transition-micro), transform var(--transition-lift);
     }
 
     .lightbox-fullscreen-enter {
@@ -280,7 +280,7 @@
 .lightbox-autoplay svg,
 .lightbox-fullscreen svg,
 .lightbox-magnify svg {
-    transition: transform var(--transition-spring);
+    transition: transform var(--transition-lift);
 }
 
 .lightbox-autoplay:hover svg,
@@ -301,7 +301,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: opacity var(--transition-fast), transform var(--transition-spring);
+        transition: opacity var(--transition-micro), transform var(--transition-lift);
     }
 
     .lightbox-magnify-in {
@@ -336,9 +336,9 @@
     right: 0;
     height: 0.125em; /* style-lint-ignore：自动播放进度条发丝高度 */
     z-index: 5;
-    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faintest));
+    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
     opacity: 0;
-    transition: opacity var(--transition-fast);
+    transition: opacity var(--transition-micro);
     pointer-events: none;
 
     &.is-visible {
@@ -370,11 +370,11 @@
     transform: translateY(-50%);
     pointer-events: auto;
     /* 覆盖基类 transition：补 transform 过渡（旋转/缩放） */
-    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-layout);
+    transition: background var(--transition-micro), color var(--transition-micro), transform var(--transition-layout);
     z-index: var(--z-lightbox-arrow);
 
     svg {
-        transition: transform var(--transition-spring);
+        transition: transform var(--transition-lift);
     }
 
     /* 与顶栏图标同一套悬停反馈（2026-12-02） */
@@ -388,13 +388,13 @@
 }
 
 .lightbox-prev {
-    left: var(--space-md); /* 与顶栏内边距一致 */
+    left: var(--space-base); /* 与顶栏内边距一致 */
     /* 无水平位移：与叉号保持同一列对齐（悬停仅变背景/颜色） */
     &:hover { transform: translateY(-50%); }
     &:active { transform: translateY(-50%) scale(0.9); }
 }
 .lightbox-next {
-    right: var(--space-md); /* 与顶部叉号右缘对齐（同为 3em 宽、右边距 1em） */
+    right: var(--space-base); /* 与顶部叉号右缘对齐（同为 3em 宽、右边距 1em） */
     &:hover { transform: translateY(-50%); }
     &:active { transform: translateY(-50%) scale(0.9); }
 }
@@ -428,16 +428,16 @@
    下一张箭头右移避让面板；≤1000px 为窄屏/中屏「上图下信息」抽屉模式——
    宽屏布局下图片区域随视口收窄持续变小（768px 时仅约 245px 宽），中屏即切换保证图片不小于半屏 */
 @media (min-width: 1001px) {
-    .lightbox-main {
+    .lightbox-stage {
         flex-direction: row;
     }
 
     /* 箭头边距与顶栏一致（向右箭头与叉号右缘对齐） */
     .lightbox-prev {
-        left: var(--space-md);
+        left: var(--space-base);
     }
 
     .lightbox-next {
-        right: var(--space-md);
+        right: var(--space-base);
     }
 }

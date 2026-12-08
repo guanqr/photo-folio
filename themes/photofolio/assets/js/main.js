@@ -8,10 +8,10 @@ import { initThemeToggle } from './theme-toggle.js';
 import { initCardsFlip } from './cards-flip.js';
 import { initCardGlow } from './card-glow.js';
 import { initJournalAnchors } from './journal-anchor.js';
-import { initCategoryReveal } from './category-reveal.js';
+import { initCollectionReveal } from './collection-reveal.js';
 import { initPageTransition } from './page-transition.js';
 import { initAvifFallback } from './avif-fallback.js';
-import { PARAM_KEYS } from './gallery-filter-params.js';
+import { PARAM_KEYS } from './archive-filter-params.js';
 import { loadEntry } from './entry-loader.js';
 
 let pageGen = 0;
@@ -66,23 +66,23 @@ async function initPageModules(isSpa = false) {
     initBackToTop();
     initCardsFlip();
     initCardGlow();
-    // 分类/系列卡片共用 .category-card：首页、分类目录、系列列表与详情页
+    // 分类/系列卡片共用 .collection-card：首页、分类目录、系列列表与详情页
     // 「其他」区块都需要滚动揭示，不能只在首页轮播页初始化（2026-11-01）。
     // 无卡页面由模块自身断开旧观察器后早退
-    initCategoryReveal();
+    initCollectionReveal();
 
     try {
         if (grid) {
             // 带筛选参数的 URL（字母表与 PARAM_KEYS 同源）且页面有筛选栏时，
-            // 跳过首屏全量揭示，由 initGalleryFilter 恢复筛选后统一揭示
+            // 跳过首屏全量揭示，由 initArchiveFilter 恢复筛选后统一揭示
             const filterParamRe = new RegExp('[?&](' + Object.values(PARAM_KEYS).join('|') + ')=');
             const skipReveal = filterParamRe.test(location.search) &&
-                !!document.querySelector('.gallery-filters');
+                !!document.querySelector('.archive-filters');
             const list = await loadEntry('list');
             if (gen !== pageGen) return;
             list.initMasonry(skipReveal);
             list.initMasonryResize();
-            if (document.querySelector('.gallery-filters')) list.initGalleryFilter();
+            if (document.querySelector('.archive-filters')) list.initArchiveFilter();
         }
 
         if (document.getElementById('footprint-map')) {

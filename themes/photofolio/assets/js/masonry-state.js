@@ -16,7 +16,7 @@
  */
 
 // 全局 Symbol 注册表：跨页面入口 bundle 共用一个 WeakMap（见头注释）
-const STATE_REGISTRY = Symbol.for('mimo.masonryStates');
+const STATE_REGISTRY = Symbol.for('pf.masonryStates');
 const states = globalThis[STATE_REGISTRY] || (globalThis[STATE_REGISTRY] = new WeakMap());
 
 function createState() {
@@ -91,7 +91,7 @@ export function getPlanItems(grid) {
     return state ? state.planItems : null;
 }
 
-export function getGridGen(grid) {
+export function getGridGeneration(grid) {
     const state = states.get(grid);
     return state ? state.gridGen : 0;
 }
@@ -106,7 +106,7 @@ export function getOriginalOrder(grid) {
     return state ? state.origOrder : null;
 }
 
-// gallery-filter 的异常兜底：masonry 未初始化时由筛选模块补齐原始顺序
+// archive-filter 的异常兜底：masonry 未初始化时由筛选模块补齐原始顺序
 export function setOriginalOrder(grid, order) {
     ensureState(grid).origOrder = order;
 }

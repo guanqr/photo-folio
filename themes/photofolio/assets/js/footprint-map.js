@@ -13,7 +13,7 @@
 import { prefersReducedMotion } from './utils.js';
 import { FLIP_TRANSITION, clearFlipInline, resetFlipFinish, scheduleFlipFinish } from './flip.js';
 import {
-    SVG_NS, VIEW_W, targetHForWidth, fitProjection, project, matrixFrom,
+    SVG_NS, VIEW_W, targetHeightForWidth, fitProjection, project, matrixFrom,
     buildGrid, buildLand, buildRegionLayer, computeBounds
 } from './footprint-geometry.js';
 import {
@@ -150,8 +150,8 @@ async function build(root, points, locationData, statsByName) {
         if (width > 0) {
             // 模式判定用媒体查询（与 CSS 分栏断点一致）——不能用框高是否为 0 判断：
             // 跨断点后内联 aspect-ratio 会让窄屏框高也非 0，导致误按桌面模式算投影
-            // 连续宽高比（targetHForWidth）；视图范围沿用首次构建的完整区块 bounds
-            updateProjection(root, fitProjection(state.bounds, targetHForWidth(width)));
+            // 连续宽高比（targetHeightForWidth）；视图范围沿用首次构建的完整区块 bounds
+            updateProjection(root, fitProjection(state.bounds, targetHeightForWidth(width)));
         }
         return;
     }
@@ -218,7 +218,7 @@ async function build(root, points, locationData, statsByName) {
         { lng: bounds.minLng, lat: bounds.minLat },
         { lng: bounds.maxLng, lat: bounds.maxLat },
     ];
-    const pr = fitProjection(fitPoints, targetHForWidth(width));
+    const pr = fitProjection(fitPoints, targetHeightForWidth(width));
     state.bounds = fitPoints; // 增量重投影沿用同一视图范围
 
     // 以下为首次构建：先清理上一次构建的监听与 DOM（防点击监听叠加、弹层重复）
@@ -244,7 +244,7 @@ async function build(root, points, locationData, statsByName) {
     // 透明衰减，比纯色半透明圆更像发光；无滤镜成本（2026-11-15）
     const defs = document.createElementNS(SVG_NS, 'defs');
     const glow = document.createElementNS(SVG_NS, 'radialGradient');
-    glow.setAttribute('id', 'fm-photo-glow');
+    glow.setAttribute('id', 'footprint-photo-glow');
     [[0, '0.5'], [0.55, '0.2'], [1, '0']].forEach(([offset, opacity]) => {
         const stop = document.createElementNS(SVG_NS, 'stop');
         stop.setAttribute('offset', String(offset));
@@ -256,25 +256,25 @@ async function build(root, points, locationData, statsByName) {
     svg.appendChild(defs);
 
     const grid = document.createElementNS(SVG_NS, 'g');
-    grid.setAttribute('class', 'fm-grid');
+    grid.setAttribute('class', 'footprint-grid');
     buildGrid(grid, pr);
     svg.appendChild(grid);
 
     // 照片点迹：小圆点、纯展示（整组 pointer-events none）
     const dots = document.createElementNS(SVG_NS, 'g');
-    dots.setAttribute('class', 'fm-photo-dots');
+    dots.setAttribute('class', 'footprint-photo-dots');
     const dotsData = points.map((p) => {
         const [x, y] = project(pr, p.lng, p.lat);
         const inner = document.createElementNS(SVG_NS, 'g');
         inner.setAttribute('transform', `translate(${x},${y})`);
         // 光环 + 核心（旧光点同款两层结构，点迹清晰可见）
         const halo = document.createElementNS(SVG_NS, 'circle');
-        halo.setAttribute('class', 'fm-photo-halo');
+        halo.setAttribute('class', 'footprint-photo-halo');
         halo.setAttribute('r', 3); // 2026-11-15 用户裁定：点迹偏大，光晕 6→3
-        halo.setAttribute('fill', 'url(#fm-photo-glow)'); // 辉光渐变（见上方 defs）
+        halo.setAttribute('fill', 'url(#footprint-photo-glow)'); // 辉光渐变（见上方 defs）
         inner.appendChild(halo);
         const dot = document.createElementNS(SVG_NS, 'circle');
-        dot.setAttribute('class', 'fm-photo-dot');
+        dot.setAttribute('class', 'footprint-photo-dot');
         dot.setAttribute('r', 1); // 核心 2→1，整体约缩小到原面积 1/4
         inner.appendChild(dot);
         dots.appendChild(inner);
@@ -291,7 +291,7 @@ async function build(root, points, locationData, statsByName) {
     svg.appendChild(dots);
 
     const tooltip = document.createElement('div');
-    tooltip.className = 'fm-tooltip';
+    tooltip.className = 'footprint-tooltip';
     tooltip.setAttribute('role', 'status');
 
     root.replaceChildren(svg, tooltip);
@@ -308,10 +308,10 @@ async function build(root, points, locationData, statsByName) {
     // 填充单列一组也便于整条隐藏主岛低精度路径（见下方 small/国界 bbox 处理）
     if (landGeom) {
         const landFill = document.createElementNS(SVG_NS, 'g');
-        landFill.setAttribute('class', 'fm-land fm-land-fill');
+        landFill.setAttribute('class', 'footprint-land footprint-land-fill');
         buildLand(landFill, landGeom.data, pr, landGeom.quant, landGeom.delta);
         const landStroke = document.createElementNS(SVG_NS, 'g');
-        landStroke.setAttribute('class', 'fm-land fm-land-stroke');
+        landStroke.setAttribute('class', 'footprint-land footprint-land-stroke');
         buildLand(landStroke, landGeom.data, pr, landGeom.quant, landGeom.delta);
         const landTransform = matrixFrom(pr, state.view.pr);
         landFill.setAttribute('transform', landTransform);
@@ -354,8 +354,8 @@ async function build(root, points, locationData, statsByName) {
                 }
             }
             if (inside / (N * N) < 0.08) {
-                if (fillPath) fillPath.classList.add('fm-land-hidden');
-                strokePath.classList.add('fm-land-hidden');
+                if (fillPath) fillPath.classList.add('footprint-land-hidden');
+                strokePath.classList.add('footprint-land-hidden');
             }
         });
     }
@@ -363,7 +363,7 @@ async function build(root, points, locationData, statsByName) {
     // 省份区块：每省一个合并 path（填充 + 描边）；数据为 {quant, data: {省名: 多边形数组}}
     if (provData) {
         const prov = document.createElementNS(SVG_NS, 'g');
-        prov.setAttribute('class', 'fm-regions');
+        prov.setAttribute('class', 'footprint-regions');
         buildRegionLayer(prov, provData, pr, locationData, statsByName, provinceNameOf, countFormat, regionLabelFormat);
         prov.setAttribute('transform', matrixFrom(pr, state.view.pr));
         state.view.prov = prov;
@@ -374,7 +374,7 @@ async function build(root, points, locationData, statsByName) {
     // 海外国家区块（键 = 站点地点名，与 locations.toml 一致）
     if (countryData) {
         const country = document.createElementNS(SVG_NS, 'g');
-        country.setAttribute('class', 'fm-regions');
+        country.setAttribute('class', 'footprint-regions');
         buildRegionLayer(country, countryData, pr, locationData, statsByName, (key) => key, countFormat, regionLabelFormat);
         country.setAttribute('transform', matrixFrom(pr, state.view.pr));
         state.view.country = country;
@@ -387,7 +387,7 @@ async function build(root, points, locationData, statsByName) {
     // 深色块边缘即高精度轮廓，不会出现两层叠加后边缘跑到 NE 海岸线的问题。
     if (state.view.landStroke && (state.view.prov || state.view.country)) {
         const mask = document.createElementNS(SVG_NS, 'mask');
-        mask.setAttribute('id', 'fm-land-mask');
+        mask.setAttribute('id', 'footprint-land-mask');
         mask.setAttribute('maskUnits', 'userSpaceOnUse');
         mask.setAttribute('maskContentUnits', 'userSpaceOnUse');
         mask.setAttribute('x', '0');
@@ -403,11 +403,11 @@ async function build(root, points, locationData, statsByName) {
         mask.appendChild(maskBg);
         const highPaths = [];
         [state.view.prov, state.view.country].filter(Boolean).forEach((group) => {
-            group.querySelectorAll('.fm-region').forEach((region) => {
+            group.querySelectorAll('.footprint-region').forEach((region) => {
                 highPaths.push(region);
                 const hole = document.createElementNS(SVG_NS, 'path');
                 hole.setAttribute('d', region.getAttribute('d'));
-                hole.setAttribute('class', 'fm-land-mask-region');
+                hole.setAttribute('class', 'footprint-land-mask-region');
                 mask.appendChild(hole);
             });
         });
@@ -427,13 +427,13 @@ async function build(root, points, locationData, statsByName) {
             const hideLand = (landPath) => {
                 const hole = document.createElementNS(SVG_NS, 'path');
                 hole.setAttribute('d', landPath.getAttribute('d'));
-                hole.setAttribute('class', 'fm-land-mask-region');
+                hole.setAttribute('class', 'footprint-land-mask-region');
                 mask.appendChild(hole);
             };
             // 主岛（本州/北海道/九州/四国）整体落在国界包围盒内：低精度填充与描边
             // 整条隐藏，由高精度国界提供轮廓；萨哈林/朝鲜等大块陆地不在 bbox 内，不受影响
             const countryBoxes = state.view.country
-                ? [...state.view.country.querySelectorAll('.fm-region')]
+                ? [...state.view.country.querySelectorAll('.footprint-region')]
                     .map((countryRegion) => {
                         try {
                             return countryRegion.getBBox();
@@ -469,9 +469,9 @@ async function build(root, points, locationData, statsByName) {
                     && box.y + box.height <= cb.y + cb.height);
                 if (inCountryBox) {
                     // 填充与描边整条隐藏；再挖 mask 已无意义（display:none 已不渲染）
-                    landPath.classList.add('fm-land-hidden');
+                    landPath.classList.add('footprint-land-hidden');
                     const fillPath = fillPaths[landIndex];
-                    if (fillPath) fillPath.classList.add('fm-land-hidden');
+                    if (fillPath) fillPath.classList.add('footprint-land-hidden');
                     return;
                 }
                 const nearHigh = highBoxes.some((hb) => box.x <= hb.x + hb.width
@@ -504,8 +504,8 @@ async function build(root, points, locationData, statsByName) {
         defs.appendChild(mask);
         // 填充层也挖掉：高精度区块改用单层实色，边缘严格等于高精度轮廓，
         // 不再出现“陆地填充叠加后深色块边缘跑到 NE 海岸线”的问题
-        state.view.land.setAttribute('mask', 'url(#fm-land-mask)');
-        state.view.landStroke.setAttribute('mask', 'url(#fm-land-mask)');
+        state.view.land.setAttribute('mask', 'url(#footprint-land-mask)');
+        state.view.landStroke.setAttribute('mask', 'url(#footprint-land-mask)');
     }
 
     if (seq !== buildSeq) return; // 成功路径在 await 后已守卫，此处兜底（如未缓存 fetch 快速完成）
@@ -535,9 +535,9 @@ async function build(root, points, locationData, statsByName) {
                 const w = root.getBoundingClientRect().width;
                 const h = root.getBoundingClientRect().height;
                 if (!(w > 0) || !(h > 0)) return;
-                // 连续宽高比（targetHForWidth）：偏差超 0.5% 即增量重投影
+                // 连续宽高比（targetHeightForWidth）：偏差超 0.5% 即增量重投影
                 //（fast path 每帧级成本）——拖动窗口时地图随宽度连续形变、无跳变
-                const targetRatio = targetHForWidth(w) / VIEW_W;
+                const targetRatio = targetHeightForWidth(w) / VIEW_W;
                 const drift = Math.abs(h / w - targetRatio) / targetRatio;
                 // 基准位置每帧刷新（动画期间暂停）：旋转 FLIP 的 First
                 const prevRects = state.layoutRects;
@@ -571,7 +571,7 @@ async function build(root, points, locationData, statsByName) {
 
     // ===== 联动：省/国区块点击 → 直接跳转地点详情页 =====
     const onRegionClick = (e) => {
-        const path = e.target.closest('.fm-region');
+        const path = e.target.closest('.footprint-region');
         if (!path || !path.dataset.slug) return;
         e.preventDefault();
         e.stopPropagation();
@@ -590,7 +590,7 @@ async function build(root, points, locationData, statsByName) {
     // 点击同管线跳转地点详情页
     const onRegionKeydown = (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        const path = e.target.closest('.fm-region');
+        const path = e.target.closest('.footprint-region');
         if (!path) return;
         e.preventDefault();
         onRegionClick({ target: path, preventDefault: () => {}, stopPropagation: () => {} });
@@ -598,7 +598,7 @@ async function build(root, points, locationData, statsByName) {
     root.addEventListener('keydown', onRegionKeydown);
 
     state.cleanup = () => {
-        root.querySelectorAll('.fm-tooltip').forEach((t) => t.remove());
+        root.querySelectorAll('.footprint-tooltip').forEach((t) => t.remove());
         root.removeEventListener('click', onRegionClick);
         root.removeEventListener('keydown', onRegionKeydown);
         if (typeof state.tooltipCleanup === 'function') {

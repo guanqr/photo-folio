@@ -144,6 +144,16 @@ export function initLightboxBoot() {
         bootLightbox().catch(() => { /* 留给点击重试 */ });
     }, { passive: true });
 
+    // 触屏/触控笔没有 mouse hover 预启动：在 pointerdown 就提前拉取骨架/
+    // 入口，给首次点按留出模块加载时间，降低手机端开灯箱的 INP
+    // （2026-12-08）；鼠标仍走上面的 pointerover 路径，避免重复
+    document.addEventListener('pointerdown', (e) => {
+        if (booted || bootPromise) return;
+        if (e.pointerType === 'mouse' || e.isPrimary === false) return;
+        if (!e.target.closest('.photo-wrapper')) return;
+        bootLightbox().catch(() => { /* 留给点击重试 */ });
+    }, { passive: true });
+
     document.addEventListener('focusin', (e) => {
         if (booted || bootPromise) return;
         if (!e.target.closest('.photo-card')) return;

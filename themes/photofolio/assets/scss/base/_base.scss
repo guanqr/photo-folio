@@ -1,6 +1,6 @@
 ﻿@use "sass:string";
 
-/* 共享占位符与 mixin（%pill / %card-surface / 灯箱详情区 mixin 等）抽到 primitives：
+/* 共享占位符与 mixin（%chip / %card-surface / 灯箱详情区 mixin 等）抽到 primitives：
    灯箱样式表单独打包后两个入口共用同一份定义，不重复输出 CSS（2026-11-15） */
 @forward "primitives";
 
@@ -49,7 +49,7 @@ body {
         'YTUC' 710,
         'YTAS' 726,
         'YTFI' 720;
-    font-size: var(--size-body);
+    font-size: var(--size-base);
     background-color: var(--color-bg);
     color: var(--color-text);
     line-height: var(--leading-body); /* 正文行高 = 1.618（黄金比） */
@@ -57,7 +57,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    transition: background-color var(--transition), color var(--transition);
+    transition: background-color var(--transition-standard), color var(--transition-standard);
     overflow-x: clip;
 }
 
@@ -65,17 +65,17 @@ body {
 .skip-link {
     position: absolute;
     top: -100%;
-    left: var(--space-md);
+    left: var(--space-base);
     z-index: var(--z-skip-link);
     padding: var(--space-sm) var(--space-xl);
     background: var(--color-accent);
     color: var(--color-bg-card);
     font-weight: 600;
-    border-radius: var(--radius-sm);
-    transition: top var(--transition-fast);
+    border-radius: var(--radius-md);
+    transition: top var(--transition-micro);
 
     &:focus {
-        top: var(--space-md);
+        top: var(--space-base);
     }
 }
 
@@ -83,7 +83,7 @@ body {
 :focus-visible {
     outline: 0.125em solid var(--color-accent);
     outline-offset: 0.125em;
-    border-radius: var(--radius-hairline);
+    border-radius: var(--radius-xs);
 }
 
 .main-content {
@@ -137,20 +137,21 @@ body {
     @include defineColorHSL(--color-white, 0, 0%, 100%);
     @include defineColorHSL(--color-black, 0, 0%, 0%);
 
-    /* 透明度阶梯：按 1/φ 逐级递推（strong 0.618 → medium 0.382 → subtle 0.236
-       → faint 0.146）；主题色派生与灯箱暗色面板共用（2026-12-07） */
-    --alpha-strong: 0.618;
-    --alpha-medium: calc(var(--alpha-strong) / var(--ratio-golden));
-    --alpha-subtle: calc(var(--alpha-medium) / var(--ratio-golden));
-    --alpha-faint: calc(var(--alpha-subtle) / var(--ratio-golden));
-    --alpha-faintest: calc(var(--alpha-faint) / var(--ratio-golden));
-    --alpha-ghost: calc(var(--alpha-faintest) / var(--ratio-golden));
+    /* 透明度阶梯：alpha-1 0.618 → alpha-2 0.382 → alpha-3 0.236 →
+       alpha-4 0.146 → alpha-5 0.090 → alpha-6 0.056；按 1/φ 逐级递推，
+       主题色派生与灯箱暗色面板共用（2026-12-07） */
+    --alpha-1: 0.618;
+    --alpha-2: calc(var(--alpha-1) / var(--ratio-golden));
+    --alpha-3: calc(var(--alpha-2) / var(--ratio-golden));
+    --alpha-4: calc(var(--alpha-3) / var(--ratio-golden));
+    --alpha-5: calc(var(--alpha-4) / var(--ratio-golden));
+    --alpha-6: calc(var(--alpha-5) / var(--ratio-golden));
 
     /* 主题色派生：透明度阶梯（分量引用上方四元组，随主题自动切换） */
-    --color-accent-faint: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-faint));
-    --color-accent-subtle: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-subtle));
-    --color-accent-medium: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-medium));  /* 滚动条 thumb hover */
-    --color-accent-strong: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-strong)); /* 滚动条 thumb active */
+    --color-accent-faint: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-4));
+    --color-accent-subtle: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-3));
+    --color-accent-medium: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-2));  /* 滚动条 thumb hover */
+    --color-accent-strong: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-1)); /* 滚动条 thumb active */
 
     /* 影调分析图表配色：明度直方图三分区底色 / 占比条三段（陰影·中間調·高光）、
        明度曲线、饱和度曲线、剪裁标记（暗色白基，亮色黑基见 [data-theme="light"]）。
@@ -170,21 +171,21 @@ body {
     --color-nav-bg: var(--color-bg); /* 完全不透明 */
     --color-lightbox-bg: var(--color-black); /* 不透光纯黑（与参考站灯箱一致；移动端高亮屏不透视站内文字） */
 
-    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-faintest));
+    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
 
-    --color-lightbox-ctrl-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-medium));
-    --color-lightbox-ctrl-hover: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong));
+    --color-lightbox-ctrl-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-2));
+    --color-lightbox-ctrl-hover: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
     --color-lightbox-ctrl-text: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.8);
     --color-lightbox-ctrl-text-hover: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 1);
 
     /* 首页轮播顶部渐变（透明导航栏文字可读性） */
-    --carousel-top-overlay: linear-gradient(to bottom, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
+    --carousel-top-overlay: linear-gradient(to bottom, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
     /* 轮播大标题文字投影（标题/副标题/胶囊按钮共用） */
-    --carousel-text-shadow: 0 0.1em 0.5em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong));
+    --carousel-text-shadow: 0 0.1em 0.5em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
 
     /* 瀑布流卡片悬停信息（底部渐变遮罩 + 两行小字；与轮播同法——颜色走固定
        白黑分量，图片相关区域不随明暗主题切换） */
-    --photo-hover-overlay: linear-gradient(to top, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
+    --photo-hover-overlay: linear-gradient(to top, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
     --color-photo-hover-title: var(--color-white);
     --color-photo-hover-meta: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.75);
 
@@ -207,16 +208,24 @@ body {
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-chart: cubic-bezier(0.215, 0.61, 0.355, 1); /* easeOutCubic */
 
-    /* 过渡语义组（时长 + 曲线单源） */
-    --transition: 0.3s var(--ease-standard);            /* 标准交互/组合过渡 */
-    --transition-fast: 0.2s ease;                       /* 微交互/按压/短淡入 */
-    --transition-layout: 0.35s var(--ease-standard);    /* 尺寸/展开/轮播几何/FLIP */
-    --transition-spring: 0.5s var(--ease-spring);       /* hover/按压抬升 */
-    --transition-reveal: 0.6s ease;                     /* 图片/占位图/面板入场 */
-    --transition-reveal-fast-duration: 0.4s;            /* 小元素入场时长（供 transition-delay 等拆用） */
-    --transition-reveal-fast: var(--transition-reveal-fast-duration) ease; /* 行/小元素入场 */
-    --transition-image-reveal: 1.0s;                    /* 照片 slowFadeIn 显形/占位退场时长（2026-11-13 由 1.4s 压缩：入场整体偏长） */
-    --transition-chart: 0.4s var(--ease-chart);         /* 图表 */
+    /* 动画时长/缓动分离：duration 只管时长，ease 只管曲线，transition 只做组合 */
+    --duration-micro: 0.2s;
+    --duration-base: 0.3s;
+    --duration-layout: 0.35s;
+    --duration-lift: 0.5s;
+    --duration-reveal: 0.6s;
+    --duration-reveal-quick: 0.4s;
+    --duration-chart: 0.4s;
+    --duration-image-reveal: 1.0s; /* 照片 slowFadeIn/占位退场 */
+
+    /* 过渡语义组（组合 duration + ease；消费方只引用这一组） */
+    --transition-standard: var(--duration-base) var(--ease-standard);
+    --transition-micro: var(--duration-micro) ease;
+    --transition-layout: var(--duration-layout) var(--ease-standard);
+    --transition-lift: var(--duration-lift) var(--ease-spring);
+    --transition-reveal: var(--duration-reveal) ease;
+    --transition-reveal-quick: var(--duration-reveal-quick) ease;
+    --transition-chart: var(--duration-chart) var(--ease-chart);
 
     /* z-index 层级体系（跨组件竞争时统一引用，组件内部局部层级不受影响） */
     --z-underlay: -1;        /* 窄屏菜单面板（垫在导航栏内容之下） */
@@ -235,30 +244,30 @@ body {
     --journal-column: 42em;
     --journal-gutter: calc(var(--journal-column) / var(--ratio-golden) / var(--ratio-golden));
     --container-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
-    /* 正文底部留白单源：φ × --space-xxl；与页脚 margin-top --space-xxl 合计 φ² × --space-xxl，
+    /* 正文底部留白单源：φ × --space-2xl；与页脚 margin-top --space-2xl 合计 φ² × --space-2xl，
        形成页尾比页首更大的 1 : φ 节奏（2026-12-06） */
-    --space-footer-gap: calc(var(--space-xxl) * var(--ratio-golden));
+    --space-footer-gap: calc(var(--space-2xl) * var(--ratio-golden));
     /* 导航栏高度：页面上边距与日誌锚点滚动预留共用（rem 保持跨字号恒等） */
-    --header-h: 4.5rem;
+    --header-height: 4.5rem;
     /* 页面头与固定导航栏的间距（画廊/关于/足迹等页面统一） */
-    --space-page-top: var(--header-h);
+    --space-page-top: var(--header-height);
 
-    /* ═══ 模块化比例 + 间距标尺（xxs/xs/sm 保持 4px 基准；md=1em 锚）═══
+    /* ═══ 模块化比例 + 间距标尺（2xs/xs/sm 保持 4px 基准；base=1em 锚）═══
        --ratio-modular 为字号/图标/间距/控件共用的单一 1.2；行尾注释为
        16px 根字号下的设计像素值，改 baseFontSize 后随 em 缩放。
        margin/padding/gap 统一从这里取，新增间距先在此登记（2026-12-07） */
     --ratio-modular: 1.2;
-    --space-xxs: 0.25em; /* 4px */
+    --space-2xs: 0.25em; /* 4px */
     --space-xs: 0.5em;   /* 8px */
     --space-sm: 0.75em;  /* 12px */
-    --space-md: 1em;     /* 16px（锚） */
-    --space-lg: calc(var(--space-md) * var(--ratio-modular));    /* 19.2px */
+    --space-base: 1em;     /* 16px（锚） */
+    --space-lg: calc(var(--space-base) * var(--ratio-modular));    /* 19.2px */
     --space-xl: calc(var(--space-lg) * var(--ratio-modular));    /* 23.04px */
-    --space-xxl: calc(var(--space-xl) * var(--ratio-modular));   /* 27.648px */
-    --space-xxxl: calc(var(--space-xxl) * var(--ratio-modular)); /* 33.178px */
-    --space-huge: calc(var(--space-xxxl) * var(--ratio-modular)); /* 39.813px */
-    --space-giant: calc(var(--space-huge) * var(--ratio-modular)); /* 47.776px */
-    --space-mega: calc(var(--space-giant) * var(--ratio-modular)); /* 57.331px */
+    --space-2xl: calc(var(--space-xl) * var(--ratio-modular));   /* 27.648px */
+    --space-3xl: calc(var(--space-2xl) * var(--ratio-modular)); /* 33.178px */
+    --space-4xl: calc(var(--space-3xl) * var(--ratio-modular)); /* 39.813px */
+    --space-5xl: calc(var(--space-4xl) * var(--ratio-modular)); /* 47.776px */
+    --space-6xl: calc(var(--space-5xl) * var(--ratio-modular)); /* 57.331px */
 
     /* 黄金分割比例：标题层级/留白比例的统一系数（2026-12-03） */
     --ratio-golden: 1.618;
@@ -272,60 +281,53 @@ body {
     --leading-relaxed: 1.8;
     --leading-reading: 2;
 
-    /* ═══ 字号标尺（唯一源头；1.2 几何阶梯，body=1em 锚，不开放配置）═══
-       --ratio-modular 1.2：meta 1/1.2² / small 1/1.2 / body 1 / lead 1.2 /
-       H3 1.44 / 二级区块 1.728 / H2 2.0736 / H1 2.48832；日誌 H1–H4 映射
-       secondary / sub / tertiary / lead；footer 与 small 同值。em 随根字号
+    /* ═══ 字号标尺（唯一源头；1.2 几何阶梯，base=1em 锚，不开放配置）═══
+       --ratio-modular 1.2：xs 1/1.2² / sm 1/1.2 / base 1 / lg 1.2 /
+       xl 1.44 / 2xl 1.728 / 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射
+       3xl / 2xl / xl / lg；footer 与 sm 同值。em 随根字号
        --base-font-size（hugo.toml 唯一可配字号）等比缩放；展示级 3em/6em
        （轮播大屏标题、空状态图标、404 大字）为仅有的例外，在使用处直接声明
        （2026-12-07；此前多套步进比收敛为单一常数） */
-    --size-body: 1em;
-    --size-small: calc(var(--size-body) / var(--ratio-modular));
-    --size-meta: calc(var(--size-small) / var(--ratio-modular));
-    --size-lead: calc(var(--size-body) * var(--ratio-modular));
-    --size-heading-tertiary: calc(var(--size-lead) * var(--ratio-modular));
-    /* 二级区块标题（日志 h2、其他分類/系列）：比 secondary 小一档 */
-    --size-heading-sub: calc(var(--size-heading-tertiary) * var(--ratio-modular));
-    --size-heading-secondary: calc(var(--size-heading-sub) * var(--ratio-modular));
-    --size-heading-primary: calc(var(--size-heading-secondary) * var(--ratio-modular));
-    /* 日誌正文 H3/H4 閱讀階梯：H1=secondary / h2=sub / h3=tertiary / h4=lead */
-    --size-journal-h3: var(--size-heading-tertiary);
-    --size-journal-h4: var(--size-lead);
-    --size-footer: var(--size-small);
+    --size-base: 1em;
+    --size-sm: calc(var(--size-base) / var(--ratio-modular));
+    --size-xs: calc(var(--size-sm) / var(--ratio-modular));
+    --size-lg: calc(var(--size-base) * var(--ratio-modular));
+    --size-xl: calc(var(--size-lg) * var(--ratio-modular));
+    --size-2xl: calc(var(--size-xl) * var(--ratio-modular));
+    --size-3xl: calc(var(--size-2xl) * var(--ratio-modular));
+    --size-4xl: calc(var(--size-3xl) * var(--ratio-modular));
 
     /* ═══ 组件尺寸标尺（图标/控件）═══
        图标按 --ratio-modular: 1.2 五档、icon-md=1em 锚：xs 1/1.2² / sm 1/1.2 /
        md 1 / lg 1.2 / xl 1.44；控件 2.5 / 3em 两档（3em = 2.5em × 1.2；
        返回顶部、主题切换、汉堡、灯箱圆形按钮统一 3em；缩略图高、图表高、
        色卡、头像、统计列宽等媒体/数据尺寸不在此列，例外须加 style-lint-ignore） */
-    --icon-xs: calc(var(--size-body) / var(--ratio-modular) / var(--ratio-modular));
-    --icon-sm: calc(var(--size-body) / var(--ratio-modular));
+    --icon-xs: calc(var(--size-base) / var(--ratio-modular) / var(--ratio-modular));
+    --icon-sm: calc(var(--size-base) / var(--ratio-modular));
     --icon-md: 1em;
-    --icon-lg: calc(var(--size-body) * var(--ratio-modular));
-    --icon-xl: calc(var(--size-body) * var(--ratio-modular) * var(--ratio-modular));
+    --icon-lg: calc(var(--size-base) * var(--ratio-modular));
+    --icon-xl: calc(var(--size-base) * var(--ratio-modular) * var(--ratio-modular));
     --control-sm: 2.5em;
     --control-md: calc(var(--control-sm) * var(--ratio-modular));
 
     /* 阴影梯度：偏移/模糊引用间距标尺，透明度引用 1/φ alpha 阶梯 */
-    --shadow-card: 0 var(--space-xxs) var(--space-sm) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-faint));
-    --shadow-pop: 0 var(--space-sm) var(--space-xxxl) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-faint));
+    --shadow-card: 0 var(--space-2xs) var(--space-sm) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
+    --shadow-pop: 0 var(--space-sm) var(--space-3xl) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
 
     /* ═══ 圆角梯度（:root 单源，全站引用）═══
-       图片缩略卡/下拉面板/小部件统一 --radius-xs（4px）；分类/系列大卡用
-       --radius-sm（8px），形成「缩略图 4 / 大图卡 8 / UI 容器 12」的层级；
-       胶囊统一走 --radius-pill（50em：完全圆头——全站尺寸体系为 em、
-       胶囊元素均 em 定高，em 随字体缩放同步缩放；灯箱原先的 9999px 混用就此归一）；
+       xs 2px 发丝、sm 4px 缩略卡/下拉/小部件、md 8px 大卡/弹层/小按钮、
+       lg 12px 卡片/大容器；round 为胶囊形状。全站尺寸体系为 em，随字体缩放；
        圆形（50%）与更细的线端点（0.0625/0.1em）不在梯度内、保持原样 */
-    --radius-hairline: 0.125em;  /* 细圆角：焦点环、图表占比条 */
-    --radius-xs: 0.25em;    /* 最小档：下拉面板、小部件、图片缩略卡 */
-    --radius-sm: 0.5em;     /* 中档：图片大卡、关于页统计卡、弹层、小按钮 */
-    --radius-card: 0.75em;  /* 卡片档：卡片/大容器 */
-    --radius-pill: 50em;    /* 胶囊：完全圆头 */
+    --radius-xs: 0.125em;  /* 发丝圆角：焦点环、图表占比条 */
+    --radius-sm: 0.25em;   /* 缩略卡/下拉面板/小部件 */
+    --radius-md: 0.5em;    /* 大卡/弹层/小按钮 */
+    --radius-lg: 0.75em;   /* 卡片/大容器 */
+    --radius-round: 50em;  /* 胶囊/完全圆头 */
 }
 
 /* ===== 主题切换整页快照过渡（View Transitions，见 theme-toggle.js）=====
    整页组（root）交叉淡化：旧态与新态各光栅化一次、合成器淡化——时长与
-   全站 --transition 同长；不支持 VT 的浏览器自动走既有 CSS 过渡路径 */
+   全站 --transition-standard 同长；不支持 VT 的浏览器自动走既有 CSS 过渡路径 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.3s;
@@ -416,7 +418,7 @@ html.theme-switching *::after {
     --color-nav-bg: var(--color-bg); /* 完全不透明 */
     --color-lightbox-bg: var(--color-black); /* 不透光纯黑（与参考站灯箱一致；移动端高亮屏不透视站内文字） */
 
-    --color-overlay-subtle: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-ghost));
+    --color-overlay-subtle: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-6));
 
     --color-map-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.09); /* 亮色：陆地填充加深一档 */
     --color-map-region-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.17); /* 高精度区块单层实色：边缘即高精度轮廓 */
@@ -441,20 +443,20 @@ img { max-width: 100%; height: auto; display: block; }
 img[loading="lazy"] {
     filter: blur(0.625em);
     opacity: 0.6;
-    transition: filter var(--transition-reveal-fast), opacity var(--transition-reveal-fast);
+    transition: filter var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
 
     &.is-loaded {
         filter: blur(0);
         opacity: 1;
     }
 }
-a { color: inherit; text-decoration: none; transition: color var(--transition); }
+a { color: inherit; text-decoration: none; transition: color var(--transition-standard); }
 ul { list-style: none; }
 
 .container {
     max-width: var(--container-width);
     margin: 0 auto;
-    padding: 0 var(--space-md); /* 与窄屏一致的最小边距 */
+    padding: 0 var(--space-base); /* 与窄屏一致的最小边距 */
 }
 
 .icon {

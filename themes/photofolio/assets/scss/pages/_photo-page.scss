@@ -1,12 +1,12 @@
 @use "../base/base" as *;
 
 /* ===== Gallery Page (Masonry) ===== */
-.gallery-page { margin-top: var(--space-page-top); }
+.photo-page { margin-top: var(--space-page-top); }
 
-.gallery-header {
+.photo-page-header {
     position: relative;
-    /* 页头上下留白按黄金分割：上 = 下 × 1.618（--space-xxl ≈27.6 → ≈44.7px） */
-    padding: calc(var(--space-xxl) * var(--ratio-golden)) 0 var(--space-xxl);
+    /* 页头上下留白按黄金分割：上 = 下 × 1.618（--space-2xl ≈27.6 → ≈44.7px） */
+    padding: calc(var(--space-2xl) * var(--ratio-golden)) 0 var(--space-2xl);
     /* 标题/描述/计数居中，与日志页统一；底边线改到容器内容宽（约 72.088em），
        不再贯穿整页（2026-12-06） */
     text-align: center;
@@ -14,29 +14,29 @@
 
 /* 页头底边线：与容器内容同宽（74.088em 外宽 - 左右各 1em 内边距 ≈72.088em），窄屏跟随容器；
    画在伪元素上，保持原 border 的垂直位置与主题过渡 */
-.gallery-header::after {
+.photo-page-header::after {
     content: "";
     position: absolute;
     left: 50%;
     bottom: 0;
-    width: min(calc(var(--container-width) - 2 * var(--space-md)), calc(100% - 2 * var(--space-md)));
+    width: min(calc(var(--container-width) - 2 * var(--space-base)), calc(100% - 2 * var(--space-base)));
     height: 0;
     border-top: 0.0625em solid var(--color-border);
     transform: translateX(-50%);
-    transition: border-color var(--transition);
+    transition: border-color var(--transition-standard);
 }
 
 .page-title {
     @extend %section-heading;
     /* 页 H1 = secondary（2.0736em）；其下的「其他分類/系列」等 H2 = sub（1.728em），
        恒为 1.2 步进（2026-12-07） */
-    font-size: var(--size-heading-secondary);
+    font-size: var(--size-3xl);
     margin-bottom: var(--space-sm);
 }
 
 .masonry-container {
-    /* 顶部留白 = 页头下内边距 × 1.618（--space-xxl ≈27.6 → ≈44.7px）；底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
-    padding: calc(var(--space-xxl) * var(--ratio-golden)) var(--space-md) var(--space-footer-gap);
+    /* 顶部留白 = 页头下内边距 × 1.618（--space-2xl ≈27.6 → ≈44.7px）；底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
+    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
     max-width: var(--container-width);
     margin: 0 auto;
     /* 关键：卡片图片的内联像素宽度（JS 按当前视口布局写入）会把页面最小内容
@@ -119,16 +119,16 @@
     flex: 0 0 auto;
     /* 时长由变量自带（0.45s 弹簧）：此前前缀 0.4s 与变量时长并存，
        按规范第二个时间值解析为 delay——两段式揭示（先淡入、停顿后上滑） */
-    transition: transform var(--transition-spring), opacity var(--transition-reveal-fast);
+    transition: transform var(--transition-lift), opacity var(--transition-reveal-quick);
 }
 
 .photo-card {
     @extend %card-surface;
-    border-radius: var(--radius-xs); /* 图片缩略卡 4px，接近杂志直边 */
+    border-radius: var(--radius-sm); /* 图片缩略卡 4px，接近杂志直边 */
     overflow: hidden;
     /* 隔离布局/样式；不含 paint，保留悬停阴影与上移 */
     contain: layout style;
-    transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition), transform var(--transition-spring);
+    transition: border-color var(--transition-standard), box-shadow var(--transition-standard), background-color var(--transition-standard), transform var(--transition-lift);
 
     &:hover {
         @include card-hover(-0.15em, var(--shadow-card)); /* 悬停阴影收紧：小偏移小模糊，紧贴卡片下方 */
@@ -205,7 +205,7 @@ img.photo-img {
        linear：ease 会逐段作用在每个关键帧区间、每帧末尾速度归零 → 多帧
        入场读成一顿一顿；linear 让关键帧只塑形、不制造停顿 */
     &.is-loaded:not(.is-animated) {
-        animation: slowFadeIn var(--transition-image-reveal) linear both;
+        animation: slowFadeIn var(--duration-image-reveal) linear both;
     }
 }
 
@@ -233,7 +233,7 @@ img.photo-img {
     background-position: center;
     filter: grayscale(1);
     opacity: 1;
-    transition: opacity var(--transition-image-reveal) linear;
+    transition: opacity var(--duration-image-reveal) linear;
 }
 
 .photo-wrapper:has(> img.photo-img.is-loaded)::before {
@@ -259,16 +259,16 @@ img.photo-img {
     bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-xxs);
+    gap: var(--space-2xs);
     padding: var(--space-xl) var(--space-sm) var(--space-xs);
     background: var(--photo-hover-overlay);
     opacity: 0;
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-standard);
 }
 
 .photo-hover-title {
     font-family: var(--font-body);
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     line-height: var(--leading-tight);
     color: var(--color-photo-hover-title);
     white-space: nowrap;
@@ -278,7 +278,7 @@ img.photo-img {
 
 .photo-hover-meta {
     font-family: var(--font-meta);
-    font-size: var(--size-meta);
+    font-size: var(--size-xs);
     line-height: var(--leading-tight);
     color: var(--color-photo-hover-meta);
     white-space: nowrap;
@@ -295,27 +295,27 @@ img.photo-img {
    此处不再写模块级 reduce 规则 */
 
 /* ===== 筛选栏（全部作品页）：胶囊按钮组，参考站同款横向滚动 + 渐隐遮罩 ===== */
-.gallery-filters {
+.archive-filters {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--space-base);
     margin-bottom: var(--space-xl);
 
     .filter-group {
         display: flex;
         align-items: center;
-        gap: var(--space-md);
+        gap: var(--space-base);
         min-width: 0; /* 允许内部横向滚动 */
     }
 
     .filter-label {
         flex: none;
         font-family: var(--font-meta);
-        font-size: var(--size-body);
+        font-size: var(--size-base);
         text-transform: uppercase;
         color: var(--color-text-muted);
         white-space: nowrap;
-        transition: color var(--transition);
+        transition: color var(--transition-standard);
     }
 
     .filter-options {
@@ -325,7 +325,7 @@ img.photo-img {
         overflow-x: auto;
         padding-bottom: 0.125em; /* 补偿隐藏滚动条高度（2px 发丝级特例，style-lint-ignore） */
         /* 左右渐隐遮罩：--filter-fade-l/-r 是渐变两端 alpha（1 = 无渐隐、
-           0 = 满格），由 gallery-filter.js 按已滚动距离 / 右侧剩余距离连续写入 */
+           0 = 满格），由 archive-filter.js 按已滚动距离 / 右侧剩余距离连续写入 */
         mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
         -webkit-mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
         scrollbar-width: none;
@@ -333,28 +333,28 @@ img.photo-img {
         &::-webkit-scrollbar { display: none; }
 
         button {
-            @extend %pill-ghost;
+            @extend %chip-ghost;
             flex: none;
             font-family: var(--font-meta);
-            font-size: var(--size-small);
+            font-size: var(--size-sm);
             letter-spacing: 0.1em;
-            padding: var(--space-xxs) var(--space-md);
+            padding: var(--space-2xs) var(--space-base);
             cursor: pointer;
-            /* 覆盖基类过渡：hover 三属性统一走 --transition（匀速渐变——
+            /* 覆盖基类过渡：hover 三属性统一走 --transition-standard（匀速渐变——
                cubic-bezier 前快后慢、颜色在前段就跳到位，变化阶段观感突兀） */
-            transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+            transition: border-color var(--transition-standard), color var(--transition-standard), background-color var(--transition-standard);
 
             &:hover {
                 color: var(--color-text);
             }
 
             &.is-active {
-                @extend %pill-active;
+                @extend %chip-active;
                 font-weight: 600; /* 选中态字重加粗（与未选中区分） */
 
                 &:hover {
                     /* 激活态 hover 不改变外观（历史行为：hover 只对未激活胶囊生效）——
-                       %pill-active 经 @extend 提升到源前部、同特异性下 hover 规则会反超，
+                       %chip-active 经 @extend 提升到源前部、同特异性下 hover 规则会反超，
                        须显式组合选择器钉住 */
                     border-color: var(--color-accent);
                     color: var(--color-bg-card);

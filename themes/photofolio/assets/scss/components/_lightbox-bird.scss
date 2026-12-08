@@ -19,15 +19,15 @@
    内层 grid 行负责“有鸟种↔无鸟种”的块高度与透明度过渡：切图时只让多出/
    缺少的图鉴块展开/收起，详情文字不淡出（2026-11-06） */
 .lightbox-bird-slot {
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-standard);
 }
 
 .lightbox-bird-slot-inner {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-fast),
-                opacity var(--transition-reveal-fast);
+    transition: grid-template-rows var(--transition-reveal-quick),
+                opacity var(--transition-reveal-quick);
 }
 
 .lightbox-bird-slot.is-present .lightbox-bird-slot-inner {
@@ -60,7 +60,7 @@
     grid-template-rows: 0fr;
     opacity: 0;
     /* 透明度与高度收起同长，避免内容先淡出留下短暂空白 */
-    transition: grid-template-rows var(--transition-reveal-fast), opacity var(--transition-reveal-fast);
+    transition: grid-template-rows var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
 }
 
 .lightbox-bird.is-open .lightbox-bird-body {
@@ -81,7 +81,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    margin: var(--space-md) 0 var(--space-xs);
+    margin: var(--space-base) 0 var(--space-xs);
 }
 
 .lightbox-bird-heading .lightbox-bird-name {
@@ -94,15 +94,15 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    padding: var(--space-xxs) var(--space-xs);
+    padding: var(--space-2xs) var(--space-xs);
     border: 0.0625em solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-round);
     font-family: var(--font-meta);
-    font-size: var(--size-meta);
+    font-size: var(--size-xs);
     line-height: var(--ratio-golden);
     white-space: nowrap;
-    transition: color var(--transition), background-color var(--transition),
-        border-color var(--transition);
+    transition: color var(--transition-standard), background-color var(--transition-standard),
+        border-color var(--transition-standard);
 
     &[hidden] {
         display: none;
@@ -128,9 +128,9 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 
 .lightbox-bird-taxonomy {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-2xs);
     margin: 0;
-    font-size: var(--size-small);
+    font-size: var(--size-sm);
     line-height: var(--leading-relaxed);
 }
 
@@ -154,7 +154,7 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 }
 
 .lightbox-bird-section {
-    margin-top: var(--space-md);
+    margin-top: var(--space-base);
 }
 
 .lightbox-bird-text {
@@ -163,8 +163,8 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 }
 
 .lightbox-bird-sources {
-    margin: var(--space-md) 0 0;
-    font-size: var(--size-meta);
+    margin: var(--space-base) 0 0;
+    font-size: var(--size-xs);
     line-height: var(--leading-relaxed);
     color: var(--color-text-muted);
 

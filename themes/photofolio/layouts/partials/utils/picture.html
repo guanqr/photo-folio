@@ -1,0 +1,36 @@
+{{- /* LCP 首图 `<picture>`：AVIF / WebP 两套 srcset + img 回退。
+       输入：src（原始 /images 路径）、hash、site、widths、fallbackWidth、
+       sizes、quality、alt、class、imgWidth、imgHeight、loading、fetchpriority。
+       宽度候选与 URL 均经 img-url-cached 生成，保证 preload / source / img 一致。 */ -}}
+{{- $src := .src | default "" -}}
+{{- $hash := .hash | default "" -}}
+{{- $site := .site -}}
+{{- $widths := .widths | default (slice 400 800 1000) -}}
+{{- $fallbackWidth := .fallbackWidth | default (index $widths (sub (len $widths) 1)) -}}
+{{- $quality := .quality | default 80 -}}
+{{- $mode := .mode | default "lfit" -}}
+{{- $sizes := .sizes | default "100vw" -}}
+{{- $avifEntries := slice -}}
+{{- $webpEntries := slice -}}
+{{- range $widths -}}
+    {{- $avifUrl := partial "utils/img-url-cached.html" (dict "src" $src "hash" $hash "site" $site "width" . "mode" $mode "format" "avif" "quality" $quality) -}}
+    {{- $webpUrl := partial "utils/img-url-cached.html" (dict "src" $src "hash" $hash "site" $site "width" . "mode" $mode "format" "webp" "quality" $quality) -}}
+    {{- $avifEntries = $avifEntries | append (printf "%s %dw" ($avifUrl | string) (int .)) -}}
+    {{- $webpEntries = $webpEntries | append (printf "%s %dw" ($webpUrl | string) (int .)) -}}
+{{- end -}}
+{{- $avifSrcset := delimit $avifEntries ", " -}}
+{{- $webpSrcset := delimit $webpEntries ", " -}}
+{{- $fallbackWebp := partial "utils/img-url-cached.html" (dict "src" $src "hash" $hash "site" $site "width" $fallbackWidth "mode" $mode "format" "webp" "quality" $quality) -}}
+{{- $avifAttr := printf `srcset="%s"` ($avifSrcset | htmlEscape) -}}
+{{- $webpAttr := printf `srcset="%s"` ($webpSrcset | htmlEscape) -}}
+{{- $sizesAttr := printf `sizes="%s"` ($sizes | htmlEscape) -}}
+{{- $avifSource := printf `<source type="image/avif" %s %s>` $avifAttr $sizesAttr -}}
+{{- $webpSource := printf `<source type="image/webp" %s %s>` $webpAttr $sizesAttr -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $imgAttrs := printf `src="%s" %s %s alt="%s" loading="%s" decoding="async"` ($fallbackWebp | htmlEscape) $webpAttr $sizesAttr (.alt | default "" | htmlEscape) ($loading | htmlEscape) -}}
+{{- with .class }}{{ $imgAttrs = printf `%s class="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
+{{- with .title }}{{ $imgAttrs = printf `%s title="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
+{{- with .imgWidth }}{{ $imgAttrs = printf `%s width="%d"` $imgAttrs (int .) }}{{ end -}}
+{{- with .imgHeight }}{{ $imgAttrs = printf `%s height="%d"` $imgAttrs (int .) }}{{ end -}}
+{{- if .fetchpriority }}{{ $imgAttrs = printf `%s fetchpriority="high"` $imgAttrs }}{{ end -}}
+{{- printf `<picture>%s%s<img %s></picture>` $avifSource $webpSource $imgAttrs | safeHTML -}}

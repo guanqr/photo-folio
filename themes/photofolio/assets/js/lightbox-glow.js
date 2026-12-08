@@ -14,13 +14,13 @@ import { FLIP_TRANSITION } from './flip.js';
 // 辉光层跟随主图缩放时的临时过渡（平时只有 opacity 过渡）：位移与主图同一
 // 曲线/时长。由辉光模块持有、lightbox-magnify.js import——缩放模块不再自己
 // 拼一份（2026-11-10 审查 #11）
-export const GLOW_ZOOM_TRANSITION = `${FLIP_TRANSITION}, opacity var(--transition)`;
+export const GLOW_ZOOM_TRANSITION = `${FLIP_TRANSITION}, opacity var(--transition-standard)`;
 
 export function initLightboxGlow() {
     const reducedMotion = prefersReducedMotion();
     const glowStack = createLayerStack((reducedMotion ? 0 : 300) + 50); // 0.3s 淡入 + 50ms 余量
     const layers = glowStack.layers;
-    const glowTransition = reducedMotion ? 'none' : 'opacity var(--transition)';
+    const glowTransition = reducedMotion ? 'none' : 'opacity var(--transition-standard)';
     // 层就绪状态集中在此，不再写 el._ready 供切换模块读取（2026-12-07）
     const readyLayers = new WeakSet();
 

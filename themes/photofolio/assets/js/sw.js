@@ -18,8 +18,8 @@
  *   activate 时按条目上限裁剪（仅 activate 触发，浏览期不扫全表）
  */
 const VERSION = '{{ .version }}'
-const SHELL_CACHE = `mimo-shell-${VERSION}`
-const RUNTIME = 'mimo-runtime'
+const SHELL_CACHE = `pf-shell-${VERSION}`
+const RUNTIME = 'pf-runtime'
 const MAX_RUNTIME_ENTRIES = 500
 const PRECACHE = ['/']
 // 导航网络请求超时：弱网下连接挂起（既不 resolve 也不 reject）时 abort、
@@ -47,7 +47,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys()
     await Promise.all(
       keys
-        .filter((k) => k.startsWith('mimo-') && k !== SHELL_CACHE && k !== RUNTIME)
+        .filter((k) => (k.startsWith('pf-') || k.startsWith('mimo-')) && k !== SHELL_CACHE && k !== RUNTIME)
         .map((k) => caches.delete(k))
     )
     // 运行时缓存条目上限（防长期使用撑爆配额；按 keys 序淘汰最旧）

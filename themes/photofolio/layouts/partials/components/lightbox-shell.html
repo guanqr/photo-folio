@@ -12,8 +12,8 @@
             <span class="lightbox-autoplay-progress-fill"></span>
         </div>
         {{ partial "components/lightbox-topbar.html" . }}
-        <div class="lightbox-content">
-            <div class="lightbox-main">
+        <div class="lightbox-body">
+            <div class="lightbox-stage">
                 <div class="lightbox-img-area">
                     <img src="" alt="" id="lightbox-img" draggable="false">
                     <span class="lightbox-img-loading" id="lightbox-img-loading" role="status" aria-label="{{ i18n "loading" }}"></span>
@@ -26,8 +26,8 @@
                         <div class="lightbox-caption" id="lightbox-caption" aria-live="polite" aria-atomic="true"></div>
                     </div>
                     {{/* 标题下方：分类/系列胶囊行（JS 填充，点击跳转对应页面） */}}
-                    <div class="lightbox-tags" id="lightbox-tags">
-                        <div class="lightbox-tags-inner" id="lightbox-tags-inner"></div>
+                    <div class="lightbox-chips" id="lightbox-chips">
+                        <div class="lightbox-chips-inner" id="lightbox-chips-inner"></div>
                     </div>
                     {{/* 日誌反查表：照片标题/系列 → 日誌 URL/标题（构建期生成，灯箱 JS 读取） */}}
                     <script type="application/json" id="journal-photo-links">{{ partialCached "journal/photo-links.html" . "journal-photo-links" | jsonify | safeJS }}</script>

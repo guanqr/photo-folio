@@ -5,14 +5,14 @@
  */
 let categoryObserver = null;
 
-export function initCategoryReveal() {
+export function initCollectionReveal() {
     // 断开须在早退之前：跳转无卡片页面（about/作品页等）时早退将不可达、
     // 旧观察器持续持有旧页面卡片子树
     if (categoryObserver) {
         categoryObserver.disconnect();
         categoryObserver = null;
     }
-    const cards = document.querySelectorAll('.category-card:not(.is-revealed)');
+    const cards = document.querySelectorAll('.collection-card:not(.is-revealed)');
     if (!cards.length) return;
 
     const observer = new IntersectionObserver((entries) => {

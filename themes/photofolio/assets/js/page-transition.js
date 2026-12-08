@@ -6,7 +6,7 @@
  * 淡出/淡入用 transitionend + 超时兜底；`navSeq` 作废被取代的旧导航。
  */
 import { closeMobileNav } from './mobile-nav.js';
-import { closeLightbox } from './lightbox-bridge.js';
+import { requestLightboxClose } from './lightbox-bridge.js';
 import { prefersReducedMotion } from './utils.js';
 import { navTimeoutMs } from '@params';
 
@@ -81,7 +81,7 @@ function startProgress() {
     if (progressTimer) clearInterval(progressTimer);
     clearTimeout(progressFadeTimer);
     clearTimeout(progressResetTimer);
-    progressEl.style.transition = 'width var(--transition), opacity var(--transition-fast)';
+    progressEl.style.transition = 'width var(--transition-standard), opacity var(--transition-micro)';
     progressEl.style.opacity = '1';
     progressEl.style.width = '25%';
     let pct = 25;
@@ -275,7 +275,7 @@ async function loadContent(url, restoreY = null) {
 
     // 导航即关灯箱：灯箱在壳层 DOM、不随内容替换——不关闭则旧照片悬在
     // 新页面上（popstate/返回键路径同样经此）
-    closeLightbox();
+    requestLightboxClose();
 
     const main = document.querySelector('.main-content');
     if (!main) return;
@@ -370,7 +370,7 @@ function commitPage(doc, url, restoreY = null) {
     stripInlineHandlers(newMain);
     newMain.querySelectorAll('*').forEach(stripInlineHandlers);
     // 新页有瀑布流：网格先按两行高度占位，避免空网格把页尾联动区块顶进视口；
-    // 就绪由 masonry.js 移除标记，4s 兜底覆盖初始化失败。page-others 不隐藏，
+    // 就绪由 masonry.js 移除标记，4s 兜底覆盖初始化失败。related-cards 不隐藏，
     // 保持原有懒加载/淡入
     if (masonryPendingTimer) {
         clearTimeout(masonryPendingTimer);
@@ -481,7 +481,7 @@ function fadeOut(el) {
         el.style.opacity = '0';
         return Promise.resolve();
     }
-    el.style.transition = 'opacity var(--transition-fast)';
+    el.style.transition = 'opacity var(--transition-micro)';
     return runFade(el, '0', false);
 }
 
@@ -491,7 +491,7 @@ function fadeIn(el) {
         el.style.transition = '';
         return Promise.resolve();
     }
-    el.style.transition = 'opacity var(--transition-fast)';
+    el.style.transition = 'opacity var(--transition-micro)';
     el.style.opacity = '0';
     void el.offsetHeight;
     return runFade(el, '1', true);

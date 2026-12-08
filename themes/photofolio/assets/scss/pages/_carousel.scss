@@ -28,7 +28,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(to top, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0) 35%);
+    background: linear-gradient(to top, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0) 35%);
     pointer-events: none;
 }
 
@@ -50,7 +50,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-subtle));
+    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
     pointer-events: none;
 }
 
@@ -73,7 +73,7 @@
     gap: var(--space-xs);
     /* 长副标题在窄屏会占满整行、贴住视口左右边缘；左右边距与导航栏
        （.header-inner）一致，文字左/右缘和导航栏内容对齐（2026-11-19） */
-    padding: 0 var(--space-md);
+    padding: 0 var(--space-base);
 
     /* 按类名而非标签选择：hero 标题改用 h1 后入场动画仍生效（2026-11-16） */
     .carousel-hero-title { animation: hero-rise 0.6s var(--ease-soft) 0.05s both; }
@@ -87,7 +87,7 @@
 .carousel-hero-title {
     font-family: var(--font-heading);
     /* 窄屏字号稍小，跨断点平滑过渡 */
-    font-size: var(--size-heading-primary);
+    font-size: var(--size-4xl);
     font-weight: 700;
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.95);
     text-shadow: var(--carousel-text-shadow);
@@ -101,7 +101,7 @@
 .carousel-hero-subtitle {
     /* 副标题 = 主标题 / 黄金比例（primary 2.48832em → ≈1.538em；大屏 3em → ≈1.854em），
        字号比例 1.618 : 1 */
-    font-size: calc(var(--size-heading-primary) / var(--ratio-golden));
+    font-size: calc(var(--size-4xl) / var(--ratio-golden));
     font-weight: 300;
     letter-spacing: 0.08em;
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.9);
@@ -116,25 +116,25 @@
 /* 大字下方的胶囊按钮组（overlay 整体不响应指针，此处单独恢复点击） */
 .carousel-actions {
     display: flex;
-    gap: var(--space-md);
+    gap: var(--space-base);
     margin-top: var(--space-lg);
     pointer-events: auto;
 }
 
 .carousel-action-btn {
-    @extend %pill;
+    @extend %chip;
     display: inline-block;
     padding: var(--space-xs) var(--space-xl);
-    border-color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-strong));
-    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-subtle));
+    border-color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-1));
+    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
     backdrop-filter: blur(0.375em);
     -webkit-backdrop-filter: blur(0.375em);
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.95);
     font-family: var(--font-body);
-    font-size: var(--size-body);
+    font-size: var(--size-base);
     letter-spacing: 0.08em;
     text-shadow: var(--carousel-text-shadow);
-    transition: border-color var(--transition);
+    transition: border-color var(--transition-standard);
 
     &:hover,
     &:focus-visible {
@@ -159,7 +159,7 @@
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.85);
     cursor: pointer;
     animation: bounce-down 1.6s linear infinite;
-    transition: color var(--transition-fast);
+    transition: color var(--transition-micro);
 
     &:hover,
     &:focus-visible {
@@ -213,6 +213,10 @@
 .carousel-photo {
     height: 100%;
 
+    picture {
+        display: contents; /* <picture> 不生成布局盒，img 仍按原样式铺满 */
+    }
+
     .carousel-img {
         display: block;
         width: 100%;
@@ -234,7 +238,7 @@
     flex-direction: column;
     align-items: flex-end;
     /* 窄屏屏幕小：收紧行间距 */
-    gap: var(--space-xxs);
+    gap: var(--space-2xs);
     /* 跨断点切换时位置与行距平滑过渡 */
     transition: right var(--transition-layout), gap var(--transition-layout);
 
@@ -259,8 +263,8 @@
     background: transparent;
     color: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.9);
     font-family: var(--font-meta);
-    font-size: var(--size-meta);
-    text-shadow: 0 0.1em 0.5em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-strong));
+    font-size: var(--size-xs);
+    text-shadow: 0 0.1em 0.5em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
     text-align: right;
     cursor: pointer;
     /* 跨断点切换时内边距与间距平滑过渡 */
@@ -273,14 +277,14 @@
     /* 未播放项 hover：进度条变亮、稍长，并显示标题（仅桌面端，窄屏无 hover） */
     @media (min-width: 769px) {
         padding: var(--space-sm) 0; /* 纵向点按区域扩大与窄屏同法（负边距在基础态、断点通用） */
-        font-size: var(--size-small);
+        font-size: var(--size-sm);
         gap: var(--space-xs);
 
         &:not(.active):hover,
         &:not(.active):focus-visible {
             .carousel-dot-bar {
                 width: 2.5em; /* style-lint-ignore：指示器进度条宽度（数据可视化） */
-                background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-strong));
+                background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-1));
             }
 
             .carousel-dot-title {
@@ -322,15 +326,15 @@
     width: 0.4em; /* style-lint-ignore：指示圆点尺寸 */
     height: 0.4em; /* style-lint-ignore：指示圆点尺寸 */
     border-radius: 50%;
-    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-medium));
+    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-2));
     flex-shrink: 0;
     /* 圆点↔横条跨断点丝滑变形（宽/高/圆角同缓动），外加颜色与弹入放大 */
     transition:
         width var(--transition-layout),
         height var(--transition-layout),
         border-radius var(--transition-layout),
-        background var(--transition),
-        transform var(--transition-spring);
+        background var(--transition-standard),
+        transform var(--transition-lift);
 }
 
 .carousel-dot.active .carousel-dot-bar {
@@ -348,22 +352,22 @@
     .carousel-dot-bar {
         width: 2em; /* style-lint-ignore：进度条轨道尺寸（数据可视化） */
         height: 0.2em; /* style-lint-ignore：进度条轨道尺寸（数据可视化） */
-        border-radius: 0.1em; /* 细条端点不在圆角梯度内（--radius-xs 大于条高会成全圆头胶囊） */
-        background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-medium));
+        border-radius: 0.1em; /* 细条端点不在圆角梯度内（--radius-sm 大于条高会成全圆头胶囊） */
+        background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-2));
         overflow: hidden;
         /* 同样覆盖变形属性，保证两个方向的断点切换都能丝滑过渡 */
         transition:
-            width var(--transition),
+            width var(--transition-standard),
             height var(--transition-layout),
             border-radius var(--transition-layout),
-            background var(--transition-fast),
-            transform var(--transition);
+            background var(--transition-micro),
+            transform var(--transition-standard);
     }
 
     /* 正在播放的项：进度条最长，hover 无样式变化 */
     .carousel-dot.active .carousel-dot-bar {
         width: 4em; /* style-lint-ignore：进度条宽度（数据可视化） */
-        background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-medium));
+        background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-2));
         transform: none;
     }
 

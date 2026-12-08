@@ -1,5 +1,5 @@
 import { initMasonry, initMasonryResize } from '../masonry.js';
-import { initGalleryFilter } from '../gallery-filter.js';
+import { initArchiveFilter } from '../archive-filter.js';
 
-window.__MimoEntries = window.__MimoEntries || {};
-window.__MimoEntries.list = { initMasonry, initMasonryResize, initGalleryFilter };
+window.__pfEntries = window.__pfEntries || {};
+window.__pfEntries.list = { initMasonry, initMasonryResize, initArchiveFilter };

@@ -52,7 +52,7 @@
     --header-progress: 0;
     --header-bg: hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), var(--header-progress));
     --header-border: hsla(var(--color-border-h), var(--color-border-s), var(--color-border-l), var(--header-progress));
-    --header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-ghost)));
+    --header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-6)));
     background: var(--header-bg);
     backdrop-filter: none;
     border-bottom: 0.0625em solid var(--header-border);
@@ -70,11 +70,11 @@
     position: relative; /* 跨断点滑出的绝对定位导航以内容右缘为参照 */
     max-width: var(--container-width);
     margin: 0 auto;
-    padding: 0 var(--space-md); /* 与窄屏一致的最小边距 */
+    padding: 0 var(--space-base); /* 与窄屏一致的最小边距 */
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--header-h); /* 导航栏高度单源（页面上边距/日誌锚点共用） */
+    height: var(--header-height); /* 导航栏高度单源（页面上边距/日誌锚点共用） */
 }
 
 /* 跨断点滑动期间把导航文字裁切在内容右缘（= 最右侧汉堡图标右缘）：
@@ -82,22 +82,22 @@
 .header-inner:has(.site-nav.nav-slide-in),
 .header-inner:has(.site-nav.nav-slide-out) {
     overflow: hidden;
-    clip-path: inset(0 var(--space-md) 0 0);
+    clip-path: inset(0 var(--space-base) 0 0);
 }
 
 .logo-text {
     font-family: var(--font-heading);
-    font-size: var(--size-heading-secondary);
+    font-size: var(--size-3xl);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--color-text);
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
 }
 
 .site-nav {
     > ul {
         display: flex;
-        gap: var(--space-xxl);
+        gap: var(--space-2xl);
 
         > li {
             position: relative; /* 下拉菜单定位锚点 */
@@ -105,14 +105,14 @@
     }
 
     a, .nav-parent {
-        font-size: var(--size-body);
+        font-size: var(--size-base);
         color: var(--color-text-secondary);
-        padding: var(--space-xxs) 0;
+        padding: var(--space-2xs) 0;
         display: flex;
         align-items: center;
         /* 颜色过渡：a 链接由 _base 全局规则提供，span 父项（.nav-parent）无——
            亮色首页滚动跨越 10px 阈值 / 明暗切换时文字颜色跳变，此处统一补上 */
-        transition: color var(--transition);
+        transition: color var(--transition-standard);
         /* 父项为 span（非链接/按钮）：iOS Safari 只向「可交互」元素派发 click
            （原生交互元素或声明 cursor:pointer 者），无此声明窄屏手风琴点不动 */
         cursor: pointer;
@@ -137,7 +137,7 @@
             transform-origin: center;
             will-change: transform;
             /* 背景色一并过渡：亮色首页滚动跨越阈值 / 明暗切换时下划线颜色随文字平滑变化 */
-            transition: transform var(--transition), background-color var(--transition);
+            transition: transform var(--transition-standard), background-color var(--transition-standard);
         }
     }
 
@@ -146,8 +146,8 @@
         display: inline-flex;
         width: var(--icon-xs);
         height: var(--icon-xs);
-        margin-left: var(--space-xxs);
-        transition: transform var(--transition);
+        margin-left: var(--space-2xs);
+        transition: transform var(--transition-standard);
 
         svg {
             width: 100%;
@@ -179,22 +179,22 @@
         left: -2.3em; /* style-lint-ignore：下拉面板对齐偏移（几何推导） */
         /* 入场位移用 margin 而非 transform：absolute + transform + 过渡时长>0 是
            WebKit 旋转后视口宽度永久取旧值（Bug 287042）的触发模式（见下注释） */
-        margin-top: var(--space-xxs);
+        margin-top: var(--space-2xs);
         min-width: 0;
-        padding: var(--space-xxs) 0; /* 上下留白收紧，只保留左右边距 */
-        border-radius: var(--radius-xs); /* 与瀑布流作品卡同档 */
+        padding: var(--space-2xs) 0; /* 上下留白收紧，只保留左右边距 */
+        border-radius: var(--radius-sm); /* 与瀑布流作品卡同档 */
         box-shadow: var(--shadow-pop);
         opacity: 0;
         visibility: hidden;
-        transition: opacity var(--transition), visibility var(--transition), margin-top var(--transition),
-                    border-color var(--transition), background-color var(--transition);
+        transition: opacity var(--transition-standard), visibility var(--transition-standard), margin-top var(--transition-standard),
+                    border-color var(--transition-standard), background-color var(--transition-standard);
 
         a {
             display: flex;
             align-items: center;
-            padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-md);
+            padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-base);
             white-space: nowrap;
-            font-size: var(--size-body);
+            font-size: var(--size-base);
         }
 
         /* 内层容器：桌面纵向排列；窄屏作为 0fr↔1fr 过渡的单一子项 */
@@ -288,7 +288,7 @@
     display: none;
     visibility: hidden;
     opacity: 0;
-    transition: opacity var(--transition), visibility var(--transition);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard);
 
     span {
         position: absolute;
@@ -302,9 +302,9 @@
         margin-left: -0.75em;  /* 宽度一半（几何配对值，style-lint-ignore） */
         background: var(--color-text);
         border-radius: 0.0625em;
-        transition: transform var(--transition),
-                    opacity var(--transition),
-                    background-color var(--transition);
+        transition: transform var(--transition-standard),
+                    opacity var(--transition-standard),
+                    background-color var(--transition-standard);
 
         &:nth-child(1) { transform: translateY(-0.475em) rotate(0deg); }
         &:nth-child(2) { transform: scaleX(1); }
@@ -380,7 +380,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: color var(--transition);
+    transition: color var(--transition-standard);
     border-radius: 50%;
 
     &:hover {
@@ -411,10 +411,10 @@
     .icon-moon { view-transition-name: theme-toggle-moon; }
 
     /* ===== 图标内部元素动画 ===== */
-    .sg-core,
-    .sg-ray {
-        transition: transform var(--transition),
-                    opacity var(--transition);
+    .theme-icon-core,
+    .theme-icon-ray {
+        transition: transform var(--transition-standard),
+                    opacity var(--transition-standard);
         transform-origin: center;
         /* 不设 transform-box：默认 view-box 使缩放绕图标中心——fill-box 会让
            每条独立光线绕自身几何中点收缩、缩放中心分散在图标四周 */
@@ -422,11 +422,11 @@
 
     /* 暗色模式：月亮可见，太阳隐藏 */
     .icon-sun {
-        .sg-core { opacity: 0; transform: scale(0.6); }
-        .sg-ray { opacity: 0; transform: scale(0); }
+        .theme-icon-core { opacity: 0; transform: scale(0.6); }
+        .theme-icon-ray { opacity: 0; transform: scale(0); }
     }
     .icon-moon {
-        .sg-core { opacity: 1; transform: scale(1); }
+        .theme-icon-core { opacity: 1; transform: scale(1); }
     }
 }
 
@@ -434,11 +434,11 @@
 [data-theme="light"] {
     .theme-toggle {
         .icon-sun {
-            .sg-core { opacity: 1; transform: scale(1); }
-            .sg-ray { opacity: 1; transform: scale(1); }
+            .theme-icon-core { opacity: 1; transform: scale(1); }
+            .theme-icon-ray { opacity: 1; transform: scale(1); }
         }
         .icon-moon {
-            .sg-core { opacity: 0; transform: scale(0.6); }
+            .theme-icon-core { opacity: 0; transform: scale(0.6); }
         }
     }
 }
@@ -448,7 +448,7 @@
    旧态组缩放淡出、新态组缩放淡入——重现原元素级过渡的形态动画（组级近似：
    光线与核心同一缩放节奏，8 条光线各自缩至 0 的逐条节奏无法在组级区分）；
    透明侧（旧态的隐藏图标）组动画无可见内容、天然静默；时长/曲线与全站
-   --transition 同长、与 root 组 var(--transition) 同步（_base.scss 互指） */
+   --transition-standard 同长、与 root 组 var(--transition-standard) 同步（_base.scss 互指） */
 @keyframes theme-toggle-icon-out {
     from { opacity: 1; transform: scale(1); }
     to { opacity: 0; transform: scale(0.6); }
@@ -459,11 +459,11 @@
 }
 ::view-transition-old(theme-toggle-sun),
 ::view-transition-old(theme-toggle-moon) {
-    animation: theme-toggle-icon-out var(--transition) both;
+    animation: theme-toggle-icon-out var(--transition-standard) both;
 }
 ::view-transition-new(theme-toggle-sun),
 ::view-transition-new(theme-toggle-moon) {
-    animation: theme-toggle-icon-in var(--transition) both;
+    animation: theme-toggle-icon-in var(--transition-standard) both;
 }
 
 /* ===== 无 VT 降级：豁免全站压制、恢复图标元素级过渡 =====
@@ -472,10 +472,10 @@
    豁免同为 important 声明、以更高选择器特异性压过压制规则；
    包在 no-preference 内：减弱动态用户仍由全局兜底（_base.scss）归零 */
 @media (prefers-reduced-motion: no-preference) {
-    html.theme-switching-no-vt .theme-toggle .sg-core,
-    html.theme-switching-no-vt .theme-toggle .sg-ray {
-        transition: transform var(--transition),
-                    opacity var(--transition) !important;
+    html.theme-switching-no-vt .theme-toggle .theme-icon-core,
+    html.theme-switching-no-vt .theme-toggle .theme-icon-ray {
+        transition: transform var(--transition-standard),
+                    opacity var(--transition-standard) !important;
     }
 }
 

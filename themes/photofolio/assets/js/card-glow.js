@@ -16,7 +16,7 @@ export function initCardGlow() {
 
     document.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
-        const card = e.target.closest('.photo-card, .category-card');
+        const card = e.target.closest('.photo-card, .collection-card');
         if (!card) return;
         // 逐帧合并：高频 pointermove 只做一次布局读取与变量写入
         pending = { card, x: e.clientX, y: e.clientY };
