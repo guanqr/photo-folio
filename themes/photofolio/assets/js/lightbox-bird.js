@@ -54,7 +54,7 @@ export function initLightboxBird({
     block.hidden = false;
     block.inert = true;
     block.setAttribute('aria-hidden', 'true');
-    const scrollContainer = panelDetails || body.closest('.lightbox-panel-details');
+    const scrollContainer = panelDetails || body.closest('.lightbox-panel-scroll');
     const panelEl = panel || (scrollContainer && scrollContainer.closest('.lightbox-panel'));
     // 收起居中补偿与图像分析共用（见 lightbox-panel-compensation.js）；图鉴 body/slot
     // 收起用 --transition-reveal-quick（0.4s），下滑同长、收尾定时器同步对齐

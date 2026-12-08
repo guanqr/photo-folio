@@ -5,7 +5,7 @@ import { initMobileNav } from './mobile-nav.js';
 import { initNavDropdown } from './nav-dropdown.js';
 import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
-import { initCardsFlip } from './cards-flip.js';
+import { initCollectionGridFlip } from './collection-grid-flip.js';
 import { initCardGlow } from './card-glow.js';
 import { initJournalAnchors } from './journal-anchor.js';
 import { initCollectionReveal } from './collection-reveal.js';
@@ -64,7 +64,7 @@ async function initPageModules(isSpa = false) {
     }
     initLazyLoad();
     initBackToTop();
-    initCardsFlip();
+    initCollectionGridFlip();
     initCardGlow();
     // 分类/系列卡片共用 .collection-card：首页、分类目录、系列列表与详情页
     // 「其他」区块都需要滚动揭示，不能只在首页轮播页初始化（2026-11-01）。

@@ -113,7 +113,7 @@ export function initLightboxBoot() {
     document.addEventListener('click', (e) => {
         if (booted) return;
         if (e.target.closest('a')) return;
-        const wrapper = e.target.closest('.photo-wrapper');
+        const wrapper = e.target.closest('.photo-trigger');
         if (!wrapper) return;
         e.preventDefault();
         e.stopPropagation();
@@ -130,7 +130,7 @@ export function initLightboxBoot() {
         if (!card) return;
         e.preventDefault();
         bootLightbox()
-            .then(() => card.querySelector('.photo-wrapper')?.click())
+            .then(() => card.querySelector('.photo-trigger')?.click())
             .catch((err) => console.error('[lightbox] lazy boot failed', err));
     }, true);
 
@@ -140,7 +140,7 @@ export function initLightboxBoot() {
     document.addEventListener('pointerover', (e) => {
         if (booted || bootPromise) return;
         if (e.pointerType && e.pointerType !== 'mouse') return;
-        if (!e.target.closest('.photo-wrapper')) return;
+        if (!e.target.closest('.photo-trigger')) return;
         bootLightbox().catch(() => { /* 留给点击重试 */ });
     }, { passive: true });
 
@@ -150,7 +150,7 @@ export function initLightboxBoot() {
     document.addEventListener('pointerdown', (e) => {
         if (booted || bootPromise) return;
         if (e.pointerType === 'mouse' || e.isPrimary === false) return;
-        if (!e.target.closest('.photo-wrapper')) return;
+        if (!e.target.closest('.photo-trigger')) return;
         bootLightbox().catch(() => { /* 留给点击重试 */ });
     }, { passive: true });
 

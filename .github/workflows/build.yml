@@ -46,6 +46,9 @@ jobs:
     - name: Breakpoint lint
       run: python3 tools/style-lint/check_breakpoints.py
 
+    - name: Token lint
+      run: python3 tools/style-lint/check_tokens.py
+
     - name: Build
       run: hugo --gc --minify --cleanDestinationDir --panicOnWarning
 

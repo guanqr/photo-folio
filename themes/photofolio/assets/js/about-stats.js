@@ -1,5 +1,5 @@
 // 拍攝檔案頁統計卡片：跨 769px 斷點的兩列↔單列 FLIP（與分類/系列卡片同款機制，
-// 參考 cards-flip.js / masonry.js 的檔位經驗）：
+// 參考 collection-grid-flip.js / masonry.js 的檔位經驗）：
 // - 列數由 JS 驅動（內聯樣式覆蓋 CSS 媒體查詢——後者保留為無 JS 降級）
 // - 檔位信號與瀑布流/卡片网格同源：只讀 :root 的 --layout-tier / --layout-tier-exit
 //   （CSS 媒體查詢寫入）；不用 matchMedia/innerWidth——iPad Safari 旋轉後可能陳舊
@@ -36,7 +36,7 @@ function desiredTwo(current, tiers) {
    标准 FLIP 曲线（ease-standard）在 t≈4% 处的进度接近 0——拖动中每帧重启过渡时，
    卡片几乎不前进（实测一直停在 395px 追不上 660px）；换成前段快的短曲线后每帧
    能吃掉约三成差距，跟随延迟约几十像素、松手后 ~0.2s 收敛 */
-const RETARGET_TIMING = { duration: 250, ease: 'var(--ease-soft)' };
+const RETARGET_TIMING = { duration: 250, ease: 'var(--ease-out-quint)' };
 
 function flipColumns(grid, entry, nextTwo, firstRects, timing) {
     // 作废旧收尾（槽位在 entry 上）：快速二次翻转时旧定时器会把第二次动画

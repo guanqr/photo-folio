@@ -205,17 +205,21 @@ img.photo-img {
        linear：ease 会逐段作用在每个关键帧区间、每帧末尾速度归零 → 多帧
        入场读成一顿一顿；linear 让关键帧只塑形、不制造停顿 */
     &.is-loaded:not(.is-animated) {
-        animation: slowFadeIn var(--duration-image-reveal) linear both;
+        animation: slowFadeIn var(--duration-1000) linear both;
     }
 }
 
-.photo-wrapper {
+.photo-trigger {
     position: relative;
     isolation: isolate; /* 为黑白 LQIP 伪元素建立层叠上下文（负 z-index 不落到卡片背景后面） */
     overflow: hidden;
     cursor: pointer;
     /* 占位底色：LQIP 由 ::before 独立层承载并转灰度；无 CDN/无占位图时回落底色 */
     background-color: var(--color-bg-secondary);
+
+    picture {
+        display: contents; /* LCP 首图 picture 不改变 img 在网格中的布局 */
+    }
 }
 
 /* 黑白低清占位层：背景图仍来自 --photo-blur（OSS 端烘焙模糊），只在本层叠
@@ -223,7 +227,7 @@ img.photo-img {
    在 isolation 建立的层叠上下文内位于内容之下、wrapper 背景之上；主图加载后
    同步 1.0s 淡出（:has 感知子图 is-loaded），与主图淡入交叉衔接，避免中间
    透出底色。缓动与主图 animation 同用 linear，交叉全程速率一致 */
-.photo-wrapper::before {
+.photo-trigger::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -233,10 +237,10 @@ img.photo-img {
     background-position: center;
     filter: grayscale(1);
     opacity: 1;
-    transition: opacity var(--duration-image-reveal) linear;
+    transition: opacity var(--duration-1000) linear;
 }
 
-.photo-wrapper:has(> img.photo-img.is-loaded)::before {
+.photo-trigger:has(img.photo-img.is-loaded)::before {
     opacity: 0;
 }
 
@@ -251,7 +255,7 @@ img.photo-img {
    （hover:hover 门禁防触屏粘性 hover 闪烁；触屏详情由灯箱承担）；
    渐变与文字色走 :root token（见 --photo-hover-overlay 等），
    图片相关区域不随明暗主题切换；为 wrapper 子元素，点击仍走
-   .photo-wrapper 管线开灯箱 */
+   .photo-trigger 管线开灯箱 */
 .photo-hover-info {
     position: absolute;
     left: 0;
@@ -293,76 +297,6 @@ img.photo-img {
 }
 /* 减弱动态由 _base.scss 全局兜底覆盖（transition-duration 归零），
    此处不再写模块级 reduce 规则 */
-
-/* ===== 筛选栏（全部作品页）：胶囊按钮组，参考站同款横向滚动 + 渐隐遮罩 ===== */
-.archive-filters {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-base);
-    margin-bottom: var(--space-xl);
-
-    .filter-group {
-        display: flex;
-        align-items: center;
-        gap: var(--space-base);
-        min-width: 0; /* 允许内部横向滚动 */
-    }
-
-    .filter-label {
-        flex: none;
-        font-family: var(--font-meta);
-        font-size: var(--size-base);
-        text-transform: uppercase;
-        color: var(--color-text-muted);
-        white-space: nowrap;
-        transition: color var(--transition-standard);
-    }
-
-    .filter-options {
-        display: flex;
-        align-items: center;
-        gap: var(--space-xs);
-        overflow-x: auto;
-        padding-bottom: 0.125em; /* 补偿隐藏滚动条高度（2px 发丝级特例，style-lint-ignore） */
-        /* 左右渐隐遮罩：--filter-fade-l/-r 是渐变两端 alpha（1 = 无渐隐、
-           0 = 满格），由 archive-filter.js 按已滚动距离 / 右侧剩余距离连续写入 */
-        mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
-        -webkit-mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar { display: none; }
-
-        button {
-            @extend %chip-ghost;
-            flex: none;
-            font-family: var(--font-meta);
-            font-size: var(--size-sm);
-            letter-spacing: 0.1em;
-            padding: var(--space-2xs) var(--space-base);
-            cursor: pointer;
-            /* 覆盖基类过渡：hover 三属性统一走 --transition-standard（匀速渐变——
-               cubic-bezier 前快后慢、颜色在前段就跳到位，变化阶段观感突兀） */
-            transition: border-color var(--transition-standard), color var(--transition-standard), background-color var(--transition-standard);
-
-            &:hover {
-                color: var(--color-text);
-            }
-
-            &.is-active {
-                @extend %chip-active;
-                font-weight: 600; /* 选中态字重加粗（与未选中区分） */
-
-                &:hover {
-                    /* 激活态 hover 不改变外观（历史行为：hover 只对未激活胶囊生效）——
-                       %chip-active 经 @extend 提升到源前部、同特异性下 hover 规则会反超，
-                       须显式组合选择器钉住 */
-                    border-color: var(--color-accent);
-                    color: var(--color-bg-card);
-                }
-            }
-        }
-    }
-}
 
 /* 隐藏未揭示 / 筛选未命中的作品卡片（解析期内联脚本与 initMasonry 共用） */
 .masonry-item.is-hidden {

@@ -1,0 +1,144 @@
+@use "primitives" as *;
+
+@mixin color-tokens {
+    /* ═══ 颜色体系（HSL 四元组，唯一颜色定义，2026-10-17 自 --rgb-* 分量迁移）═══
+       所有颜色值仅在本文件定义（2026-10-18 canvas 及其数据变量已删除，无例外） */
+
+    /* 固定暗色分量（单源，不随明暗主题切换，仅 :root 定义）：
+       灯箱组件、亮色首页顶部强制暗色导航与首页轮播背景/进度条内
+       重新声明被亮色主题覆盖的语义变量时引用本组 */
+    @include defineColorHSL(--dark-card, 207.3, 18.6%, 11.6%);
+    @include defineColorHSL(--dark-text, 0, 0%, 91%);
+    @include defineColorHSL(--dark-text-secondary, 0, 0%, 60%);
+    @include defineColorHSL(--dark-text-muted, 0, 0%, 49%);
+    /* 色相关系：accent = bg −30°（邻近色）；dark-lum-curve = accent −120°（三等分色） */
+    @include defineColorHSL(--dark-accent, 172.5, 25.2%, 58%);
+    @include defineColorHSL(--dark-border, 210, 16.3%, 16.9%);
+    @include defineColorHSL(--dark-lum-curve, 52.5, 89.9%, 61%); /* 直方图明度曲线金色（灯箱组件引用） */
+
+    /* 观鸟图鉴保育等级标签（灯箱固定暗色；不同等级底色区分，不随明暗主题切换） */
+    @include defineColorHSL(--color-bird-status-lc, 160, 45%, 58%);
+    @include defineColorHSL(--color-bird-status-nt, 42, 90%, 60%);
+    @include defineColorHSL(--color-bird-status-vu, 28, 90%, 62%);
+    @include defineColorHSL(--color-bird-status-en, 8, 80%, 62%);
+    @include defineColorHSL(--color-bird-status-cr, 350, 70%, 60%);
+    @include defineColorHSL(--color-bird-status-domestic, 0, 0%, 62%);
+
+    /* 主题色（暗色主题底色为蓝灰色调、非纯黑；亮色值见 [data-theme="light"]）；
+       --color-bg 暗色值与 assets/manifest.tmpl 的 theme_color/background_color 同源，
+       改色须两处同步（Hugo 无法解析 SCSS 变量，manifest 侧注释互指） */
+    @include defineColorHSL(--color-bg, 202.5, 22.2%, 7.1%);
+    @include defineColorHSL(--color-bg-secondary, 206.7, 18.4%, 9.6%);
+    @include defineColorHSL(--color-bg-card, 207.3, 18.6%, 11.6%);
+    @include defineColorHSL(--color-text, 0, 0%, 91%);
+    @include defineColorHSL(--color-text-secondary, 0, 0%, 60%);
+    @include defineColorHSL(--color-text-muted, 0, 0%, 49%); /* 对暗色 bg 4.53:1（WCAG AA） */
+    @include defineColorHSL(--color-accent, 172.5, 25.2%, 58%); /* bg 202.5 −30° */
+    /* 灯箱节气标识：印泥朱红（固定色，不随明暗主题切换；2026-11-23） */
+    @include defineColorHSL(--color-seal, 6, 58%, 47%);
+    @include defineColorHSL(--color-border, 210, 16.3%, 16.9%);
+    @include defineColorHSL(--color-white, 0, 0%, 100%);
+    @include defineColorHSL(--color-black, 0, 0%, 0%);
+
+    /* 透明度阶梯：alpha-1 0.618 → alpha-2 0.382 → alpha-3 0.236 →
+       alpha-4 0.146 → alpha-5 0.090 → alpha-6 0.056；按 1/φ 逐级递推，
+       主题色派生与灯箱暗色面板共用（2026-12-07） */
+    --alpha-1: 0.618;
+    --alpha-2: calc(var(--alpha-1) / var(--ratio-golden));
+    --alpha-3: calc(var(--alpha-2) / var(--ratio-golden));
+    --alpha-4: calc(var(--alpha-3) / var(--ratio-golden));
+    --alpha-5: calc(var(--alpha-4) / var(--ratio-golden));
+    --alpha-6: calc(var(--alpha-5) / var(--ratio-golden));
+
+    /* 主题色派生：透明度阶梯（分量引用上方四元组，随主题自动切换） */
+    --color-accent-faint: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-4));
+    --color-accent-subtle: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-3));
+    --color-accent-medium: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-2));  /* 滚动条 thumb hover */
+    --color-accent-strong: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-1)); /* 滚动条 thumb active */
+
+    /* 影调分析图表配色：明度直方图三分区底色 / 占比条三段（陰影·中間調·高光）、
+       明度曲线、饱和度曲线、剪裁标记（暗色白基，亮色黑基见 [data-theme="light"]）。
+       饱和度分区底色按饱和度递增，三档彼此可区分（2026-11-14） */
+    --color-tonal-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
+    --color-tonal-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
+    --color-tonal-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
+    --color-saturation-low-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.04);
+    --color-saturation-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.08);
+    --color-saturation-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
+    --color-tonal-shadow-fg: var(--color-text-muted);
+    --color-tonal-mid-fg: var(--color-text-secondary);
+    --color-tonal-high-fg: var(--color-white);
+    --color-sat-curve: var(--color-text);
+    --color-clipping: var(--color-accent);
+
+    --color-nav-surface: var(--color-bg); /* 完全不透明 */
+    --color-lightbox-bg: var(--color-black); /* 不透光纯黑（与参考站灯箱一致；移动端高亮屏不透视站内文字） */
+
+    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
+
+    --color-lightbox-ctrl-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-2));
+    --color-lightbox-ctrl-hover: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
+    --color-lightbox-ctrl-text: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.8);
+    --color-lightbox-ctrl-text-hover: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 1);
+
+    /* 首页轮播顶部渐变（透明导航栏文字可读性） */
+    --carousel-top-overlay: linear-gradient(to bottom, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
+    /* 轮播大标题文字投影（标题/副标题/胶囊按钮共用） */
+    --carousel-text-shadow: 0 0.1em 0.5em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
+
+    /* 瀑布流卡片悬停信息（底部渐变遮罩 + 两行小字；与轮播同法——颜色走固定
+       白黑分量，图片相关区域不随明暗主题切换） */
+    --photo-hover-overlay: linear-gradient(to top, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1)), hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0));
+    --color-photo-hover-title: var(--color-white);
+    --color-photo-hover-meta: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.75);
+
+    /* 足迹地图区块配色（明暗主题各自定义，亮色下加深保证可读性） */
+    --color-map-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.1);
+    /* 高精度省/国区块：单层实色（≈原陆地+区块两层叠加深度），边缘即高精度轮廓 */
+    --color-map-region-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.19);
+    /* 悬停色块：旧版“陆地填充 + accent-15”叠加后的实色（新单层区块上直接铺 accent-15 会偏暗） */
+    @include defineColorHSL(--color-map-region-hover, 189.3, 11.4%, 25.8%);
+    --color-map-border: var(--color-border);
+
+    /* 首页轮播背景：固定暗色卡片色——轮播始终为暗色视觉（亮色下 bg-card
+       是浅色，图片加载/交叉淡化时会透出白底、顶部强制白字导航不可读） */
+    --color-carousel-bg: var(--dark-card);
+
+}
+
+@mixin light-theme-tokens {
+    color-scheme: light; /* UA 原生件（滚动条/表单控件/取色器）随亮色主题 */
+
+    /* 冷调浅色板：全部与 #f0f3f7 同调（统一冷蓝灰，明暗层级与暗色主题对应） */
+    @include defineColorHSL(--color-bg, 214.3, 30.4%, 95.5%);
+    @include defineColorHSL(--color-bg-secondary, 216, 20.8%, 90.6%);
+    @include defineColorHSL(--color-bg-card, 210, 40%, 98%);
+    @include defineColorHSL(--color-text, 222, 15.2%, 12.9%);
+    @include defineColorHSL(--color-text-secondary, 217.5, 8.3%, 37.6%);
+    @include defineColorHSL(--color-text-muted, 222, 8.9%, 43.9%);
+    @include defineColorHSL(--color-accent, 184.3, 40.9%, 31.2%); /* bg 214.3 −30° */
+    @include defineColorHSL(--color-border, 218.6, 18.4%, 85.1%);
+
+    /* 影调分析图表配色（亮色主题：黑基阴影、白基高光） */
+    --color-tonal-shadow-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.12);
+    --color-tonal-mid-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.06);
+    --color-tonal-high-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.12);
+    --color-saturation-low-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.05);
+    --color-saturation-mid-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.09);
+    --color-saturation-high-bg: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.13);
+    --color-tonal-shadow-fg: var(--color-text-secondary);
+    --color-tonal-mid-fg: var(--color-text-muted);
+    --color-tonal-high-fg: var(--color-text);
+    --color-sat-curve: var(--color-text);
+    --color-clipping: var(--color-accent);
+
+    --color-nav-surface: var(--color-bg); /* 完全不透明 */
+    --color-lightbox-bg: var(--color-black); /* 不透光纯黑（与参考站灯箱一致；移动端高亮屏不透视站内文字） */
+
+    --color-overlay-subtle: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-6));
+
+    --color-map-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.09); /* 亮色：陆地填充加深一档 */
+    --color-map-region-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.17); /* 高精度区块单层实色：边缘即高精度轮廓 */
+    @include defineColorHSL(--color-map-region-hover, 181.9, 11.6%, 80.2%); /* 悬停色块：旧版叠加色 */
+    @include defineColorHSL(--color-map-border, 217.5, 9.6%, 67.5%); /* 亮色：省/国分界线加深一档（冷灰与色板同调，经四元组定义） */
+}

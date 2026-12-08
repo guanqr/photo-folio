@@ -100,7 +100,7 @@ function recheckOnViewportChange() {
     }
 }
 
-export function initCardsFlip() {
+export function initCollectionGridFlip() {
     onOrientationChange(recheckOnViewportChange);
     // 清理已脱离文档的旧网格观察器（SPA 换页）
     for (const [grid, entry] of observed) {

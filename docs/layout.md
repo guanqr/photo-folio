@@ -28,7 +28,7 @@
 - **跳到未渲染区域只补视口内的行**：拖滚动条越过已渲染内容时只把视口内的行加入队列；队列一次只建立一行（图片请求与入场都逐行），不把中间空档全部加载
 - **已渲染行保留**：滚过的行不回收（滚回不闪）；行内逐张 60ms 淡入，图片未到时由 LQIP 模糊底图占位
 - **筛选重启 / 深链稳定**：`restartMasonryGrid`（`masonry-filter.js`）重建整组行计划与页面高度（120ms 淡出衔接），按当前视口揭示后交回逐行补载；`restartPromise`（`masonry-state.js`）在重启完成后释放，`?p=` 深链等待稳定后直接渲染目标所在行（instant）、滚入视口打开，目标不在筛选集合时静默放弃；SPA 换页清理未执行的筛选重启定时器
-- **模糊占位（LQIP）**：每张卡片经 `--photo-blur` 注入 OSS 端生成的低清占位图（`placeholder` 宽 64px WebP、服务端烘焙高斯模糊、体积很小，带照片内容哈希随换图更新；URL 构造唯一实现 `utils/photo-blur-url.html`，photo-card 使用），由 `.photo-wrapper::before` 独立伪元素承载并 `filter: grayscale(1)` 转黑白，铺在 `.photo-wrapper` 底层；主图未就绪时透明并带全灰/压暗，加载完成（`is-loaded`）后播放一次 `@keyframes slowFadeIn` 1.4s——0→15% 快速浮现并带 blur(1.25em→0.625em) 与 brightness(2) 过曝辉光，15%→100% 缓慢去模糊、降回正常亮度并完成灰度→全彩（缓存命中的图片也能可靠播放，不受 `display:none` 揭示同帧加类影响；不做缩放）；占位层同步 1.4s 退场（`:has` 感知 is-loaded），形成「黑白低清 → 过曝辉光 → 彩色清晰」的慢速入场，不做双图长时间叠影。占位图仅在卡片进入渲染时请求（`display:none` 的隐藏作品不预取），占位图层的 `grayscale` 不涉及主图、也不叠模糊滤镜（模糊在服务端完成，避免并发栅格化尖峰）；尺寸/质量/模糊半径见 `[params.imageSizes]` 的 `placeholder` / `placeholderQuality` / `placeholderBlur`；无 CDN 或 `src` 为绝对 URL 时不生成占位（`img-url` 对绝对 URL 原样返回，占位会退化成全尺寸原图）
+- **模糊占位（LQIP）**：每张卡片经 `--photo-blur` 注入 OSS 端生成的低清占位图（`placeholder` 宽 64px WebP、服务端烘焙高斯模糊、体积很小，带照片内容哈希随换图更新；URL 构造唯一实现 `utils/photo-blur-url.html`，photo-card 使用），由 `.photo-trigger::before` 独立伪元素承载并 `filter: grayscale(1)` 转黑白，铺在 `.photo-trigger` 底层；主图未就绪时透明并带全灰/压暗，加载完成（`is-loaded`）后播放一次 `@keyframes slowFadeIn` 1.4s——0→15% 快速浮现并带 blur(1.25em→0.625em) 与 brightness(2) 过曝辉光，15%→100% 缓慢去模糊、降回正常亮度并完成灰度→全彩（缓存命中的图片也能可靠播放，不受 `display:none` 揭示同帧加类影响；不做缩放）；占位层同步 1.4s 退场（`:has` 感知 is-loaded），形成「黑白低清 → 过曝辉光 → 彩色清晰」的慢速入场，不做双图长时间叠影。占位图仅在卡片进入渲染时请求（`display:none` 的隐藏作品不预取），占位图层的 `grayscale` 不涉及主图、也不叠模糊滤镜（模糊在服务端完成，避免并发栅格化尖峰）；尺寸/质量/模糊半径见 `[params.imageSizes]` 的 `placeholder` / `placeholderQuality` / `placeholderBlur`；无 CDN 或 `src` 为绝对 URL 时不生成占位（`img-url` 对绝对 URL 原样返回，占位会退化成全尺寸原图）
 - **SPA 换页监听器清理**：masonry 的 ResizeObserver、窗口滚动监听、筛选的窗口 resize 监听必须模块级单例（只挂一次）或初始化时断开旧的；窗口监听读取当前文档中的网格，换页后自动作用于新网格
 
 ### resize
@@ -37,7 +37,7 @@
 
 ### 照片卡片
 - `.photo-card`：圆角（`--radius-sm`，0.25em / 4px；分类/系列大卡用 `--radius-md` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
-- `.photo-wrapper`：统一 div 容器，`position: relative`，`overflow: hidden`
+- `.photo-trigger`：统一 div 容器，`position: relative`，`overflow: hidden`
 - **卡片悬停显示标题 + 「地点 · 日期」两行小字**（地点取 `photo.location`、日期沿用 i18n 完整日期，空项自动省略；触屏无悬停）；标题与完整元信息（地点/分类/日期/EXIF）经 `.photo-card` 的 `data-title` / `data-place` / `data-category` / `data-date` / `data-focus` / `data-aperture` / `data-shutter` / `data-iso` / `data-camera` / `data-lens` 传给灯箱（不再使用 `data-exif` 聚合属性）
 - 所有照片（含组照封面与内页）均为普通卡片，点击触发 Lightbox；点击委托守卫排除 `<a>` 内元素（卡片内部不再有系列链接）
 

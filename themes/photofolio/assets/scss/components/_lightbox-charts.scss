@@ -175,9 +175,9 @@
     width: 0;
     transition: width var(--transition-chart);
 
-    &:nth-child(1) { background: var(--color-zone-shadow-fg); }
-    &:nth-child(2) { background: var(--color-zone-mid-fg); }
-    &:nth-child(3) { background: var(--color-zone-high-fg); }
+    &:nth-child(1) { background: var(--color-tonal-shadow-fg); }
+    &:nth-child(2) { background: var(--color-tonal-mid-fg); }
+    &:nth-child(3) { background: var(--color-tonal-high-fg); }
 }
 
 /* 占比文字与过程数据行 */

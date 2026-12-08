@@ -37,7 +37,7 @@
 
         /* 页面已滚动时：面板直接以不透明打开，不做背景渐变 */
         &.nav-solid {
-            background: var(--color-nav-bg);
+            background: var(--color-nav-surface);
         }
 
         opacity: 0;
@@ -53,7 +53,7 @@
            防止跨越 768px 断点时从桌面可见态过渡到移动隐藏态造成闪烁 */
 
         &.active {
-            background: var(--color-nav-bg);
+            background: var(--color-nav-surface);
             /* 底部同款淡投影（与滚动态导航栏一致）：面板下缘与页面内容分隔 */
             box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-6));
             opacity: 1 !important;

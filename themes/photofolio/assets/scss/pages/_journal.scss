@@ -481,7 +481,7 @@
             background-position: center;
             filter: grayscale(1);
             opacity: 1;
-            transition: opacity var(--duration-image-reveal) linear;
+            transition: opacity var(--duration-1000) linear;
         }
 
         &:has(> img.is-loaded)::before {
@@ -503,7 +503,7 @@
             }
 
             &.is-loaded:not(.is-animated) {
-                animation: slowFadeIn var(--duration-image-reveal) linear both;
+                animation: slowFadeIn var(--duration-1000) linear both;
             }
         }
     }

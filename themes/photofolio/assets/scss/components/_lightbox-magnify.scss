@@ -11,24 +11,24 @@
     overflow: hidden;
 }
 
-.lightbox.is-zoomed .lightbox-img-area {
+.lightbox.is-zoomed .lightbox-media {
     /* 图片可绘制到信息面板/缩略图条的占位区域；最终裁切由 .lightbox 负责 */
     overflow: visible;
 }
 
 /* 未缩放时单击主图放大（触屏双击）：桌面用放大光标提示；触屏无光标。
    全屏模式缩放被禁用，排除之——否则 img 自身 cursor 会压过灯箱全屏闲置的 cursor:none */
-.lightbox:not(.is-zoomed):not(.is-fullscreen) .lightbox-img-area img:not(.lightbox-img-glow) {
+.lightbox:not(.is-zoomed):not(.is-fullscreen) .lightbox-media img:not(.lightbox-img-glow) {
     cursor: zoom-in;
 }
 
-.lightbox.is-zoomed .lightbox-img-area,
-.lightbox.is-zoomed .lightbox-img-area img:not(.lightbox-img-glow) {
+.lightbox.is-zoomed .lightbox-media,
+.lightbox.is-zoomed .lightbox-media img:not(.lightbox-img-glow) {
     cursor: grab;
 }
 
-.lightbox.is-zoomed.is-panning .lightbox-img-area,
-.lightbox.is-zoomed.is-panning .lightbox-img-area img:not(.lightbox-img-glow) {
+.lightbox.is-zoomed.is-panning .lightbox-media,
+.lightbox.is-zoomed.is-panning .lightbox-media img:not(.lightbox-img-glow) {
     cursor: grabbing;
 }
 

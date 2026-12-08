@@ -1,3 +1,5 @@
+@use "sass:string";
+
 /* ===== 共享占位符与 mixin（不产出任何 CSS；主样式表与灯箱样式表共用） ===== */
 /* 灯箱样式表单独打包（scss/lightbox.scss，首次启动灯箱才加载）；两个入口都
    @use 本模块，占位符/mixin 单源，不复制定义（2026-11-15）。
@@ -163,4 +165,8 @@
     font-size: var(--size-sm);
     line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
+}
+
+@mixin defineColorHSL($color, $hue, $saturation, $lightness){
+    #{$color}: string.unquote("hsl(#{$hue}, #{$saturation}, #{$lightness})");#{$color}-h: #{$hue};#{$color}-s: #{$saturation};#{$color}-l: #{$lightness};
 }

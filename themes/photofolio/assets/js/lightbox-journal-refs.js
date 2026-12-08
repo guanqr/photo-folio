@@ -31,7 +31,7 @@ export function initLightboxJournalRefs({
         }
     })();
 
-    const scrollContainer = panelDetails || body.closest('.lightbox-panel-details');
+    const scrollContainer = panelDetails || body.closest('.lightbox-panel-scroll');
     const panelEl = panel || (scrollContainer && scrollContainer.closest('.lightbox-panel'));
     const centerComp = createPanelCenterCompensation({
         panel: panelEl, panelDetails: scrollContainer, caption, chipsEl, drawer,

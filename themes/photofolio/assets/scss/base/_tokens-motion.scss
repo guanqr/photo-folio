@@ -1,0 +1,29 @@
+@mixin motion-tokens {
+    /* 缓动曲线单源：transition 与 animation 共用，避免各模块重复 cubic-bezier */
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1); /* easeOutCubic */
+    --ease-default: ease;
+
+    /* 动画时长/缓动分离：duration 只管时长（毫秒命名），ease 只管曲线，
+       transition 只做组合 */
+    --duration-200: 0.2s;
+    --duration-300: 0.3s;
+    --duration-350: 0.35s;
+    --duration-400: 0.4s;
+    --duration-500: 0.5s;
+    --duration-600: 0.6s;
+    --duration-1000: 1.0s; /* 照片 slowFadeIn/占位退场 */
+
+    /* 过渡语义组（组合 duration + ease；消费方只引用这一组） */
+    --transition-standard: var(--duration-300) var(--ease-in-out);
+    --transition-micro: var(--duration-200) var(--ease-default);
+    --transition-layout: var(--duration-350) var(--ease-in-out);
+    --transition-lift: var(--duration-500) var(--ease-spring);
+    --transition-reveal: var(--duration-600) var(--ease-default);
+    --transition-reveal-quick: var(--duration-400) var(--ease-default);
+    --transition-chart: var(--duration-400) var(--ease-out-cubic);
+
+}

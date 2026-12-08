@@ -12,17 +12,17 @@
     --color-accent: var(--dark-accent);
     --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-4));
     --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-3));
-    --color-zone-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
-    --color-zone-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
-    --color-zone-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
-    --color-sat-zone-low-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.04);
-    --color-sat-zone-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.08);
-    --color-sat-zone-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
-    --color-zone-shadow-fg: var(--dark-text-muted);
-    --color-zone-mid-fg: var(--dark-text-secondary);
-    --color-zone-high-fg: var(--color-white);
+    --color-tonal-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
+    --color-tonal-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
+    --color-tonal-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
+    --color-saturation-low-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.04);
+    --color-saturation-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.08);
+    --color-saturation-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
+    --color-tonal-shadow-fg: var(--dark-text-muted);
+    --color-tonal-mid-fg: var(--dark-text-secondary);
+    --color-tonal-high-fg: var(--color-white);
     --color-sat-curve: var(--dark-text);
-    --color-clip: var(--dark-accent);
+    --color-clipping: var(--dark-accent);
     --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
 }
 
@@ -408,8 +408,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .lightbox.is-layout-switching .lightbox-img-area {
-        animation: img-layout-in var(--layout-switch-duration) var(--ease-soft) both;
+    .lightbox.is-layout-switching .lightbox-media {
+        animation: img-layout-in var(--layout-switch-duration) var(--ease-out-quint) both;
     }
 }
 

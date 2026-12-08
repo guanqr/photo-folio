@@ -50,7 +50,7 @@
 
 ## 🎨 设计系统
 
-全站视觉由 `themes/photofolio/assets/scss/base/_base.scss` 的 `:root` 单源派生，组件只引用 token；完整口径见 [docs/styling.md](docs/styling.md)。
+全站视觉由 `themes/photofolio/assets/scss/base/_tokens-*.scss` 的 `:root` 单源派生，组件只引用 token；完整口径见 [docs/styling.md](docs/styling.md)。
 
 ### 模块化比例 1.2
 
@@ -86,17 +86,17 @@
 | `--transition-lift` | 0.5s spring | 卡片/按钮悬停抬升 |
 | `--transition-reveal` | 0.6s ease | 图片、占位图、面板入场 |
 | `--transition-reveal-quick` | 0.4s ease | 行与小元素入场 |
-| `--duration-image-reveal` | 1.0s | 照片慢显形、占位退场 |
+| `--duration-1000` | 1.0s | 照片慢显形、占位退场 |
 | `--transition-chart` | 0.4s chart | 直方图/色相图连续形变 |
 
-- 时长源独立为 `--duration-micro/base/layout/lift/reveal/reveal-quick/chart/image-reveal`，上表 transition 只做时长与缓动的组合。
+- 时长源独立为 `--duration-200/300/350/400/500/600/1000`，上表 transition 只做时长与缓动的组合。
 - `transition` 明确列出属性、不写 `all`；`animation` 与 `transition` 互斥；入场只动 `opacity`；全站支持 `prefers-reduced-motion` 降级。
 - 灯箱跨断点只柔化图片区，信息栏不播放入场动画；辉光可越过图片区边界自然衰减，避免面板边缘硬裁。
 
 ### 断点与渲染
 
 - 断点 500 / 768 / 1000px，升档带 20px 滞回（521 / 789 / 1021px）；JS 只读 CSS 的 `--layout-tier` / `--layout-tier-exit`，不自行维护像素阈值。
-- CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、SCSS 媒体查询与档位滞回的一致性。
+- CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、SCSS 媒体查询与档位滞回的一致性；`check_tokens.py` 校验所有 CSS 变量引用都有定义。
 - `.photo-card` / `.masonry-row` / `.collection-card` / 日誌 `figure` 使用 `contain: layout style` 隔离局部布局与样式计算；不使用会裁剪悬停阴影的 `contain: paint` / `content-visibility`。
 
 ## 📐 瀑布流排布算法
@@ -138,6 +138,7 @@ hugo server -D
 # 样式与断点自检（CI 构建前也会运行）
 python tools/style-lint/check_style.py
 python tools/style-lint/check_breakpoints.py
+python tools/style-lint/check_tokens.py
 
 hugo --gc --minify --cleanDestinationDir --panicOnWarning
 ```
@@ -169,7 +170,7 @@ photo-folio/
 │   ├── map-data/        # 足迹地图几何生成管线（generate-maps.py，陆地 10m + 省界）
 │   ├── geocode/         # 照片地址地理编码（geocode-photos.py + config.json）
 │   ├── backfill/        # 照片宽高回填（backfill-dimensions.py）
-│   └── style-lint/      # 样式 / 断点自检（check_style.py、check_breakpoints.py，CI 构建前运行）
+│   └── style-lint/      # 样式 / 断点 / token 自检（check_style.py、check_breakpoints.py、check_tokens.py，CI 构建前运行）
 ├── static/              # 静态文件（CNAME、robots.txt 等）
 ├── themes/
 │   └── photofolio/      # 自定义主题

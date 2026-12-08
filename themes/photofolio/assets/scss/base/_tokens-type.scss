@@ -1,0 +1,40 @@
+@mixin type-tokens {
+    /* 行高语义组：none 数字/图标、tight 紧凑卡片、heading 小标题、
+       body 正文、relaxed 元信息/辅助文本、reading 长篇阅读（2026-12-07） */
+    --leading-none: 1;
+    --leading-tight: 1.3;
+    --leading-heading: 1.5;
+    --leading-body: var(--ratio-golden);
+    --leading-relaxed: 1.8;
+    --leading-reading: 2;
+
+    /* ═══ 字号标尺（唯一源头；1.2 几何阶梯，base=1em 锚，不开放配置）═══
+       --ratio-modular 1.2：xs 1/1.2² / sm 1/1.2 / base 1 / lg 1.2 /
+       xl 1.44 / 2xl 1.728 / 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射
+       3xl / 2xl / xl / lg；footer 与 sm 同值。em 随根字号
+       --base-font-size（hugo.toml 唯一可配字号）等比缩放；展示级 3em/6em
+       （轮播大屏标题、空状态图标、404 大字）为仅有的例外，在使用处直接声明
+       （2026-12-07；此前多套步进比收敛为单一常数） */
+    --size-base: 1em;
+    --size-sm: calc(var(--size-base) / var(--ratio-modular));
+    --size-xs: calc(var(--size-sm) / var(--ratio-modular));
+    --size-lg: calc(var(--size-base) * var(--ratio-modular));
+    --size-xl: calc(var(--size-lg) * var(--ratio-modular));
+    --size-2xl: calc(var(--size-xl) * var(--ratio-modular));
+    --size-3xl: calc(var(--size-2xl) * var(--ratio-modular));
+    --size-4xl: calc(var(--size-3xl) * var(--ratio-modular));
+
+    /* ═══ 组件尺寸标尺（图标/控件）═══
+       图标按 --ratio-modular: 1.2 五档、icon-md=1em 锚：xs 1/1.2² / sm 1/1.2 /
+       md 1 / lg 1.2 / xl 1.44；控件 2.5 / 3em 两档（3em = 2.5em × 1.2；
+       返回顶部、主题切换、汉堡、灯箱圆形按钮统一 3em；缩略图高、图表高、
+       色卡、头像、统计列宽等媒体/数据尺寸不在此列，例外须加 style-lint-ignore） */
+    --icon-xs: calc(var(--size-base) / var(--ratio-modular) / var(--ratio-modular));
+    --icon-sm: calc(var(--size-base) / var(--ratio-modular));
+    --icon-md: 1em;
+    --icon-lg: calc(var(--size-base) * var(--ratio-modular));
+    --icon-xl: calc(var(--size-base) * var(--ratio-modular) * var(--ratio-modular));
+    --control-sm: 2.5em;
+    --control-md: calc(var(--control-sm) * var(--ratio-modular));
+
+}

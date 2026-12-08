@@ -17,7 +17,7 @@ export function initLightboxBackdrop({ container, insertBefore }) {
     const BACKDROP_MS = reducedMotion ? 0 : 700;
     const backdropTransition = reducedMotion
         ? 'opacity 0s'
-        : `opacity ${BACKDROP_MS}ms var(--ease-standard)`;
+        : `opacity ${BACKDROP_MS}ms var(--ease-in-out)`;
     const backdropStack = createLayerStack(BACKDROP_MS + 50);
     const backdropLayers = backdropStack.layers;
     // 层的 shown/stale 状态用 WeakSet 管理，不写元素下划线属性（2026-12-07）

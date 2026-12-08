@@ -105,10 +105,29 @@
         {{/* 作品一律渲染普通 img（点击开灯箱）；卡片上仅悬停显示标题与焦距·光圈
             两行小字（触屏无悬停，详情由灯箱承担）；wrapper 统一用 div 避免 a 嵌套 a */}}
         {{/* style 经 safeCSS：URL 由仓库数据构造，避免 Hugo 对查询串的 CSS 值转义 */}}
-        <div class="photo-wrapper"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
-            <img {{ if $eager }}src="{{ $srcUrl }}"{{ end }} data-src="{{ $srcUrl }}" data-full-src="{{ $fullUrl }}" alt="{{ $altText }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" {{ if $priority }}fetchpriority="high" {{ end }}decoding="async" class="photo-img" {{ with $photo.width }}width="{{ . }}"{{ end }} {{ with $photo.height }}height="{{ . }}"{{ end }}>
+        <div class="photo-trigger"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
+            {{ if $priority }}
+                {{ partial "utils/picture.html" (dict
+                    "src" $photo.src
+                    "hash" ($photo.hash | default "")
+                    "site" $site
+                    "widths" (slice 400 800 1200)
+                    "fallbackWidth" $thumbWidth
+                    "sizes" "(min-width: 1001px) 24vw, (min-width: 769px) 33vw, (min-width: 501px) 50vw, 100vw"
+                    "quality" $quality
+                    "alt" $altText
+                    "class" "photo-img"
+                    "imgWidth" $photo.width
+                    "imgHeight" $photo.height
+                    "loading" "eager"
+                    "fetchpriority" true
+                    "dataSrc" $srcUrl
+                    "dataFullSrc" $fullUrl) }}
+            {{ else }}
+                <img {{ if $eager }}src="{{ $srcUrl }}"{{ end }} data-src="{{ $srcUrl }}" data-full-src="{{ $fullUrl }}" alt="{{ $altText }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async" class="photo-img" {{ with $photo.width }}width="{{ . }}"{{ end }} {{ with $photo.height }}height="{{ . }}"{{ end }}>
+            {{ end }}
             {{/* 悬停信息层：底部渐变遮罩 + 标题/焦距·光圈（aria-hidden——卡片
-                aria-label 已含标题，此处为视觉副本；格式与灯箱 EXIF 一致） */}}
+               aria-label 已含标题，此处为视觉副本；格式与灯箱 EXIF 一致） */}}
             <div class="photo-hover-info" aria-hidden="true">
                 <span class="photo-hover-title">{{ $displayTitle }}</span>
                 {{/* 第二行：地点 · 日期（地点取照片数据的 location；任一为空

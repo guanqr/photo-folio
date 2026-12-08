@@ -170,7 +170,7 @@
 
 /* 详情区：窄屏折叠（max-height 过渡），展开后限高滚动；桌面端常显并整体滚动
    （手势由根元素 touch-action: none 统一禁用，无需单独声明） */
-.lightbox-panel-details {
+.lightbox-panel-scroll {
     overflow: hidden;
     max-height: 0;
     opacity: 0;
@@ -218,7 +218,7 @@
    避免收起时视口被锚定到下方内容；桌面保留原生锚定（异步图表/切图内容
    高度变化时可见区不被推移） */
 @media (max-width: 1000px) {
-    .lightbox-panel-details {
+    .lightbox-panel-scroll {
         overflow-anchor: none;
     }
 }
@@ -407,7 +407,7 @@
         margin-right: 4.25em; /* 关闭按钮列让位（几何值，style-lint-ignore） */
     }
 
-    .lightbox-panel-details {
+    .lightbox-panel-scroll {
         /* 标题与分类胶囊固定在面板顶部，仅数据区滚动；数据区内容放得下时
            上下居中——用首末子块 auto 边距均分剩余空间（溢出时 auto 边距归零
            贴顶）。不用 justify-content: center/safe：Chromium 对居中滚动容器
@@ -449,7 +449,7 @@
        补偿（以标题为锚的 transform 拉回）时再上跳，呈「EXIF 先居中、标题
        后落下、EXIF 再上移」的三段运动（2026-10-20 实测）；居中统一交给
        翻转后的整组滑入（标题/胶囊/EXIF 同步落定） */
-    .lightbox-panel-details.no-margin-center {
+    .lightbox-panel-scroll.no-margin-center {
         > *:first-child { margin-top: 0; }
         > *:last-child:not([hidden]) { margin-bottom: 0; }
         > *:has(+ *[hidden]:last-child) { margin-bottom: 0; }
@@ -465,7 +465,7 @@
         overflow: hidden;
     }
 
-    .lightbox-panel.is-fit .lightbox-panel-details {
+    .lightbox-panel.is-fit .lightbox-panel-scroll {
         flex: none;
         overflow-y: visible;
     }

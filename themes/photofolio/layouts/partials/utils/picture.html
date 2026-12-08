@@ -30,6 +30,8 @@
 {{- $imgAttrs := printf `src="%s" %s %s alt="%s" loading="%s" decoding="async"` ($fallbackWebp | htmlEscape) $webpAttr $sizesAttr (.alt | default "" | htmlEscape) ($loading | htmlEscape) -}}
 {{- with .class }}{{ $imgAttrs = printf `%s class="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
 {{- with .title }}{{ $imgAttrs = printf `%s title="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
+{{- with .dataSrc }}{{ $imgAttrs = printf `%s data-src="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
+{{- with .dataFullSrc }}{{ $imgAttrs = printf `%s data-full-src="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
 {{- with .imgWidth }}{{ $imgAttrs = printf `%s width="%d"` $imgAttrs (int .) }}{{ end -}}
 {{- with .imgHeight }}{{ $imgAttrs = printf `%s height="%d"` $imgAttrs (int .) }}{{ end -}}
 {{- if .fetchpriority }}{{ $imgAttrs = printf `%s fetchpriority="high"` $imgAttrs }}{{ end -}}

@@ -510,7 +510,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         dragging = true;
         dragPointerId = e.pointerId;
         lightbox.classList.add('is-dragging'); // 拖拽期间禁选中（见 _lightbox-panel.scss）
-        dragFromImgArea = !!(e.target.closest && e.target.closest('.lightbox-img-area'));
+        dragFromImgArea = !!(e.target.closest && e.target.closest('.lightbox-media'));
         dragStartY = e.clientY;
         dragStartVirt = level * (maxHeight() - minHeight) + panelDetails.scrollTop;
         try { lightbox.setPointerCapture(e.pointerId); } catch (err) { /* 指针已释放/合成事件 */ }

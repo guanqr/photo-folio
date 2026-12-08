@@ -114,7 +114,7 @@ url = "https://example.com/source"
 - **全屏轮播**（`.carousel`，高度 `100vh`、宽度充满页面；导航高度统一由 `--header-height` 提供）：按展示顺序取前 `carouselCount` 张 `featured=true` 照片（分片拼接顺序，手动调序优先）（模板默认 12，站点当前 6）；`object-fit: cover` 居中适当裁剪、无白边；自动播放 5s/张（`params.carouselInterval`，默认 5000ms）+ 左右箭头 + 圆点；**鼠标悬停不再暂停**（仅键盘聚焦圆点暂停）；轮播仅作展示，点击照片不打开灯箱（2026-11-01 用户裁定）
 - **轮播响应式图片**：`[params.imageSizes].carouselWidths`（默认 640/960/1280/1920）生成 `srcset` + `sizes=100vw`；首图为 `<picture>`（AVIF / WebP source）+ img 回退，eager/fetchpriority 与 hero-preload 的 AVIF `imagesrcset` 同候选；其余 `data-src`/`data-srcset` 按需加载，左右邻居在 `requestIdleCallback` 空闲预取（1.5s 兜底），首屏不再同时拉 3 张 1920 图；AVIF 兜底同时改写 `srcset`
 - 标题与副标题悬浮在轮播图左下角（`.carousel-overlay`，底部渐变压暗保证可读）
-- **顶部导航栏透明**：滚动 ≤10px 时 header 背景透明；下拉后（`.is-scrolled`）显示 `--color-nav-bg` 背景 + 毛玻璃 + 底边框
+- **顶部导航栏透明**：滚动 ≤10px 时 header 背景透明；下拉后（`.is-scrolled`）显示 `--color-nav-surface` 背景 + 毛玻璃 + 底边框
 - **分类卡片网格**（`categories-grid`）位于轮播图下方、下拉后可见：滚动进入视口时交错渐入（60ms/张）
 - 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（叠字样式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
@@ -124,7 +124,7 @@ url = "https://example.com/source"
 ### 2. 歸檔 `/archives/` 及分类页 `/scenery/` 等
 - 瀑布流照片展示
 - 组照封面与内页一律作为普通卡片展示（不渲染系列图标/徽章），点击触发 Lightbox；系列入口由导航与系列页承担
-- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `related-cards.html`）复用首页/目录页同款卡片：同一 `.card-grid`（1/2/2/3 列）、3:2 封面、标题/张数/圆形描边带尾箭头与内边距完全一致，封面按 `imageSizes.category`（1000）取图；换列 FLIP 与滞回由 `cards-flip.js` 统一接管（档位只读 `--layout-tier`/`--layout-tier-exit`，并监听 `orientationchange`），不再使用独立的 4 列/2 列小卡网格
+- **页面底端「其他分類/系列」入口**（分类详情页与系列详情页共用 `related-cards.html`）复用首页/目录页同款卡片：同一 `.card-grid`（1/2/2/3 列）、3:2 封面、标题/张数/圆形描边带尾箭头与内边距完全一致，封面按 `imageSizes.category`（1000）取图；换列 FLIP 与滞回由 `collection-grid-flip.js` 统一接管（档位只读 `--layout-tier`/`--layout-tier-exit`，并监听 `orientationchange`），不再使用独立的 4 列/2 列小卡网格
 - **面包屑已移除**（全站）
 
 ### 2.5 归档页筛选（仅 `/archives/`）
@@ -225,7 +225,7 @@ url = "https://example.com/source"
 | `carousel.js` | 首页轮播：srcset 响应式、首图 eager/邻居空闲预取、自动播放、圆点、箭头 |
 | `collection-reveal.js` | 分类/系列卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
 | `about-stats.js` | 拍攝檔案頁统计条与换列 FLIP（First 基准取上一帧缓存矩形——RO 回调时布局已按新视口重排，现场量测会把旧列数在新宽度下的拉伸结果当起点；拖动缩放期间过渡在途且容器宽度再变时，以当前可视矩形为 First 重新定向、用更短更快的缓动，目标始终跟随当下布局） |
-| `cards-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位） |
+| `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位） |
 | `journal-anchor.js` | 日誌/關於本站小标题锚点：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash |
 | `card-glow.js` | 卡片边框光标跟随高亮：委托 `pointermove` 写入 `--card-glow-x/y`（逐帧合并、触屏跳过） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
@@ -312,7 +312,7 @@ url = "https://example.com/source"
     footerFont = "..."
     metaFont = "..."
     # 基础字号：唯一开放配置的字号项；注入 --base-font-size，由 _base.scss 的 html font-size 消费
-    # 其余档位按 --ratio-modular: 1.2 的几何阶梯定义在 _base.scss 的 --size-*（body=1em 锚；
+    # 其余档位按 --ratio-modular: 1.2 的几何阶梯定义在 _tokens-type.scss 的 --size-*（base=1em 锚；
     # H1 1.2^5 / H2 1.2^4 / 二级区块 1.2^3 / H3 1.2^2 / lead 1.2 / small 1.2^-1 /
     # meta 1.2^-2，footer 与 small 同值），随基础字号等比缩放，不开放配置
     baseFontSize = "16px"

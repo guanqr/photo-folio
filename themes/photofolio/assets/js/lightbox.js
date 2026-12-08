@@ -34,7 +34,7 @@ export function initLightbox() {
     let autoplay = null; // 自动播放模块（switch 初始化后创建，钩子经闭包引用）
     let magnify = null; // 主图缩放模块（switch 初始化后创建，onPhotoOpen/onCloseStart 经闭包引用）
     const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-img-area') : null; // 辉光层插入点（主图之前；lightbox 缺失时保持 null——下方守卫兜底）
+    const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-media') : null; // 辉光层插入点（主图之前；lightbox 缺失时保持 null——下方守卫兜底）
     const lightboxImgLoading = document.getElementById('lightbox-img-loading');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const lightboxSolarTerm = document.getElementById('lightbox-solar-term');
@@ -58,7 +58,7 @@ export function initLightbox() {
     ].filter(Boolean);
     // 元信息面板（桌面右栏 / 窄屏底部抽屉）
     const panel = document.getElementById('lightbox-panel');
-    const panelDetails = document.getElementById('lightbox-panel-details');
+    const panelDetails = document.getElementById('lightbox-panel-scroll');
     const panelToggle = document.getElementById('lightbox-panel-toggle');
     const exifList = document.getElementById('lightbox-exif');
     const histogramEl = document.getElementById('lightbox-histogram');
@@ -431,7 +431,7 @@ export function initLightbox() {
     // 点击作品打开
     document.addEventListener('click', (e) => {
         if (e.target.closest('a')) return; // 链接点击（站内链接等）不触发灯箱
-        const wrapper = e.target.closest('.photo-wrapper');
+        const wrapper = e.target.closest('.photo-trigger');
         if (!wrapper) return;
         const img = wrapper.querySelector('img');
         if (!img) return;
@@ -448,7 +448,7 @@ export function initLightbox() {
         const card = e.target.closest('.photo-card');
         if (!card) return;
         e.preventDefault();
-        const wrapper = card.querySelector('.photo-wrapper');
+        const wrapper = card.querySelector('.photo-trigger');
         if (wrapper) wrapper.click();
     });
 
@@ -536,7 +536,7 @@ export async function openLightboxFromUrl() {
     const slug = new URLSearchParams(location.search).get('p');
     if (!slug) return;
     const card = document.querySelector(`.photo-card[data-slug="${CSS.escape(slug)}"]`);
-    const wrapper = card ? card.querySelector('.photo-wrapper') : null;
+    const wrapper = card ? card.querySelector('.photo-trigger') : null;
     if (!wrapper) return;
 
     const grid = document.getElementById('masonry-grid');

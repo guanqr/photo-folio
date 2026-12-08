@@ -50,13 +50,13 @@
        过程受滚动位置控制、不受时间过渡控制；Sass 无法在普通属性里求值
        含 var() 的颜色函数，中转成局部语义变量 */
     --header-progress: 0;
-    --header-bg: hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), var(--header-progress));
-    --header-border: hsla(var(--color-border-h), var(--color-border-s), var(--color-border-l), var(--header-progress));
-    --header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-6)));
-    background: var(--header-bg);
+    --color-header-bg: hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), var(--header-progress));
+    --color-header-border: hsla(var(--color-border-h), var(--color-border-s), var(--color-border-l), var(--header-progress));
+    --color-header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-6)));
+    background: var(--color-header-bg);
     backdrop-filter: none;
-    border-bottom: 0.0625em solid var(--header-border);
-    box-shadow: 0 0.15em 0.6em var(--header-shadow);
+    border-bottom: 0.0625em solid var(--color-header-border);
+    box-shadow: 0 0.15em 0.6em var(--color-header-shadow);
 
     /* 菜单展开时：导航栏与下拉面板合为一体（背景由面板从 top:0 统一填充），
        隐藏底边线与阴影，交界处无分隔线、无颜色堆叠 */

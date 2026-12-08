@@ -48,7 +48,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     // ① 网格行计划 planItems（当前筛选结果、展示顺序，含隐藏池中未渲染的
     //    卡片）——未渲染卡片虽无 src，但 data-src / data-full-src / 宽高 /
     //    元信息都在，直接读取即可，翻页不触发任何行渲染；
-    // ② 无网格/未初始化的页面退回扫描已渲染的 .photo-wrapper（改造前口径）。
+    // ② 无网格/未初始化的页面退回扫描已渲染的 .photo-trigger（改造前口径）。
     // 结果缓存：脏检查从网格既有状态惰性推导（O(1) 比较，无需跨模块推送脏标记）——
     // ① 网格元素身份变化 = SPA 换页（新页面新网格元素）；② gridGen 变化 =
     // 筛选重启/跨档重排（代次递增，见 masonry.js）；③ planItems 引用变化 =
@@ -81,8 +81,8 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         const planItems = grid ? getPlanItems(grid) : null;
         // 兜底路径保持改造前口径：只收已渲染、未被筛选隐藏的作品
         const wrappers = planItems
-            ? planItems.map((item) => item.querySelector('.photo-wrapper')).filter(Boolean)
-            : Array.from(document.querySelectorAll('.photo-wrapper')).filter((wrapper) => {
+            ? planItems.map((item) => item.querySelector('.photo-trigger')).filter(Boolean)
+            : Array.from(document.querySelectorAll('.photo-trigger')).filter((wrapper) => {
                 const img = wrapper.querySelector('img');
                 if (!img || !img.getAttribute('src')) return false;
                 const card = wrapper.closest('[data-title]');

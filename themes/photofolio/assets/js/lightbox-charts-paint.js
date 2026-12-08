@@ -128,16 +128,16 @@ function paintHistogram(histYs, lumYs, histogramSvg, tone) {
             `<path class="hist-ch ch${i}" fill="none" stroke="rgb(${r},${g},${b})" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`).join('')
             + `<path class="hist-lum" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`;
         const zones = [
-            [0, TONAL_ZONE_SHADOW, 'var(--color-zone-shadow-bg)'],
-            [TONAL_ZONE_SHADOW + 1, TONAL_ZONE_HIGH, 'var(--color-zone-mid-bg)'],
-            [TONAL_ZONE_HIGH + 1, 255, 'var(--color-zone-high-bg)'],
+            [0, TONAL_ZONE_SHADOW, 'var(--color-tonal-shadow-bg)'],
+            [TONAL_ZONE_SHADOW + 1, TONAL_ZONE_HIGH, 'var(--color-tonal-mid-bg)'],
+            [TONAL_ZONE_HIGH + 1, 255, 'var(--color-tonal-high-bg)'],
         ];
         histogramSvg.insertAdjacentHTML('afterbegin', zones.map(([x0, x1, fill]) =>
             `<rect x="${x0}" y="0" width="${x1 - x0 + 1}" height="${HIST_H}" fill="${fill}"></rect>`).join(''));
         histogramSvg.insertAdjacentHTML('beforeend',
             `<line class="hist-p50" y1="4" y2="${HIST_H - 4}" stroke="var(--color-accent)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>`
-            + `<path class="hist-mark-shadow" fill="var(--color-clip)"></path>`
-            + `<path class="hist-mark-high" fill="var(--color-clip)"></path>`);
+            + `<path class="hist-mark-shadow" fill="var(--color-clipping)"></path>`
+            + `<path class="hist-mark-high" fill="var(--color-clipping)"></path>`);
         st.els = {
             chs: Array.from(histogramSvg.querySelectorAll('.hist-ch')),
             lum: histogramSvg.querySelector('.hist-lum'),
@@ -288,9 +288,9 @@ function paintSatHistogram(sat, satYs, svg) {
     const st = stateOf(svg);
     if (!st.built) {
         svg.innerHTML =
-            `<rect class="sat-zone-low" y="0" height="${H}" fill="var(--color-sat-zone-low-bg)"></rect>`
-            + `<rect class="sat-zone-mid" y="0" height="${H}" fill="var(--color-sat-zone-mid-bg)"></rect>`
-            + `<rect class="sat-zone-high" y="0" height="${H}" fill="var(--color-sat-zone-high-bg)"></rect>`
+            `<rect class="sat-zone-low" y="0" height="${H}" fill="var(--color-saturation-low-bg)"></rect>`
+            + `<rect class="sat-zone-mid" y="0" height="${H}" fill="var(--color-saturation-mid-bg)"></rect>`
+            + `<rect class="sat-zone-high" y="0" height="${H}" fill="var(--color-saturation-high-bg)"></rect>`
             + `<path class="sat-curve" fill="none" stroke="var(--color-sat-curve)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>`
             + `<line class="sat-mean" y1="2" y2="${H - 2}" stroke="var(--color-accent)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>`;
         st.els = {

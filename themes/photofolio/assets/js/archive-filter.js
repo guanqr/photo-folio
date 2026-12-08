@@ -106,7 +106,7 @@ export function initArchiveFilter() {
     /* 横向滚动渐隐遮罩（左右两端）：深度分别随「已滚动距离」与「右侧剩余
        可滚动距离」连续变化——≤ FADE_RAMP 时由无渐隐平滑加深到满格，
        滚到对应端点时该侧完全消失。--filter-fade-l/-r 是渐变两端的 alpha
-       （1 = 无渐隐、0 = 满格），由 CSS mask-image 消费（_photo-page.scss） */
+       （1 = 无渐隐、0 = 满格），由 CSS mask-image 消费（_archive-filters.scss） */
     const updateMask = (box) => {
         const scrolled = Math.max(0, box.scrollLeft);
         const remaining = Math.max(

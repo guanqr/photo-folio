@@ -1,0 +1,58 @@
+@mixin layout-tokens {
+    /* z-index 层级体系（跨组件竞争时统一引用，组件内部局部层级不受影响） */
+    --z-underlay: -1;        /* 窄屏菜单面板（垫在导航栏内容之下） */
+    --z-tooltip: 10;         /* 足迹地图弹层 */
+    --z-back-to-top: 990;    /* 返回顶部（低于 Header） */
+    --z-header: 1000;        /* 顶部导航栏 */
+    --z-nav-toggle: 1002;    /* 汉堡按钮 */
+    --z-progress: 1005;      /* SPA 导航进度条（高于固定导航；导航会先关灯箱、不与灯箱叠层） */
+    --z-lightbox: 9999;      /* 灯箱 */
+    --z-lightbox-arrow: 10000; /* 灯箱箭头 */
+    --z-lightbox-pop: 10001;   /* 灯箱图表说明气泡（高于箭头） */
+    --z-skip-link: 10010;      /* 无障碍跳转链接：全站最高层，避免被灯箱浮层盖住 */
+
+    /* 日誌閱讀欄寬度基準：正文 42em + 兩側 φ² 留白；全站容器/导航/页脚
+       与日誌布局外缘对齐（≈74.088em，2026-12-07） */
+    --journal-column: 42em;
+    --journal-gutter: calc(var(--journal-column) / var(--ratio-golden) / var(--ratio-golden));
+    --container-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
+    /* 正文底部留白单源：φ × --space-2xl；与页脚 margin-top --space-2xl 合计 φ² × --space-2xl，
+       形成页尾比页首更大的 1 : φ 节奏（2026-12-06） */
+    --space-footer-gap: calc(var(--space-2xl) * var(--ratio-golden));
+    /* 导航栏高度：页面上边距与日誌锚点滚动预留共用（rem 保持跨字号恒等） */
+    --header-height: 4.5rem;
+    /* 页面头与固定导航栏的间距（画廊/关于/足迹等页面统一） */
+    --space-page-top: var(--header-height);
+
+    /* 阴影梯度：偏移/模糊引用间距标尺，透明度引用 1/φ alpha 阶梯 */
+    --shadow-card: 0 var(--space-2xs) var(--space-sm) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
+    --shadow-pop: 0 var(--space-sm) var(--space-3xl) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
+
+    /* ═══ 圆角梯度（:root 单源，全站引用）═══
+       xs 2px 发丝、sm 4px 缩略卡/下拉/小部件、md 8px 大卡/弹层/小按钮、
+       lg 12px 卡片/大容器；round 为胶囊形状。全站尺寸体系为 em，随字体缩放；
+       圆形（50%）与更细的线端点（0.0625/0.1em）不在梯度内、保持原样 */
+    --radius-xs: 0.125em;  /* 发丝圆角：焦点环、图表占比条 */
+    --radius-sm: 0.25em;   /* 缩略卡/下拉面板/小部件 */
+    --radius-md: 0.5em;    /* 大卡/弹层/小按钮 */
+    --radius-lg: 0.75em;   /* 卡片/大容器 */
+    --radius-round: 50em;  /* 胶囊/完全圆头 */}
+
+@mixin layout-tier-signals {
+/* 布局档位信号（JS 只读，阈值唯一源）：iPad Safari 旋转后 JS 侧 matchMedia/
+   clientWidth 评估永久陈旧、CSS 媒体查询照常重估（诊断页探针实测）——档位判定
+   全部由 CSS 媒体查询写入、getComputedStyle 读取（见 masonry.js updateTier）：
+   --layout-tier 基础档位（xs: ≤500 / sm: 501-768 / md: 769-1000 / lg: >1000）；
+   --layout-tier-exit 已越过的最高出口档位（501→sm、769→md、1001→lg 的升档滞回，
+   出口阈值比入口高 20px：521/789/1021） */
+:root {
+    --layout-tier: xs;
+    --layout-tier-exit: xs;
+}
+@media (min-width: 501px) { :root { --layout-tier: sm; } }
+@media (min-width: 521px) { :root { --layout-tier-exit: sm; } }
+@media (min-width: 769px) { :root { --layout-tier: md; } }
+@media (min-width: 789px) { :root { --layout-tier-exit: md; } }
+@media (min-width: 1001px) { :root { --layout-tier: lg; } }
+@media (min-width: 1021px) { :root { --layout-tier-exit: lg; } }
+}

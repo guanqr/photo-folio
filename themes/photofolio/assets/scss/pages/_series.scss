@@ -35,7 +35,7 @@
 /* 系列/分類合集页：目录卡片网格（与首页同款卡片区块）。
    底部留白与页脚间距统一（--space-footer-gap）；
    系列/分类详情页「其他系列/分類」区块复用本类、一并对齐 */
-.section-list-grid {
+.section-grid {
     /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一 */
     padding-top: calc(var(--space-2xl) * var(--ratio-golden));
     padding-bottom: var(--space-footer-gap);

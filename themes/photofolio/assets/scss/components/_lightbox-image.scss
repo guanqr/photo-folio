@@ -1,5 +1,5 @@
 /* ===== Lightbox 图片区与辉光层 ===== */
-.lightbox-img-area {
+.lightbox-media {
     flex: 1;
     min-height: 0;
     /* 单网格单元叠放主图与辉光层：同一轨道、同一套 contain 约束——
@@ -99,7 +99,7 @@
    辉光溢出被裁切的边缘在屏幕底缘、压在暗色背景上不可见）；主图在顶栏以下的
    可用区内居中 */
 @media (min-width: 1001px) {
-    .lightbox-img-area {
+    .lightbox-media {
         padding-left: 5.5em; /* 面板内边距 1.25em + 箭头列 4.25em（几何值，style-lint-ignore） */
         padding-right: var(--space-2xl);
         padding-bottom: var(--space-base);

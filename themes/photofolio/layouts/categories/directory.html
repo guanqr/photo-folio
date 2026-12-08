@@ -5,7 +5,7 @@
 <section class="photo-page">
     {{ partial "components/page-header.html" (dict "title" .Title "description" .Params.description "countKey" "category_count" "count" (len .Sections)) }}
 
-    <div class="container section-list-grid">
+    <div class="container section-grid">
         {{ if gt (len .Sections) 0 }}
             {{/* 分类目录：与首页分类区块同款卡片（封面图 + 分类名 + 作品数） */}}
             {{ partial "components/categories-cards.html" (dict "sections" .Sections.ByWeight "allPhotos" $sortedPhotos "coverMode" $coverMode "priority" true) }}

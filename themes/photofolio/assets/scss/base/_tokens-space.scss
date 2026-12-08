@@ -1,0 +1,22 @@
+@mixin space-tokens {
+    /* ═══ 模块化比例 + 间距标尺（2xs/xs/sm 保持 4px 基准；base=1em 锚）═══
+       --ratio-modular 为字号/图标/间距/控件共用的单一 1.2；行尾注释为
+       16px 根字号下的设计像素值，改 baseFontSize 后随 em 缩放。
+       margin/padding/gap 统一从这里取，新增间距先在此登记（2026-12-07） */
+    --ratio-modular: 1.2;
+    --space-2xs: 0.25em; /* 4px */
+    --space-xs: 0.5em;   /* 8px */
+    --space-sm: 0.75em;  /* 12px */
+    --space-base: 1em;     /* 16px（锚） */
+    --space-lg: calc(var(--space-base) * var(--ratio-modular));    /* 19.2px */
+    --space-xl: calc(var(--space-lg) * var(--ratio-modular));    /* 23.04px */
+    --space-2xl: calc(var(--space-xl) * var(--ratio-modular));   /* 27.648px */
+    --space-3xl: calc(var(--space-2xl) * var(--ratio-modular)); /* 33.178px */
+    --space-4xl: calc(var(--space-3xl) * var(--ratio-modular)); /* 39.813px */
+    --space-5xl: calc(var(--space-4xl) * var(--ratio-modular)); /* 47.776px */
+    --space-6xl: calc(var(--space-5xl) * var(--ratio-modular)); /* 57.331px */
+
+    /* 黄金分割比例：标题层级/留白比例的统一系数（2026-12-03） */
+    --ratio-golden: 1.618;
+
+}

@@ -76,9 +76,9 @@
     padding: 0 var(--space-base);
 
     /* 按类名而非标签选择：hero 标题改用 h1 后入场动画仍生效（2026-11-16） */
-    .carousel-hero-title { animation: hero-rise 0.6s var(--ease-soft) 0.05s both; }
-    p  { animation: hero-rise 0.6s var(--ease-soft) 0.15s both; }
-    .carousel-actions { animation: hero-rise 0.6s var(--ease-soft) 0.25s both; }
+    .carousel-hero-title { animation: hero-rise 0.6s var(--ease-out-quint) 0.05s both; }
+    p  { animation: hero-rise 0.6s var(--ease-out-quint) 0.15s both; }
+    .carousel-actions { animation: hero-rise 0.6s var(--ease-out-quint) 0.25s both; }
     text-align: center;
     pointer-events: none;
     animation: fadeIn var(--transition-reveal) both;
