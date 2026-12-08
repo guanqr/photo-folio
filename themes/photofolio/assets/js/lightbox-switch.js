@@ -564,7 +564,9 @@ export function initLightboxSwitch({
             if (keepUrl || reducedMotion) return null;
             const p = currentIndex >= 0 && currentIndex < currentPhotos.length ? currentPhotos[currentIndex] : null;
             if (!p || !p.slug) return null;
-            const card = document.querySelector(`.photo-card[data-slug="${CSS.escape(p.slug)}"]`);
+            const card = document.querySelector(
+                `.photo-card[data-slug="${CSS.escape(p.slug)}"], [data-lightbox-photo][data-slug="${CSS.escape(p.slug)}"]`
+            );
             if (!card) return null;
             const r = card.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.bottom <= 0 ||
@@ -675,7 +677,7 @@ export function initLightboxSwitch({
         currentPhotos = collection.collect();
         const idx = collection.findIndexByImg(currentPhotos, img);
         if (idx < 0) return;
-        opener = img.closest('.photo-card') || null; // 关闭时焦点还原目标（dialog 语义）
+        opener = img.closest('.photo-card, [data-lightbox-photo]') || null; // 关闭时焦点还原目标（dialog 语义）
         const rect = img.getBoundingClientRect();
         const openZoomFrom = !reducedMotion && rect.width > 0 && rect.height > 0 &&
             rect.right > 0 && rect.bottom > 0 &&

@@ -82,9 +82,12 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         // 兜底路径保持改造前口径：只收已渲染、未被筛选隐藏的作品
         const wrappers = planItems
             ? planItems.map((item) => item.querySelector('.photo-trigger')).filter(Boolean)
-            : Array.from(document.querySelectorAll('.photo-trigger')).filter((wrapper) => {
+            : Array.from(document.querySelectorAll('.photo-trigger, [data-lightbox-photo]')).filter((wrapper) => {
                 const img = wrapper.querySelector('img');
-                if (!img || !img.getAttribute('src')) return false;
+                // 日誌图片是懒加载的：允许 data-src 进入集合；普通卡片仍只收已渲染 src
+                const hasSource = img && (img.getAttribute('src')
+                    || (wrapper.hasAttribute('data-lightbox-photo') && img.dataset.src));
+                if (!hasSource) return false;
                 const card = wrapper.closest('[data-title]');
                 const item = card ? card.closest('.masonry-item') : null;
                 return !(item && item.classList.contains('is-hidden'));

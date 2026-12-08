@@ -29,7 +29,8 @@ export function initLazyLoad() {
 // 暴露方法，用于观察新插入 DOM 的图片
 function observeNewImages(container) {
     if (!imageObserver) return;
-    container.querySelectorAll('img[loading="lazy"]').forEach(img => {
+    // data-reveal：首图 eager 但仍需要 is-loaded 入场标记（日誌首图）
+    container.querySelectorAll('img[loading="lazy"], img[data-reveal]').forEach(img => {
         imageObserver.observe(img);
     });
 }

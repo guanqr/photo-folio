@@ -1,30 +1,13 @@
 @use "../base/base" as *;
 
-/* ===== 系列叙事长文（series/single：文字在上、作品全宽在下） ===== */
+/* ===== 系列组照（series/single：页头之后直接全宽瀑布流） ===== */
 
-/* 响应式策略（纯 CSS）：所有宽度下均为单列——文字在上、作品在下；
-   作品网格与全部作品页完全一致（档位按网格宽度自动推导，无每行张数限制） */
-.series-story {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-base); /* 有正文时文字栏与作品瀑布流的间距；无正文不渲染文字栏，gap 不产生空白 */
+/* 与全部作品页完全一致：作品网格的档位按网格宽度自动推导，无每行张数限制 */
+.series-photos {
     max-width: var(--container-width); /* 与全部作品页同宽 */
     margin: 0 auto;
     /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一（--space-footer-gap） */
     padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
-}
-
-/* 文字栏：全宽 */
-.story-text-col {
-    width: 100%;
-    font-size: var(--size-base);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text);
-    transition: color var(--transition-standard);
-
-    p {
-        margin-bottom: var(--space-lg);
-    }
 }
 
 /* 作品栏：复用 masonry 引擎（两端对齐行、行内等高），全宽 */

@@ -431,7 +431,7 @@ export function initLightbox() {
     // 点击作品打开
     document.addEventListener('click', (e) => {
         if (e.target.closest('a')) return; // 链接点击（站内链接等）不触发灯箱
-        const wrapper = e.target.closest('.photo-trigger');
+        const wrapper = e.target.closest('.photo-trigger, [data-lightbox-photo]');
         if (!wrapper) return;
         const img = wrapper.querySelector('img');
         if (!img) return;
@@ -445,6 +445,12 @@ export function initLightbox() {
         if (lightbox.classList.contains('active')) return;
         if (e.key !== 'Enter' && e.key !== ' ') return;
         if (e.target.closest('a')) return;
+        const journalPhoto = e.target.closest('[data-lightbox-photo]');
+        if (journalPhoto) {
+            e.preventDefault();
+            journalPhoto.click();
+            return;
+        }
         const card = e.target.closest('.photo-card');
         if (!card) return;
         e.preventDefault();

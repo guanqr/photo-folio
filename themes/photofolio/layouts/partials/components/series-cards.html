@@ -41,12 +41,12 @@
                         "src" $cover.src
                         "hash" ($cover.hash | default "")
                         "site" site
-                        "widths" (slice 400 800 $coverWidth)
+                        "widths" (slice $coverWidth)
                         "fallbackWidth" $coverWidth
                         "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
                         "quality" ($cfg.quality | default 80)
                         "alt" $cover.series
-                        "loading" "lazy"
+                        "loading" "eager"
                         "fetchpriority" true) }}
                 {{ else }}
                     {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}

@@ -67,5 +67,12 @@
 {{/* 全站样式表：站点级配置产物（见 partials/site-style.html） */}}
 {{ partialCached "site-style.html" . (printf "style:%s" .Site.Language.Lang) }}
 
+{{/* 瀑布流入口预加载：list 入口在核心 bundle 执行后才动态注入，慢网冷缓存
+   下会晚于 4s 兜底；head 预取让它与 CSS/核心 bundle 并行下载。 */}}
+{{ if in (slice "archives" "categories" "series" "footprint") .Section }}
+    {{ $listBundle := partialCached "utils/entry-bundle.html" (dict "name" "list" "path" "js/entries/list.js") "list" }}
+    <link rel="preload" as="script" href="{{ $listBundle.RelPermalink }}">
+{{ end }}
+
 {{/* Favicon / Web App meta：站点级（见 partials/site-meta.html） */}}
 {{ partialCached "site-meta.html" . "site-meta" }}

@@ -39,11 +39,13 @@
 {{- $src := $dest -}}
 {{- $blurUrl := "" -}}
 {{- $hash := "" -}}
+{{- $photo := dict -}}
+{{- $fullSrc := "" -}}
 {{- $imgWidth := "" -}}
 {{- $imgHeight := "" -}}
 {{- if $isSiteImage -}}
     {{- $base := path.Base $parsed.Path -}}
-    {{- $photo := index (partialCached "utils/photo-index.html" site "index") $base -}}
+    {{- $photo = index (partialCached "utils/photo-index.html" site "index") $base -}}
     {{- with $photo -}}
         {{- $hash = .hash | default "" -}}
         {{- $imgWidth = .width -}}
@@ -51,30 +53,39 @@
     {{- end -}}
     {{- $cfg := site.Params.imageSizes | default dict -}}
     {{- $src = partial "utils/img-url-cached.html" (dict "src" $parsed.Path "site" site "hash" $hash "width" $journalWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) -}}
+    {{- $fullSrc = partial "utils/img-url-cached.html" (dict "src" $parsed.Path "site" site "hash" $hash "width" ($cfg.lightbox | default 1920) "mode" "lfit" "format" "avif" "quality" ($cfg.lightboxQuality | default 90)) -}}
     {{- $blurUrl = partial "utils/photo-blur-url.html" (dict "photo" (dict "src" $parsed.Path "hash" $hash) "site" site) -}}
 {{- end -}}
+{{- $journalPhoto := and $isSiteImage (eq .Page.Section "journal") $photo -}}
+{{- $attrTitle := .Title | default .Text -}}
 
 {{- if in (slice "journal" "about") .Page.Section -}}
 <figure class="journal-figure">
     {{- if $isSiteImage -}}
-    <div class="journal-figure-media"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
+    {{- $attrs := "" -}}
+    {{- if $journalPhoto }}{{ $attrs = partial "utils/photo-data-values.html" (dict "photo" $photo "site" site "title" $attrTitle) }}{{ end -}}
+    <div class="journal-figure-media"{{ if $journalPhoto }} data-lightbox-photo tabindex="0" role="button" aria-label="{{ $attrTitle }}"
+        data-slug="{{ $attrs.slug }}"{{ with $attrs.hash }} data-hash="{{ . }}"{{ end }} data-title="{{ $attrs.title }}"{{ with $attrs.place }} data-place="{{ . }}"{{ end }}{{ with $attrs.category }} data-category="{{ . }}"{{ end }}{{ with $attrs.categoryUrl }} data-category-url="{{ . }}"{{ end }}{{ with $attrs.series }} data-series="{{ . }}"{{ end }}{{ with $attrs.seriesUrl }} data-series-url="{{ . }}"{{ end }}{{ with $attrs.species }} data-species="{{ . }}"{{ end }}{{ if $attrs.birdGuide }} data-bird-guide="true"{{ end }}{{ with $attrs.date }} data-date="{{ . }}"{{ end }}{{ with $attrs.solarTerm }} data-solar-term="{{ . }}"{{ end }}{{ with $attrs.focus }} data-focus="{{ . }}"{{ end }}{{ with $attrs.aperture }} data-aperture="{{ . }}"{{ end }}{{ with $attrs.shutter }} data-shutter="{{ . }}"{{ end }}{{ with $attrs.iso }} data-iso="{{ . }}"{{ end }}{{ with $attrs.camera }} data-camera="{{ . }}"{{ end }}{{ with $attrs.lens }} data-lens="{{ . }}"{{ end }}{{ end }}{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
         {{ if $firstImage }}
             {{ partial "utils/picture.html" (dict
                 "src" $parsed.Path
                 "hash" $hash
                 "site" site
-                "widths" (slice 672 $journalWidth)
+                "widths" (slice $journalWidth)
                 "fallbackWidth" $journalWidth
                 "sizes" "(min-width: 1001px) 42em, 100vw"
                 "quality" ($picCfg.quality | default 80)
-                "alt" (.Title | default .Text)
+                "alt" $attrTitle
                 "title" (.Title | default "")
                 "imgWidth" $imgWidth
                 "imgHeight" $imgHeight
-                "loading" "lazy"
-                "fetchpriority" true) }}
+                "loading" "eager"
+                "fetchpriority" true
+                "reveal" true
+                "dataSrc" $src
+                "dataFullSrc" $fullSrc) }}
         {{ else }}
-            <img data-src="{{ $src }}" alt="{{ .Title | default .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $imgWidth }} width="{{ . }}"{{ end }}{{ with $imgHeight }} height="{{ . }}"{{ end }}>
+            <img data-src="{{ $src }}" data-full-src="{{ $fullSrc }}" alt="{{ $attrTitle }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $imgWidth }} width="{{ . }}"{{ end }}{{ with $imgHeight }} height="{{ . }}"{{ end }}>
         {{ end }}
     </div>
     {{- else -}}

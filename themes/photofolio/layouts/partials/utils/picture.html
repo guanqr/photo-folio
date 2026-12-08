@@ -20,14 +20,14 @@
 {{- end -}}
 {{- $avifSrcset := delimit $avifEntries ", " -}}
 {{- $webpSrcset := delimit $webpEntries ", " -}}
-{{- $fallbackWebp := partial "utils/img-url-cached.html" (dict "src" $src "hash" $hash "site" $site "width" $fallbackWidth "mode" $mode "format" "webp" "quality" $quality) -}}
+{{- $fallbackAvif := partial "utils/img-url-cached.html" (dict "src" $src "hash" $hash "site" $site "width" $fallbackWidth "mode" $mode "format" "avif" "quality" $quality) -}}
 {{- $avifAttr := printf `srcset="%s"` ($avifSrcset | htmlEscape) -}}
 {{- $webpAttr := printf `srcset="%s"` ($webpSrcset | htmlEscape) -}}
 {{- $sizesAttr := printf `sizes="%s"` ($sizes | htmlEscape) -}}
 {{- $avifSource := printf `<source type="image/avif" %s %s>` $avifAttr $sizesAttr -}}
 {{- $webpSource := printf `<source type="image/webp" %s %s>` $webpAttr $sizesAttr -}}
 {{- $loading := .loading | default "lazy" -}}
-{{- $imgAttrs := printf `src="%s" %s %s alt="%s" loading="%s" decoding="async"` ($fallbackWebp | htmlEscape) $webpAttr $sizesAttr (.alt | default "" | htmlEscape) ($loading | htmlEscape) -}}
+{{- $imgAttrs := printf `src="%s" %s %s alt="%s" loading="%s" decoding="async"` ($fallbackAvif | htmlEscape) $avifAttr $sizesAttr (.alt | default "" | htmlEscape) ($loading | htmlEscape) -}}
 {{- with .class }}{{ $imgAttrs = printf `%s class="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
 {{- with .title }}{{ $imgAttrs = printf `%s title="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
 {{- with .dataSrc }}{{ $imgAttrs = printf `%s data-src="%s"` $imgAttrs (. | htmlEscape) }}{{ end -}}
@@ -35,4 +35,5 @@
 {{- with .imgWidth }}{{ $imgAttrs = printf `%s width="%d"` $imgAttrs (int .) }}{{ end -}}
 {{- with .imgHeight }}{{ $imgAttrs = printf `%s height="%d"` $imgAttrs (int .) }}{{ end -}}
 {{- if .fetchpriority }}{{ $imgAttrs = printf `%s fetchpriority="high"` $imgAttrs }}{{ end -}}
+{{- if .reveal }}{{ $imgAttrs = printf `%s data-reveal="true"` $imgAttrs }}{{ end -}}
 {{- printf `<picture>%s%s<img %s></picture>` $avifSource $webpSource $imgAttrs | safeHTML -}}

@@ -79,28 +79,29 @@
 {{ end }}
 
 <div class="masonry-item" data-year="{{ $year }}" data-location="{{ $photo.location }}" data-category="{{ $photo.category }}" data-scope="{{ if $photo.featured }}featured {{ end }}{{ $orientation }}">
+    {{ $attrs := partial "utils/photo-data-values.html" (dict "photo" $photo "site" $site "title" $displayTitle) }}
     <div class="photo-card"
         tabindex="0"
         role="button"
         aria-label="{{ $displayTitle }}"
-        data-slug="{{ $slug }}"
-        {{ with $photo.hash }}data-hash="{{ . }}"{{ end }}
-        data-title="{{ $displayTitle }}"
-        {{ with $place }}data-place="{{ . }}"{{ end }}
-        {{ with $categoryTitle }}data-category="{{ . }}"{{ end }}
-        {{ with $categoryPage }}data-category-url="{{ .RelPermalink }}"{{ end }}
-        {{ with $seriesName }}data-series="{{ . }}"{{ end }}
-        {{ with $seriesUrl }}data-series-url="{{ . }}"{{ end }}
-        {{ with $photo.species }}data-species="{{ . }}"{{ end }}
-        {{ if $showBirdGuide }}data-bird-guide="true"{{ end }}
-        {{ with $dateStr }}data-date="{{ . }}"{{ end }}
-        {{ with $solarTerm }}data-solar-term="{{ . }}"{{ end }}
-        {{ with $focus }}data-focus="{{ . }}"{{ end }}
-        {{ with $aperture }}data-aperture="{{ . }}"{{ end }}
-        {{ with $shutter }}data-shutter="{{ . }}"{{ end }}
-        {{ with $iso }}data-iso="{{ . }}"{{ end }}
-        {{ with $photo.camera }}{{ $cameraName := partialCached "utils/camera-name.html" (dict "exif" .) . | printf "%s" }}data-camera="{{ $cameraName }}"{{ end }}
-        {{ with $photo.lens }}data-lens="{{ . }}"{{ end }}>
+        data-slug="{{ $attrs.slug }}"
+        {{ with $attrs.hash }}data-hash="{{ . }}"{{ end }}
+        data-title="{{ $attrs.title }}"
+        {{ with $attrs.place }}data-place="{{ . }}"{{ end }}
+        {{ with $attrs.category }}data-category="{{ . }}"{{ end }}
+        {{ with $attrs.categoryUrl }}data-category-url="{{ . }}"{{ end }}
+        {{ with $attrs.series }}data-series="{{ . }}"{{ end }}
+        {{ with $attrs.seriesUrl }}data-series-url="{{ . }}"{{ end }}
+        {{ with $attrs.species }}data-species="{{ . }}"{{ end }}
+        {{ if $attrs.birdGuide }}data-bird-guide="true"{{ end }}
+        {{ with $attrs.date }}data-date="{{ . }}"{{ end }}
+        {{ with $attrs.solarTerm }}data-solar-term="{{ . }}"{{ end }}
+        {{ with $attrs.focus }}data-focus="{{ . }}"{{ end }}
+        {{ with $attrs.aperture }}data-aperture="{{ . }}"{{ end }}
+        {{ with $attrs.shutter }}data-shutter="{{ . }}"{{ end }}
+        {{ with $attrs.iso }}data-iso="{{ . }}"{{ end }}
+        {{ with $attrs.camera }}data-camera="{{ . }}"{{ end }}
+        {{ with $attrs.lens }}data-lens="{{ . }}"{{ end }}>
 
         {{/* 作品一律渲染普通 img（点击开灯箱）；卡片上仅悬停显示标题与焦距·光圈
             两行小字（触屏无悬停，详情由灯箱承担）；wrapper 统一用 div 避免 a 嵌套 a */}}
@@ -111,7 +112,7 @@
                     "src" $photo.src
                     "hash" ($photo.hash | default "")
                     "site" $site
-                    "widths" (slice 400 800 1200)
+                    "widths" (slice $thumbWidth)
                     "fallbackWidth" $thumbWidth
                     "sizes" "(min-width: 1001px) 24vw, (min-width: 769px) 33vw, (min-width: 501px) 50vw, 100vw"
                     "quality" $quality

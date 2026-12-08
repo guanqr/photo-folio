@@ -484,8 +484,12 @@
             transition: opacity var(--duration-1000) linear;
         }
 
-        &:has(> img.is-loaded)::before {
+        &:has(img.is-loaded)::before {
             opacity: 0;
+        }
+
+        &[data-lightbox-photo] {
+            cursor: pointer;
         }
 
         img {

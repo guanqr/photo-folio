@@ -1,0 +1,9 @@
+{{- /* 页面级入口 bundle 构建单源：head 预加载与 baseof 的 URL 表共用同一缓存结果。 */ -}}
+{{- $name := .name -}}
+{{- $path := .path -}}
+{{- $r := resources.Get $path -}}
+{{- $o := dict "targetPath" (printf "js/entries/%s.js" $name) -}}
+{{- if hugo.IsProduction }}{{ $o = merge $o (dict "minify" true) }}{{ end -}}
+{{- $r = $r | js.Build $o -}}
+{{- if hugo.IsProduction }}{{ $r = $r | resources.Fingerprint }}{{ end -}}
+{{- return $r -}}

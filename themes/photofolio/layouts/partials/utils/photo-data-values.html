@@ -1,0 +1,56 @@
+{{- /* 照片灯箱数据值（photo-card 与日誌正文图片共用）：返回 dict，由调用方
+       逐个输出固定属性名；Hugo 不允许动态属性名。 */ -}}
+{{- $photo := .photo -}}
+{{- $site := .site -}}
+{{- $title := .title | default $photo.alt | default "" -}}
+{{- $src := $photo.src | default "" -}}
+{{- $slug := $src | path.Base | strings.TrimSuffix (path.Ext $src) -}}
+{{- $time := $photo.time -}}
+{{- $dateStr := "" -}}
+{{- with $time -}}
+    {{- $dateStr = i18n "date_format_full" (dict "Year" (. | time.Format "2006") "Month" (. | time.Format "01") "Day" (. | time.Format "02")) -}}
+{{- end -}}
+{{- $solarTerm := "" -}}
+{{- with $time -}}
+    {{- $solarTerm = partialCached "utils/solar-term.html" (dict "time" $time) (. | time.Format "2006-01-02") -}}
+{{- end -}}
+{{- $categoryTitle := "" -}}
+{{- $categoryPage := "" -}}
+{{- $categoryUrl := "" -}}
+{{- with $photo.category -}}
+    {{- $categoryPage = $site.GetPage (printf "/categories/%s" .) -}}
+    {{- with $categoryPage -}}
+        {{- $categoryTitle = .Title -}}
+        {{- $categoryUrl = .RelPermalink -}}
+    {{- end -}}
+{{- end -}}
+{{- $seriesUrl := "" -}}
+{{- with $photo.series -}}
+    {{- $seriesUrl = partialCached "utils/series-url.html" . . -}}
+{{- end -}}
+{{- $birdRegistry := partialCached "utils/bird-registry.html" "birds" "birds" -}}
+{{- $showBirdGuide := or $photo.species (and $photo.series $birdRegistry.series (eq $photo.series $birdRegistry.series)) -}}
+{{- $cameraName := "" -}}
+{{- with $photo.camera -}}
+    {{- $cameraName = partialCached "utils/camera-name.html" (dict "exif" .) . | printf "%s" -}}
+{{- end -}}
+{{- return (dict
+    "slug" $slug
+    "hash" ($photo.hash | default "")
+    "title" $title
+    "place" ($photo.place | default "")
+    "category" $categoryTitle
+    "categoryUrl" $categoryUrl
+    "series" ($photo.series | default "")
+    "seriesUrl" $seriesUrl
+    "species" ($photo.species | default "")
+    "birdGuide" $showBirdGuide
+    "date" $dateStr
+    "solarTerm" $solarTerm
+    "focus" ($photo.focus | default "")
+    "aperture" ($photo.aperture | default "")
+    "shutter" ($photo.shutter | default "")
+    "iso" ($photo.iso | default "")
+    "camera" $cameraName
+    "lens" ($photo.lens | default "")
+) -}}

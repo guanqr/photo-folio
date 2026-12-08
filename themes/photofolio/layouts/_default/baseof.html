@@ -111,11 +111,7 @@
         (dict "name" "lightbox" "path" "js/entries/lightbox.js")
         (dict "name" "lightbox-analysis" "path" "js/entries/lightbox-analysis.js")
         (dict "name" "lightbox-bird" "path" "js/entries/lightbox-bird.js") }}
-        {{ $r := resources.Get $entry.path }}
-        {{ $o := dict "targetPath" (printf "js/entries/%s.js" $entry.name) }}
-        {{ if hugo.IsProduction }}{{ $o = merge $o (dict "minify" true) }}{{ end }}
-        {{ $r = $r | js.Build $o }}
-        {{ if hugo.IsProduction }}{{ $r = $r | resources.Fingerprint }}{{ end }}
+        {{ $r := partialCached "utils/entry-bundle.html" (dict "name" $entry.name "path" $entry.path) $entry.name }}
         {{ $entryUrls = merge $entryUrls (dict $entry.name $r.RelPermalink) }}
     {{ end }}
     {{ $lightboxCss := partialCached "lightbox-style.html" . "lightbox-style" }}
