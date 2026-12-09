@@ -8,7 +8,7 @@
 {{- $time := $photo.time -}}
 {{- $dateStr := "" -}}
 {{- with $time -}}
-    {{- $dateStr = i18n "date_format_full" (dict "Year" (. | time.Format "2006") "Month" (. | time.Format "01") "Day" (. | time.Format "02")) -}}
+    {{- $dateStr = i18n "date_format_lightbox" (dict "Year" (. | time.Format "2006") "Month" (. | time.Format "01") "Day" (. | time.Format "02")) -}}
 {{- end -}}
 {{- $solarTerm := "" -}}
 {{- with $time -}}

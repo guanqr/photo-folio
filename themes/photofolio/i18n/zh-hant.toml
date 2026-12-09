@@ -339,6 +339,9 @@ other = "沒有符合條件的作品"
 [date_format_full]
 other = "{{ .Year }}年{{ .Month }}月{{ .Day }}日"
 
+[date_format_lightbox]
+other = "{{ .Year }}.{{ .Month }}.{{ .Day }}"
+
 [date_format_month_day]
 other = "{{ .Month }}.{{ .Day }}"
 

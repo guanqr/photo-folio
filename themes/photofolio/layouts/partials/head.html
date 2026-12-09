@@ -67,6 +67,12 @@
 {{/* 全站样式表：站点级配置产物（见 partials/site-style.html） */}}
 {{ partialCached "site-style.html" . (printf "style:%s" .Site.Language.Lang) }}
 
+{{/* 等宽字体：日誌（归档日期/代码）、拍攝檔案（统计数字）及含 code 的页面
+   按需加载；照片页与灯箱不请求 JetBrains Mono */}}
+{{ if or (eq .Section "journal") (eq .Section "exif") (and .Content (strings.Contains (string .Content) "<code")) }}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" media="print" onload="this.media='all'">
+{{ end }}
+
 {{/* 瀑布流入口预加载：list 入口在核心 bundle 执行后才动态注入，慢网冷缓存
    下会晚于 4s 兜底；head 预取让它与 CSS/核心 bundle 并行下载。 */}}
 {{ if in (slice "archives" "categories" "series" "footprint") .Section }}

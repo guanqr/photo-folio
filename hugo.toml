@@ -133,15 +133,14 @@ defaultContentLanguage = "zh-hant"
 
 [params.typography]
     # 字体外链对象数组（支持 preconnect 与 stylesheet 混排）：只指向自建字体库的
-    # I.MingCP / LXGW / Amstelvar（拉丁文）/ JetBrains Mono（等宽），
-    # 不再引入思源宋体或 Google Fonts 镜像；统一 fonts.min.css 会连带引入
-    # 未使用的字体，故按需分别加载；JetBrains Mono 用于代码与数字/技术值
+    # I.MingCP / LXGW / Amstelvar（拉丁文），不再引入思源宋体或 Google Fonts 镜像；
+    # 统一 fonts.min.css 会连带引入未使用的字体，故按需分别加载；
+    # JetBrains Mono（代码与数字/技术值）由 head.html 按页面按需加载
     fontLinks = [
         { rel = "preconnect", href = "https://cdn.jsdelivr.net", crossorigin = true },
         { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/imingcp.min.css" },
         { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/lxgwwenkaitc.min.css" },
-        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/amstelvar.min.css" },
-        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" }
+        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/amstelvar.min.css" }
     ]
 
     # 【重要】字体名称不要加引号，不要加逗号，只写核心字体名
