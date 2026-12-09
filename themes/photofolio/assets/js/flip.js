@@ -2,8 +2,8 @@
    时长/缓动单源；FLIP_TRANSITION 由常量拼出，调用方直接写内联 transition。
    2026-11-06 自 utils.js 拆出，四个 helper 与常量保持一组。 */
 
-// 时长单源：瀑布流跨档收尾定时器与新卡片淡入共用；缓动同时供 about-stats
-// 的 width/height 过渡复用（0.35s + 标准缓出）
+// 时长单源：瀑布流跨档收尾定时器与新卡片淡入共用；缓动供各换列 FLIP 复用
+//（0.35s + 标准缓出）
 export const FLIP_DURATION = 350;
 export const FLIP_EASE = 'var(--ease-in-out)';
 export const FLIP_TRANSITION = `transform ${FLIP_DURATION / 1000}s ${FLIP_EASE}`;

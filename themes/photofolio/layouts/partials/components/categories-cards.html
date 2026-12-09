@@ -2,7 +2,7 @@
        输入：.sections（分类 Section 集合，按 weight 排序）、.allPhotos（全站展示顺序作品集）、
        .coverMode（custom / latest-landscape，见 hugo.toml [params].categoryCover，互斥）
        卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
-       列数由 collection-grid-flip 按 1/2/2/3 列接管 */ -}}
+       列数由 collection-grid-flip 按 1/2/3/3 列接管 */ -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}
 {{- $coverWidth := $cfg.category | default 1000 -}}
 {{- $priority := .priority | default false -}}

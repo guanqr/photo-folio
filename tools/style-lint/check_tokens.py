@@ -16,7 +16,7 @@ LAYOUT_ROOT = ROOT / "themes/photofolio/layouts"
 DEF_RE = re.compile(r"(--[a-z0-9-]+)\s*:")
 DEF_MIXIN_RE = re.compile(r"defineColorHSL\(\s*(--[a-z0-9-]+)")
 DEF_SET_RE = re.compile(r"setProperty\(\s*['\"](--[a-z0-9-]+)")
-DEF_INLINE_RE = re.compile(r"--[a-z0-9-]+\s*:")
+DEF_INLINE_RE = re.compile(r"(--[a-z0-9-]+)\s*:")
 REF_RE = re.compile(r"var\(\s*(--[a-z0-9-]+)")
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 

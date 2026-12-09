@@ -5,7 +5,35 @@ import { prefersReducedMotion } from './utils.js';
  * 按目标 scroll-margin-top 预留固定导航高度，并更新地址栏 hash。
  * 全局委托一次；SPA 换页后的页面同样生效。
  */
+
+// 锚点左缘与导航左侧边缘齐平时切到右侧；按实际几何测量，不依赖固定视口阈值。
+export function syncJournalAnchorSide() {
+    const content = document.querySelector('.journal-content');
+    const logo = document.querySelector('.site-logo');
+    if (!content || !logo) return;
+    const anchor = content.querySelector('.journal-anchor');
+    if (!anchor) return;
+    // 先移除右侧类，量取左侧模式的真实位置（同一帧内恢复，锚点默认透明）
+    content.classList.remove('is-anchor-right');
+    const anchorLeft = anchor.getBoundingClientRect().left;
+    const navLeft = logo.getBoundingClientRect().left;
+    content.classList.toggle('is-anchor-right', anchorLeft <= navLeft + 0.5);
+}
+
+let resizeRaf = 0;
+function scheduleAnchorSync() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        syncJournalAnchorSide();
+    });
+}
+
 export function initJournalAnchors() {
+    syncJournalAnchorSide();
+    window.addEventListener('resize', scheduleAnchorSync, { passive: true });
+    window.addEventListener('orientationchange', scheduleAnchorSync);
+
     document.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const link = e.target.closest('.journal-anchor');

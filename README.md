@@ -52,6 +52,8 @@
 
 全站视觉由 `themes/photofolio/assets/scss/base/_tokens-*.scss` 的 `:root` 单源派生，组件只引用 token；完整口径见 [docs/styling.md](docs/styling.md)。
 
+- 字体：标题/正文 Amstelvar + I.MingCP，元信息 LXGW WenKai TC，代码与数字/技术值 JetBrains Mono（中文回落 LXGW WenKai TC）；均来自自建字体库。
+
 ### 模块化比例 1.2
 
 - 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：字号以 base 1em 为锚，xs / sm 向下，lg / xl / 2xl / 3xl / 4xl 向上；间距从 `--space-base: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em。

@@ -53,7 +53,7 @@
     }
 }
 
-/* 移动优先：≤500 单列 → 501–1000 两列 → ≥1001 三列（501 与瀑布流窄屏档位对齐） */
+/* 移动优先：≤500 单列 → 501–768 两列 → ≥769 三列（与瀑布流 sm/md 档位对齐） */
 .card-grid {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
@@ -72,19 +72,32 @@
     }
 }
 
-/* 列数 = 1/2/2/3：501 起进入两列（与瀑布流 sm 档的两张/行对齐），769–1000
-   保持两列；1001 起的 lg 档由 _base.scss 的 --layout-tier 表达（JS 只读变量）。
+/* 列数 = 1/2/3/3：501–768 两列（与瀑布流 sm 档的两张/行对齐），769 起三列
+   （md 档与 lg 档同为三列）；档位由 _base.scss 的 --layout-tier 表达（JS 只读变量）。
    JS 内联列数优先，本段保留为无 JS 降级 */
 @media (min-width: 501px) {
-    .card-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid {
+        /* 两列与三列中屏区间均与瀑布流同间距（--space-xs）；三列宽屏区间
+           随容器宽度从 0.5em 流体增长到 1em。62.5em = 1000px（16px 根字号），
+           对应瀑布流 4→3 张的阈值（也是三列卡间距回到 0.5em 的起点）；
+           容器上限 74.088em，斜率 = 0.5em / 11.588em ≈ 0.04315。
+           间距本身决定卡片宽度，故以容器宽度为输入，避免与卡宽循环依赖。 */
+        --collection-gap: clamp(
+            var(--space-xs),
+            calc(var(--space-xs) + (min(100vw, var(--container-width)) - 62.5em) * 0.04315),
+            var(--space-base)
+        );
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--collection-gap);
+    }
 }
 
-@media (min-width: 1001px) {
+@media (min-width: 769px) {
     .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* 单卡宽度纯 calc 推导：容器可用宽（上限 74.088em、左右各 1em 内边距）
-   减去当前列数的间隙后均分；卡片的流式排版只依赖这个结果，不使用 cqi */
+   减去当前列数的实际间距后均分；卡片的流式排版只依赖这个结果，不使用 cqi */
 .card-grid > .collection-card {
     --collection-card-width: calc(
         min(100vw, var(--container-width)) - 2 * var(--space-base)
@@ -94,23 +107,23 @@
 @media (min-width: 501px) {
     .card-grid > .collection-card {
         --collection-card-width: calc(
-            (min(100vw, var(--container-width)) - 3 * var(--space-base)) / 2
+            (min(100vw, var(--container-width)) - 2 * var(--space-base) - var(--collection-gap)) / 2
         );
     }
 }
 
-@media (min-width: 1001px) {
+@media (min-width: 769px) {
     .card-grid > .collection-card {
         --collection-card-width: calc(
-            (min(100vw, var(--container-width)) - 4 * var(--space-base)) / 3
+            (min(100vw, var(--container-width)) - 2 * var(--space-base) - 2 * var(--collection-gap)) / 3
         );
     }
 }
 
 /* 分类/系列叠字卡（2026-12-02）：首页与 /categories/、/series/ 目录页共用——封面铺满
    卡片，标题/诗句/张数压在底部渐变上（复用照片悬停同一套 token），右侧带跳转箭头。
-   首页可见数量沿用宽屏 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
-   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（501/1001，
+   首页可见数量沿用三列区间 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
+   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（501/769，
    JS 侧只读 --layout-tier）。页面底部「其他分類/系列」入口小卡有独立样式 */
 .card-grid > .collection-card {
     position: relative;
@@ -280,7 +293,24 @@
     opacity: 0; /* 隐藏态：退出淡出由此计算 1 → 0，display 在过渡结束后才翻转 */
 }
 
-@media (min-width: 501px) and (max-width: 1000px) {
+/* JS 接管列数时（含升档滞回），第 4 张显隐跟随实际列数：两列补满 2×2，
+   一列/三列只保留前 3 张。无 JS 时由下方媒体查询降级。 */
+.home-section .card-grid[data-cols="2"] > .collection-card:nth-child(4) {
+    display: block;
+    opacity: 1;
+}
+
+.home-section .card-grid[data-cols="2"] > .collection-card:nth-child(n + 5) {
+    display: none;
+}
+
+.home-section .card-grid[data-cols="1"] > .collection-card:nth-child(n + 4),
+.home-section .card-grid[data-cols="3"] > .collection-card:nth-child(n + 4) {
+    display: none;
+    opacity: 0;
+}
+
+@media (min-width: 501px) and (max-width: 768px) {
     /* 两列区间恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
     .home-section .card-grid > .collection-card:nth-child(4) {
         display: block;

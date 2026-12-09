@@ -20,7 +20,8 @@
   函数编码：8-bit sRGB 在饱和暗部/亮部会把单通道削到 0/255（深蓝天空、暗绿
   植被），端点堆积在共享归一化下会压扁其他曲线；修图软件在宽色域工作空间统计
   无此边界堆积。保留 sRGB 传递函数，使中性色与明度曲线/影调分区仍在同一色调轴
-- 色卡 = 16 级量化 + 贪心种子 + k-means 细化，6 主色（不足拆分补足）
+- 色卡 = 16 级量化 + OKLab 感知聚类（确定性加权最远点种子 + 加权
+  k-means），6 主色（不足在主色簇内拆分补足）
 
 输入：全分辨率 RGB 原图（管线处理链上、加水印之前的原图口径——分析对象
 是照片本身而非压缩产物，也不含水印文字污染）。
@@ -35,9 +36,10 @@ from PIL import Image
 
 from compat import atomic_write_text, js_round as _js_round
 
-ANALYSIS_VERSION = 6  # v6：RGB 通道直方图改宽色域统计（ProPhoto 原色 + sRGB
-                      # 传递函数），消除 8-bit sRGB 通道端点削波堆积
-                      # （2026-12-01）——v5 JSON 由管线惰性判定全量重算
+ANALYSIS_VERSION = 7  # v7：色卡改用 OKLab 感知聚类（确定性加权最远点种子 +
+                      # 加权 k-means + 主色簇内拆分补足），替换 sRGB 欧氏距离
+                      # 与黑白混合补色（2026-12-09）——v6 JSON 由管线惰性判定
+                      # 全量重算
 
 # ===== 影调/色彩阈值（与灯箱渲染口径一致） =====
 TONAL_ZONE_SHADOW = 85   # 18% 灰（118）向下精确 1 档曝光：0.18/2 经 sRGB 标准
@@ -63,11 +65,10 @@ HUE_WEIGHT_MIN = 0.02    # 色相加权下限：饱和度低于此的灰色像�
 ZONE_COUNT = 11          # 區域系統 0–X
 HUE_SEG_COUNT = 36       # 色相直方图 36 段（每段 10°）
 
-# ===== 色卡（与原 JS computePalette 同口径） =====
+# ===== 色卡（OKLab 感知聚类） =====
 PALETTE_LEVELS = 16      # 每通道量化级数（16³ = 4096 桶）
 PALETTE_TARGET = 6       # 色卡恒为 6 行（中屏两列 3×2 恰好整行）
-PALETTE_MIN_DIST2 = 60 * 60  # 种子互斥最小距离平方
-PALETTE_SPLIT_MIXES = [0.4, -0.4, 0.65, -0.65, 0.2]  # 拆分补足混合比例（正值向白、负值向黑，轮次递进保证变体互异）
+PALETTE_ITERATIONS = 8   # k-means 迭代上限（桶数 ≤4096，单张成本可忽略）
 
 # ===== 動態範圍（线性光域真档）=====
 DR_FLOOR = 16.0      # 纯黑下限：2^-16（16 位整数精度）以下视为纯黑——死黑照片
@@ -267,67 +268,187 @@ def _analyze_sat(sat_hist, total):
     return tier, fracs
 
 
-def _compute_palette(counts, total):
-    """主色提取：量化桶（主循环累积）→ 贪心种子 + k-means 细化 → 拆分补足 6 色。
-    k-means 把**所有**像素桶分配到最近中心（无阈值、按桶像素数加权迭代收敛），
-    保证占比之和 ≈ 100%，大面积主导色不会被拆散低估"""
-    buckets = sorted(
-        ({"r": rs / cnt, "g": gs / cnt, "b": bs / cnt, "count": cnt}
-         for rs, gs, bs, cnt in counts.values()),
-        key=lambda e: e["count"],
-        reverse=True,
+def _srgb_to_linear(c):
+    """sRGB 0–255 → 线性光（IEC 61966-2-1）。色卡桶中心是浮点均值，
+    不能直接查 8-bit LUT"""
+    c /= 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _srgb_to_oklab(r, g, b):
+    """sRGB 0–255 → OKLab（Björn Ottosson 2020）：感知均匀空间，
+    色卡聚类与补色拆分都在此空间进行"""
+    lr, lg, lb = _srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b)
+    l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb
+    m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb
+    s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb
+    l_ = l ** (1.0 / 3.0)
+    m_ = m ** (1.0 / 3.0)
+    s_ = s ** (1.0 / 3.0)
+    return (
+        0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+        1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+        0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
     )
 
-    def dist2(a, b):
-        dr = a["r"] - b["r"]
-        dg = a["g"] - b["g"]
-        db = a["b"] - b["b"]
-        return dr * dr + dg * dg + db * db
 
-    centers = []
+def _oklab_to_srgb(L, a, b):
+    """OKLab → sRGB 0–255；超出 sRGB 色域的分量按端点截断"""
+    l_ = L + 0.3963377774 * a + 0.2158037573 * b
+    m_ = L - 0.1055613458 * a - 0.0638541728 * b
+    s_ = L - 0.0894841775 * a - 1.2914855480 * b
+    l, m, s = l_ ** 3, m_ ** 3, s_ ** 3
+    r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
+    g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
+    bb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+
+    def encode(v):
+        if v <= 0.0:
+            return 0.0
+        if v >= 1.0:
+            return 255.0
+        return 255.0 * (12.92 * v if v <= 0.0031308
+                        else 1.055 * (v ** (1 / 2.4)) - 0.055)
+
+    return encode(r), encode(g), encode(bb)
+
+
+def _lab_dist2(a, b):
+    dL = a[0] - b[0]
+    da = a[1] - b[1]
+    db = a[2] - b[2]
+    return dL * dL + da * da + db * db
+
+
+def _weighted_lab(members):
+    sw = sum(m["count"] for m in members)
+    if sw <= 0:
+        return members[0]["lab"] if members else (0.0, 0.0, 0.0)
+    return tuple(
+        sum(m["lab"][i] * m["count"] for m in members) / sw for i in range(3))
+
+
+def _assign_lab(buckets, centers):
+    """把全部桶按 OKLab 最近中心分组（按像素数加权），返回非空组：
+    组中心为该组桶的加权平均，成员列表供补色拆分复用"""
+    groups = [{"lab": (0.0, 0.0, 0.0), "count": 0, "members": []}
+              for _ in centers]
     for c in buckets:
-        if len(centers) >= PALETTE_TARGET:
-            break
-        if all(dist2(c, p) >= PALETTE_MIN_DIST2 for p in centers):
-            centers.append(dict(c))
+        best = min(range(len(centers)),
+                   key=lambda i: _lab_dist2(c["lab"], centers[i]))
+        g = groups[best]
+        g["members"].append(c)
+        g["count"] += c["count"]
+    for g in groups:
+        g["lab"] = _weighted_lab(g["members"])
+    return [g for g in groups if g["count"] > 0]
 
-    for _ in range(5):
-        sums = [{"r": 0.0, "g": 0.0, "b": 0.0, "count": 0} for _ in centers]
+
+def _seed_lab(buckets, k):
+    """确定性加权最远点种子（近似 k-means++）：先取像素最多的桶，之后
+    每次取「到最近中心距离² × 桶像素数」最大的桶——既避开离群色，又能在
+    主导色附近有真实差异时拆出第二簇"""
+    centers = [buckets[0]["lab"]]
+    while len(centers) < k:
+        best = None
+        best_score = 0.0
         for c in buckets:
-            best = min(range(len(centers)), key=lambda i: dist2(c, centers[i]))
-            s = sums[best]
-            s["r"] += c["r"] * c["count"]
-            s["g"] += c["g"] * c["count"]
-            s["b"] += c["b"] * c["count"]
-            s["count"] += c["count"]
-        for i, s in enumerate(sums):
-            if s["count"] > 0:
-                centers[i] = {"r": s["r"] / s["count"], "g": s["g"] / s["count"],
-                              "b": s["b"] / s["count"], "count": s["count"]}
+            d2 = min(_lab_dist2(c["lab"], p) for p in centers)
+            score = d2 * c["count"]
+            if score > best_score:
+                best_score = score
+                best = c["lab"]
+        if best is None or best_score <= 0.0:
+            break
+        centers.append(best)
+    return centers
 
-    result = [c for c in centers if c["count"] > 0]
-    result.sort(key=lambda e: e["count"], reverse=True)
-    split_round = 0
-    while len(result) < PALETTE_TARGET and split_round < len(PALETTE_SPLIT_MIXES):
-        split_idx = max(range(len(result)), key=lambda i: result[i]["count"])
-        src = result[split_idx]
-        t = PALETTE_SPLIT_MIXES[split_round]
-        split_round += 1
-        mix = 255 if t >= 0 else 0
-        k = abs(t)
-        result[split_idx:split_idx + 1] = [
-            dict(src, count=src["count"] / 2),
-            {"r": src["r"] + (mix - src["r"]) * k,
-             "g": src["g"] + (mix - src["g"]) * k,
-             "b": src["b"] + (mix - src["b"]) * k,
-             "count": src["count"] / 2},
-        ]
-    result.sort(key=lambda e: e["count"], reverse=True)
-    return [{
-        "hex": "#" + "".join("%02X" % _js_round(c[k]) for k in ("r", "g", "b")),
-        "hsl": _rgb_to_hsl(c["r"], c["g"], c["b"]),
-        "ratio": c["count"] / total,
-    } for c in result]
+
+def _split_group(group):
+    """把一个色簇拆成两簇：成员 ≥2 时用 2-means（最远点初始化），
+    只剩单桶时按 OKLab 明度上下拆分（平坦照片兜底，不混黑白）"""
+    members = group["members"]
+    if len(members) >= 2:
+        seed1 = max(members, key=lambda m: m["count"])
+        seed2 = max(members, key=lambda m: _lab_dist2(m["lab"], seed1["lab"]))
+        if _lab_dist2(seed1["lab"], seed2["lab"]) > 0.0:
+            centers = [seed1["lab"], seed2["lab"]]
+            for _ in range(3):
+                sub = _assign_lab(members, centers)
+                centers = [g["lab"] for g in sub]
+                if len(centers) < 2:
+                    break
+            if len(centers) >= 2:
+                return _assign_lab(members, centers)
+    L, a, b = group["lab"]
+    half = group["count"] / 2.0
+    # 贴近黑/白时向另一侧展开两级，避免夹取后两簇又落回同一个端点
+    lo, hi = L - 0.06, L + 0.06
+    if lo < 0.0:
+        lo, hi = L + 0.06, min(1.0, L + 0.12)
+    elif hi > 1.0:
+        lo, hi = max(0.0, L - 0.12), L - 0.06
+    return [
+        {"lab": (lo, a, b), "count": half, "members": []},
+        {"lab": (hi, a, b), "count": half, "members": []},
+    ]
+
+
+def _compute_palette(counts, total):
+    """主色提取：16³ 量化桶 → OKLab 感知聚类（确定性加权最远点种子 +
+    加权 k-means）→ 主色簇内拆分补足 6 色。
+    与旧版 sRGB 欧氏聚类相比，OKLab 距离更接近人眼感知；补色不再向纯黑/
+    纯白混合，而是沿簇内真实颜色拆分，色卡更贴近照片本身。"""
+    buckets = []
+    for rs, gs, bs, cnt in counts.values():
+        r, g, b = rs / cnt, gs / cnt, bs / cnt
+        buckets.append({"r": r, "g": g, "b": b, "count": cnt,
+                        "lab": _srgb_to_oklab(r, g, b)})
+    buckets.sort(key=lambda e: e["count"], reverse=True)
+    if not buckets:
+        return []
+
+    centers = _seed_lab(buckets, min(PALETTE_TARGET, len(buckets)))
+    groups = _assign_lab(buckets, centers)
+    for _ in range(PALETTE_ITERATIONS):
+        centers = [g["lab"] for g in groups]
+        next_groups = _assign_lab(buckets, centers)
+        if len(next_groups) == len(groups) and all(
+                _lab_dist2(a["lab"], b["lab"]) <= 1e-14
+                for a, b in zip(next_groups, groups)):
+            groups = next_groups
+            break
+        groups = next_groups
+
+    # 真实色簇不足 6 个时，拆最大的簇（优先按成员真实颜色，单桶才按明度）
+    while len(groups) < PALETTE_TARGET:
+        idx = max(range(len(groups)), key=lambda i: groups[i]["count"])
+        groups[idx:idx + 1] = _split_group(groups[idx])
+
+    groups.sort(key=lambda g: g["count"], reverse=True)
+    result = []
+    seen_hex = set()
+    for g in groups[:PALETTE_TARGET]:
+        ok_l, ok_a, ok_b = g["lab"]
+        red, green, blue = _oklab_to_srgb(ok_l, ok_a, ok_b)
+        hex_value = "#" + "".join(
+            "%02X" % _js_round(v) for v in (red, green, blue))
+        # 平坦照片的补色可能夹取到同一端点：按明度微调去重，避免色卡出现同色
+        nudge = 1
+        while hex_value in seen_hex and nudge <= 24:
+            delta = 0.01 * ((nudge + 1) // 2) * (1 if nudge % 2 else -1)
+            red, green, blue = _oklab_to_srgb(
+                min(1.0, max(0.0, ok_l + delta)), ok_a, ok_b)
+            hex_value = "#" + "".join(
+                "%02X" % _js_round(v) for v in (red, green, blue))
+            nudge += 1
+        seen_hex.add(hex_value)
+        result.append({
+            "hex": hex_value,
+            "hsl": _rgb_to_hsl(red, green, blue),
+            "ratio": g["count"] / total,
+        })
+    return result
 
 
 def analyze_image(img):

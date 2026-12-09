@@ -56,6 +56,10 @@
             {{ printf "%s: %s;" $f.var $stack | safeCSS }}
         {{ end }}
 
+        {{/* 等宽字体：自建字体库 JetBrains Mono（拉丁），中文回落 LXGW WenKai TC；
+             样式表随字体外链全站加载，代码与数字/技术值共用 */}}
+        --font-mono: 'JetBrains Mono', 'LXGW WenKai TC', monospace;
+
         {{/* 基础字号：唯一可配置的字号项；其余档位（--size-*）以固定倍率写在
              _base.scss 的 :root，随本值等比缩放（2026-11-15 收口） */}}
         {{ with $typo.baseFontSize | default "16px" }}

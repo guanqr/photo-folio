@@ -62,15 +62,17 @@
     padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
 }
 
-/* 兩列卡片、同行等高（grid 行内 stretch）；窄屏（≤768px，與全站斷點一致）切單列 */
+/* 兩列卡片、同行等高（grid 行内 stretch）；窄屏（≤768px，與全站斷點一致）切單列。
+   minmax(0, 1fr)：換列寬度過渡期間，卡片當前的 px 寬度不參與軌道最小尺寸計算，
+   軌道恆等分容器，避免兩列被撐寬後互相擠壓 */
 .about-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--space-base);
     row-gap: var(--space-base); /* 上下卡片间距与列间距一致 */
 
     @media (max-width: 768px) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -79,6 +81,8 @@
     @extend %card-surface;
     border-radius: var(--radius-md); /* 与分类/系列大卡同档 8px */
     padding: var(--space-xl);
+    /* 网格轨道收缩时不被卡内长内容/换列宽度过渡撑开（避免两列互相挤压） */
+    min-width: 0;
     transition: border-color var(--transition-standard), background-color var(--transition-standard);
     animation: fadeIn var(--transition-reveal) both;
 
@@ -163,7 +167,7 @@
 }
 
 .stats-num {
-    font-family: var(--font-meta);
+    font-family: var(--font-mono);
     font-size: var(--size-sm);
     color: var(--color-accent);
     font-variant-numeric: tabular-nums;

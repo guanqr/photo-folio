@@ -133,13 +133,15 @@ defaultContentLanguage = "zh-hant"
 
 [params.typography]
     # 字体外链对象数组（支持 preconnect 与 stylesheet 混排）：只指向自建字体库的
-    # I.MingCP / LXGW / Amstelvar（拉丁文），不再引入思源宋体或 Google Fonts 镜像；
-    # 统一 fonts.min.css 会连带引入未使用的 JetBrains Mono，故按需分别加载
+    # I.MingCP / LXGW / Amstelvar（拉丁文）/ JetBrains Mono（等宽），
+    # 不再引入思源宋体或 Google Fonts 镜像；统一 fonts.min.css 会连带引入
+    # 未使用的字体，故按需分别加载；JetBrains Mono 用于代码与数字/技术值
     fontLinks = [
         { rel = "preconnect", href = "https://cdn.jsdelivr.net", crossorigin = true },
         { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/imingcp.min.css" },
         { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/lxgwwenkaitc.min.css" },
-        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/amstelvar.min.css" }
+        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/amstelvar.min.css" },
+        { rel = "stylesheet", href = "https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" }
     ]
 
     # 【重要】字体名称不要加引号，不要加逗号，只写核心字体名
@@ -201,6 +203,15 @@ defaultContentLanguage = "zh-hant"
         icon = "images"
 
     [[menu.main]]
+        name = "拍攝檔案"
+        url = "/exif/"
+        weight = 4
+        parent = "works"
+        identifier = "works-stats"
+        [menu.main.params]
+        icon = "camera"
+
+    [[menu.main]]
         name = "日誌"
         url = "/journal/"
         weight = 3
@@ -218,27 +229,8 @@ defaultContentLanguage = "zh-hant"
         name = "關於"
         url = "/about/"
         weight = 7
-        identifier = "about"
         [menu.main.params]
         icon = "book_open"
-
-    [[menu.main]]
-        name = "拍攝檔案"
-        url = "/exif/"
-        weight = 1
-        parent = "about"
-        identifier = "about-stats"
-        [menu.main.params]
-        icon = "camera"
-
-    [[menu.main]]
-        name = "關於本站"
-        url = "/about/"
-        weight = 2
-        parent = "about"
-        identifier = "about-site"
-        [menu.main.params]
-        icon = "user"
     # [[menu.main]]
     #     name = "博客"
     #     url = "https://guanqr.com/"
@@ -254,3 +246,9 @@ defaultContentLanguage = "zh-hant"
 # 日誌正文小标题锚点需要自动标题 ID
 [markup.goldmark.parser]
     autoHeadingIDs = true
+
+# 代码高亮输出 class 而非内联 Monokai 色；颜色由主题 token 样式控制；
+# 行号用 inline 模式（span.ln），避免表格布局与圆角/背景拆分
+[markup.highlight]
+    noClasses = false
+    lineNos = "inline"
