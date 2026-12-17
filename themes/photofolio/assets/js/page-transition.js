@@ -326,7 +326,10 @@ async function loadContent(url, restoreY = null) {
 
 /* 同步 SPA 导航后的 head 元数据：首屏 head 由服务端渲染，换页只替换
    .main-content 时 canonical/OG/Twitter/description/RSS alternate 会停留在旧页；
-   只替换这些页面级标签，字体/样式/站点级 JSON-LD 保持不动（2026-10-31） */
+   只替换这些页面级标签，站点级样式/字体（含 JSON-LD）保持不动。
+   按需等宽字体（head 中带 data-page-font 标记的 link）例外：目标页需要而当前
+   文档尚未加载时补注入（旧代码丢掉了它，从首页切入日志/拍攝檔案页时
+   JetBrains Mono 要刷新才生效，2026-12-16） */
 function syncHead(doc) {
     const selectors = [
         'meta[name="description"]',
@@ -340,6 +343,19 @@ function syncHead(doc) {
         doc.head.querySelectorAll(selector).forEach((el) => {
             document.head.appendChild(document.importNode(el, true));
         });
+    });
+
+    // 按需字体样式表：目标页 head 有 data-page-font 标记时确保已加载；
+    // 用干净的 stylesheet link 立即请求（不复制 media=print/onload），
+    // 已加载过的标记不重复添加（换出页面后保留，避免来回切换闪烁）
+    doc.head.querySelectorAll('link[data-page-font]').forEach((src) => {
+        const key = src.getAttribute('data-page-font');
+        if (document.head.querySelector(`link[data-page-font="${key}"]`)) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = src.href;
+        link.setAttribute('data-page-font', key);
+        document.head.appendChild(link);
     });
 }
 

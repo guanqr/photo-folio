@@ -3,7 +3,8 @@
  *
  * - 数据：灯箱壳内嵌 data/birds.toml 的 JSON（id → 物种资料），照片带
  *   species 时才显示；切到非鸟照片隐藏，块的展开状态跨切图保持
- * - 默认收起、点击触发行展开目→科→屬→種分类、分布/棲息/習性/資料來源；
+ * - 默认收起、点击触发行展开目→科→屬分类（种拉丁名位于标题下方）、
+ *   分布/棲息/習性/資料來源；
  *   开合用 grid 0fr↔1fr 过渡（无需测量高度），标签与格式串全部来自模板
  *   i18n（data-format 哨兵），本模块只替换数据
  * - slot（lightbox-bird-slot）恒存在于详情区，块隐藏时 slot 高度 0；其后为
@@ -11,7 +12,7 @@
  *   居中规则无需改动
  * - 关闭灯箱静默复位为收起（同图像分析），开合时刷新窄屏抽屉高度/箭头
  */
-import { fillTemplate, anchorWhile, prefersReducedMotion } from './utils.js';
+import { anchorWhile, prefersReducedMotion } from './utils.js';
 import { createPanelCenterCompensation } from './lightbox-panel-compensation.js';
 
 export function initLightboxBird({
@@ -38,6 +39,7 @@ export function initLightboxBird({
     const contentEl = document.getElementById('lightbox-bird-content');
     const missingEl = document.getElementById('lightbox-bird-missing');
     const statusEl = document.getElementById('lightbox-bird-status');
+    const latinEl = document.getElementById('lightbox-bird-latin');
     // 等级文案由模板从 bird-registry 的等级清单生成，JS 不再硬编码等级名单
     const labels = (() => {
         try {
@@ -172,12 +174,29 @@ export function initLightboxBird({
     const rankValues = (bird) => ({
         order: { NAME: bird.order || '', LATIN: bird.order_latin || '' },
         family: { NAME: bird.family || '', LATIN: bird.family_latin || '' },
-        genus: { NAME: bird.genus || '', LATIN: bird.genus_latin || '' },
-        species: {
-            NAME: bird.name || '',
-            LATIN: bird.latin || ''
-        }
+        genus: { NAME: bird.genus || '', LATIN: bird.genus_latin || '' }
     });
+
+    // 分类行按 i18n 格式串占位符切分：中文用文本节点，拉丁学名包 <em> 斜体
+    // （直接 textContent 会丢失格式串结构，拉丁部分只能继承正体，2026-12-17）
+    const renderRank = (el, value) => {
+        el.replaceChildren();
+        if (!value) return;
+        (el.dataset.format || '').split(/(%NAME%|%LATIN%)/).forEach((token) => {
+            if (!token) return;
+            if (token === '%NAME%') {
+                el.append(document.createTextNode(value.NAME || ''));
+            } else if (token === '%LATIN%') {
+                if (!value.LATIN) return;
+                const latin = document.createElement('em');
+                latin.className = 'lightbox-bird-rank-latin';
+                latin.textContent = value.LATIN;
+                el.append(latin);
+            } else {
+                el.append(document.createTextNode(token));
+            }
+        });
+    };
 
     function render(photo) {
         const id = photo ? (photo.species || '') : '';
@@ -220,8 +239,12 @@ export function initLightboxBird({
 
         if (contentEl) contentEl.hidden = false;
         if (missingEl) missingEl.hidden = true;
-        // 标题可用 display_name 覆盖（俗名）；分类「種」仍用 name（种名）
+        // 标题可用 display_name 覆盖（俗名）；种拉丁名放在标题下方
         if (nameEl) nameEl.textContent = bird.display_name || bird.name || '';
+        if (latinEl) {
+            latinEl.textContent = bird.latin || '';
+            latinEl.hidden = !bird.latin;
+        }
         if (statusEl) {
             const level = bird.conservation_level || '';
             const label = level ? (labels[level] || '') : '';
@@ -231,10 +254,7 @@ export function initLightboxBird({
         }
 
         const values = rankValues(bird);
-        rankEls.forEach((el) => {
-            const value = values[el.dataset.rank];
-            el.textContent = value ? fillTemplate(el.dataset.format || '', value) : '';
-        });
+        rankEls.forEach((el) => renderRank(el, values[el.dataset.rank]));
 
         const fields = {
             distribution: bird.distribution || '',

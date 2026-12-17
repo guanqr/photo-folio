@@ -16,7 +16,11 @@
                                         <div class="lightbox-bird-content" id="lightbox-bird-content">
                                         {{/* 物种名作为图鉴标题：展开后才随内容出现；右侧为保育等级标签 */}}
                                         <div class="lightbox-bird-heading">
-                                            <h4 class="lightbox-section-title lightbox-bird-name" id="lightbox-bird-name"></h4>
+                                            <div class="lightbox-bird-heading-text">
+                                                <h4 class="lightbox-section-title lightbox-bird-name" id="lightbox-bird-name"></h4>
+                                                {{/* 种拉丁名直接放在标题下方，分类列表只保留目/科/屬（2026-12-17） */}}
+                                                <p class="lightbox-bird-latin" id="lightbox-bird-latin"></p>
+                                            </div>
                                             {{/* 保育等级文案由 bird-registry 按唯一等级清单生成（JSON），
                                                  shell 不再逐级硬编码 data-label-* */}}
                                             <span class="lightbox-bird-status" id="lightbox-bird-status" hidden
@@ -34,10 +38,6 @@
                                             <div class="lightbox-bird-rank">
                                                 <dt>{{ i18n "lightbox_bird_rank_genus" }}</dt>
                                                 <dd data-rank="genus" data-format='{{ i18n "lightbox_bird_rank_format" (dict "Name" "%NAME%" "Latin" "%LATIN%") }}'></dd>
-                                            </div>
-                                            <div class="lightbox-bird-rank">
-                                                <dt>{{ i18n "lightbox_bird_rank_species" }}</dt>
-                                                <dd data-rank="species" data-format='{{ i18n "lightbox_bird_rank_format" (dict "Name" "%NAME%" "Latin" "%LATIN%") }}'></dd>
                                             </div>
                                         </dl>
                                         <div class="lightbox-bird-section">

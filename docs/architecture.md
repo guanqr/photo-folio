@@ -85,9 +85,9 @@ bird_series = "觀鳥"
 
 [[bird]]
 id = "fairy-pitta"             # 与照片数据的 species 字段对应（唯一）
-name = "仙八色鶇"               # 种名：「種」行使用，也是标题缺省值
+name = "仙八色鶇"               # 种名：图鉴标题缺省值
 display_name = "俗名（種名）"    # 可选：仅覆盖图鉴标题（俗名与种名不同时使用）
-latin = "Pitta nympha"
+latin = "Pitta nympha"           # 种拉丁学名：显示在标题下方
 order = "雀形目"
 order_latin = "Passeriformes"
 family = "八色鶇科"
@@ -104,7 +104,7 @@ label = "资料来源名称"
 url = "https://example.com/source"
 ```
 
-- 照片填 `species = "<id>"` 后，灯箱详情栏底部显示可折叠「觀鳥圖鑑」（默认收起、开合状态跨切图保持、关闭灯箱复位）；展示目→科→屬→種分类（中文 + 拉丁学名）、分布區域、棲息地、習性、資料來源；标题优先用可选 `display_name`、缺省回落 `name`，「種」行始终用 `name`；物种名标题右侧显示保育等级标签（只维护 `conservation_level`，标签文案走 i18n、底色按等级切换），无插图、观察记录
+- 照片填 `species = "<id>"` 后，灯箱详情栏底部显示可折叠「觀鳥圖鑑」（默认收起、开合状态跨切图保持、关闭灯箱复位）；标题优先用可选 `display_name`、缺省回落 `name`，种拉丁学名（`latin`）直接显示在标题下方（斜体小字），分类列表只保留目→科→屬（中文 + 拉丁学名），另展示分布區域、棲息地、習性、資料來源；物种名标题右侧显示保育等级标签（只维护 `conservation_level`，标签文案走 i18n、底色按等级切换），无插图、观察记录
 - 属于 `bird_series` 的照片即使缺 `species` 也显示图鉴开关；展开显示「缺少鳥種圖鑑資料」空状态卡（沿用分析失败卡样式），补上 `species` 后显示图鉴
 - `utils/bird-registry.html` 构建期校验：id 唯一、必需字段完整（含 `conservation_level`）、保育等级取值合法、每条至少一个 `[[bird.source]]`、照片数据的 species 必须能反查到条目、`bird_series` 必须匹配照片数据中至少一条 series、每个等级必须有 `bird_conservation_*` i18n 文案；灯箱壳内嵌 `data/birds.toml` JSON 供 `lightbox-bird.js` 按 id 取用，保育等级文案由注册表按唯一等级清单生成（`data-labels` JSON，shell/JS 不再逐级硬编码），照片卡片与灯箱壳共用注册表返回值
 
@@ -119,7 +119,7 @@ url = "https://example.com/source"
 - 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（叠字样式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
 - **分类/系列卡片为叠字样式**（2026-12-02）：首页、`/categories/`、`/series/` 目录页与页面底部「其他分類/系列」入口共用——封面铺满卡片，标题与张数压在底部渐变压字层上（复用照片悬停的 `--photo-hover-overlay` 与白字 token），右侧带与返回顶部/灯箱控件同款的带尾箭头（`arrow_up_right`，圆形描边、无阴影）；悬停只做上浮（不缩放，减弱动态由全局兜底归零）；信息层字号与内边距为流体排版——单卡宽度由容器可用宽度、当前列数与间距用纯 `calc()` 推导（`--collection-card-width`，不依赖 `cqi` / `container-type`）：窄卡钳制在瀑布流悬停信息下限（标题 `--size-sm`、张数 `--size-xs`、内边距 `space-xl/sm/xs`），约 280–374px 宽卡之间线性过渡，374px 以上取分类卡原宽屏上限（`--size-lg/sm`、`space-2xl/lg/sm`）
-- **首页分类/系列区块卡片上限**：三列区间（≥769）只显示前 3 张、两列区间（501–768）前 4 张、单列区间（≤500）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML、同时移出 Tab 序与读屏；JS 接管列数后写 `data-cols`，第 4 张显隐跟随实际列数（含升档滞回），无 JS 时由媒体查询降级；选择器只作用于 `.home-section`，目录页同用 `.card-grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
+- **首页分类/系列区块卡片上限**：三列区间（≥769）只显示前 3 张、两列区间（501–768）前 4 张、单列区间（≤500）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML、同时移出 Tab 序与读屏；JS 接管列数后写 `data-cols`，第 4 张显隐跟随实际列数（含升档滞回），无 JS 时由媒体查询降级；选择器作用于 `:is(.home-section, .related-cards)`（分类/系列详情页底部「其他」卡片沿用同一上限，标题行右侧同款「查看全部」文字链跳 `/categories/`、`/series/`），目录页同用 `.card-grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
 
 ### 2. 歸檔 `/archives/` 及分类页 `/scenery/` 等
 - 瀑布流照片展示
@@ -144,7 +144,7 @@ url = "https://example.com/source"
 
 ### 3.5 拍攝日誌 `/journal/` 及 `/journal/{slug}/`
 - **列表頁**：`/journal/` 為按年份分組的歸檔列表（標題「日誌」，參考博客歸檔頁：行首小圓點 + 標題 + 右側 MM.DD 日期（月/日零填充、JetBrains Mono 等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖，直接顯示，不做滾動入場），頂欄「日誌」直接進入；不再有總覽、標籤、歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
-- **文章頁**：正文 42em 居中單欄；左右留白 = 42 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1），布局寬 ≈74.09em；可用寬度不足時留白按寬度收縮、最小 1em；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 `--size-3xl`（2.0736em）/ h2 `--size-2xl`（1.728em）/ h3 `--size-xl`（1.44em）/ h4 `--size-lg`（1.2em）；正文行高 `--leading-reading`（2）、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img
+- **文章頁**：正文 42em 居中單欄；左右留白 = 42 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1），布局寬 ≈74.09em；可用寬度不足時留白按寬度收縮、最小 1em；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 `--size-3xl`（2.0736em）/ h2 `--size-2xl`（1.728em）/ h3 `--size-xl`（1.44em）/ h4 `--size-lg`（1.2em）；正文行高 `--leading-reading`（2）、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；日誌詳情頁首段首字下沉（`::first-letter` 3em、行高 `calc(--leading-reading × --space-base / 3)`、上下右邊距 `--space-base / 3`，佔兩行；關於本站不套用）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img。正文普通連結若指向站內照片（`[文字](/images/photos/照片.jpg)` 或同一 `imageCDN` URL，按文件名命中照片數據）由 `_default/_markup/render-link.html` 改寫為 `/archives/?p=<slug>` 深鏈並帶 `data-photo-preview`（`imageSizes.gallery` 縮圖）與寬高，懸停/聚焦時 `photo-link-preview.js` 顯示固定定位小浮窗預覽（`_photo-link-preview.scss`，首次懸停才加載、視口邊緣鉗制、不攔截點擊），點擊經 SPA 進入歸檔頁並由 `?p=` 開燈箱；照片連結同樣計入燈箱「日誌引用」反查
 - **標籤**：標籤 taxonomy、標籤目錄、term 頁、文章/列表標籤全部移除
 - **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` 等）；樣式單源 `pages/_journal.scss`
 
@@ -228,8 +228,9 @@ url = "https://example.com/source"
 | `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位） |
 | `journal-anchor.js` | 日誌/關於本站小标题锚点：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
 | `card-glow.js` | 卡片边框光标跟随高亮：委托 `pointermove` 写入 `--card-glow-x/y`（逐帧合并、触屏跳过） |
+| `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、滾動/縮放收起，觸屏跳過） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
-| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API |
+| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS 并按需补注入 `data-page-font` 等宽字体样式表 |
 | `sw.js` | Service Worker（PWA 离线缓存；哈希资源/分析 JSON/地图几何 SWR） |
 | `breakpoints.js` | JS 断点单源：`BP_DESKTOP_MIN` / `BP_LIGHTBOX_NARROW` + `readLayoutTiers()`（读 CSS 档位变量） |
 | `flip.js` | FLIP 常量与四件套：`FLIP_DURATION/EASE/TRANSITION`、`clearFlipInline` / `recordFlipRects` / `resetFlipFinish` / `scheduleFlipFinish` |

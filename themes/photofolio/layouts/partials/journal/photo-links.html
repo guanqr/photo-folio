@@ -14,7 +14,8 @@
         "date" (.Date | time.Format "2006-01-02")
         "dateText" (i18n "date_format_lightbox" (dict "Year" .Date.Year "Month" (int .Date.Month) "Day" .Date.Day)) -}}
     {{- $slugs := slice -}}
-    {{- range findRESubmatch `!\[[^\]]*\]\(([^)\s]+)` .RawContent -}}
+    {{- /* 正文圖片與指向站內照片的 Markdown 連結都算照片引用 */ -}}
+    {{- range findRESubmatch `\[[^\]]*\]\(([^)\s]+)` .RawContent -}}
         {{- $base := path.Base (urls.Parse (index . 1)).Path -}}
         {{- with index $photoIndex $base -}}
             {{- $slug := .src | path.Base | strings.TrimSuffix (path.Ext .src) -}}

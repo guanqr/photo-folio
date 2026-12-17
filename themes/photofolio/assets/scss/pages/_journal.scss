@@ -158,7 +158,8 @@
     margin-top: var(--space-base);
     padding-bottom: var(--space-sm);
     border-bottom: 0.0625em dashed var(--color-border);
-    transition: border-color var(--transition-standard);
+    /* 與分類頁「查看全部」同速（0.5s，慢於標準 0.3s 過渡，2026-12-17） */
+    transition: border-color var(--duration-500) var(--ease-in-out);
 
     &::before {
         content: "";
@@ -170,7 +171,7 @@
         background: var(--color-border);
         border: 0.0625em solid var(--color-bg);
         border-radius: 50%;
-        transition: background-color var(--transition-standard);
+        transition: background-color var(--duration-500) var(--ease-in-out);
     }
 
     &:hover {
@@ -188,7 +189,7 @@
     font-size: var(--size-lg);
     line-height: var(--leading-heading);
     color: var(--color-text);
-    transition: color var(--transition-standard);
+    transition: color var(--duration-500) var(--ease-in-out);
 }
 
 .journal-archive-date {
@@ -278,6 +279,19 @@
 
     p {
         margin-bottom: var(--space-lg);
+    }
+
+    /* 首字下沉（僅日誌詳情頁，2026-12-16）：對齊博客項目 memoree 的實現——
+       字號 3 倍（3em），行高/邊距按正文 2 倍行高換算：float 盒高 = 一行正文行高
+       （32px），配合 margin-top 16px 使字形覆蓋兩行、第三行恢復通欄；
+       margin-right 16px（原字寬與行高的差值）。em 相對 3em 首字換算為
+       var(--space-base) / 3。僅用 ::first-letter 不動內容結構；關於本站正文不套用。 */
+    .journal-page & > p:first-of-type::first-letter {
+        float: left;
+        font-size: 3em;
+        line-height: calc(var(--leading-reading) * var(--space-base) / 3);
+        margin-top: calc(var(--space-base) / 3);
+        margin-right: calc(var(--space-base) / 3);
     }
 
     @include content-heading-spacing;

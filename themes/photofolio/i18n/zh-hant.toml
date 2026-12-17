@@ -207,9 +207,6 @@ other = "科"
 [lightbox_bird_rank_genus]
 other = "屬"
 
-[lightbox_bird_rank_species]
-other = "種"
-
 [lightbox_bird_rank_format]
 other = "{{ .Name }} · {{ .Latin }}"
 

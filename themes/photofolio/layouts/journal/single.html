@@ -9,7 +9,7 @@
                     {{ with .Date }}{{ if not .IsZero }}
                     <time class="journal-date" datetime="{{ .Format "2006-01-02" }}">
                         {{ partial "utils/icon.html" (dict "name" "calendar") }}
-                        <span>{{ i18n "date_format_full" (dict "Year" .Year "Month" (int .Month) "Day" .Day) }}</span>
+                        <span>{{ i18n "date_format_lightbox" (dict "Year" .Year "Month" (printf "%02d" (int .Month)) "Day" (printf "%02d" .Day)) }}</span>
                     </time>
                     {{ end }}{{ end }}
                 </div>

@@ -38,7 +38,8 @@
 
     {{/* 联动跳转：页面最下端以卡片展示其他系列入口（排除当前系列） */}}
     {{ $otherCovers := partial "components/series-covers.html" (dict "photos" $sortedPhotos "exclude" $seriesName) }}
-    {{ partial "related-cards.html" (dict "titleKey" "other_series" "cardPartial" "components/series-cards.html" "cardCtx" (dict "covers" $otherCovers "allPhotos" $sortedPhotos) "hasCards" (gt (len $otherCovers) 0)) }}
+    {{ $seriesHome := site.GetPage "/series" }}
+    {{ partial "related-cards.html" (dict "titleKey" "other_series" "cardPartial" "components/series-cards.html" "cardCtx" (dict "covers" $otherCovers "allPhotos" $sortedPhotos) "hasCards" (gt (len $otherCovers) 0) "moreUrl" $seriesHome.RelPermalink "moreKey" "home_more_series") }}
 
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}
     {{ partial "utils/jsonld-photos.html" (dict "photos" $photos "title" .Title "url" .Permalink) }}

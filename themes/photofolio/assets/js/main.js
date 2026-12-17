@@ -7,6 +7,7 @@ import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
 import { initCollectionGridFlip } from './collection-grid-flip.js';
 import { initCardGlow } from './card-glow.js';
+import { initPhotoLinkPreview } from './photo-link-preview.js';
 import { initJournalAnchors, syncJournalAnchorSide } from './journal-anchor.js';
 import { initCollectionReveal } from './collection-reveal.js';
 import { initPageTransition } from './page-transition.js';
@@ -66,6 +67,7 @@ async function initPageModules(isSpa = false) {
     initBackToTop();
     initCollectionGridFlip();
     initCardGlow();
+    initPhotoLinkPreview();
     // 分类/系列卡片共用 .collection-card：首页、分类目录、系列列表与详情页
     // 「其他」区块都需要滚动揭示，不能只在首页轮播页初始化（2026-11-01）。
     // 无卡页面由模块自身断开旧观察器后早退

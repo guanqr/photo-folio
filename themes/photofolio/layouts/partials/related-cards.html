@@ -1,10 +1,20 @@
 {{- /* 页面底端「其他系列/分類」联动卡片区块（系列详情页与分类详情页共用）：
        上下文 = dict "titleKey"（i18n 键）"cardPartial"（卡片 partial 名）
        "cardCtx"（卡片 partial 上下文）"hasCards"（是否有卡片）
-       卡片与首页/目录页同款（.card-grid 叠字卡，1/2/3/3 列），不再使用独立小卡网格 */ -}}
+       "moreUrl"（查看全部链接，可空）"moreKey"（链接 i18n 键）
+       卡片与首页/目录页同款（.card-grid 叠字卡，1/2/3/3 列），且与首页共用
+       一行显示上限（.related-cards 与 .home-section 同规则，超出由 CSS 隐藏），
+       标题行右侧「查看全部」跳对应目录页（2026-12-17） */ -}}
 {{- if .hasCards -}}
+{{- $moreUrl := .moreUrl | default "" -}}
+{{- $moreKey := .moreKey | default "" -}}
 <div class="container section-grid related-cards">
-    <h2 class="related-cards-title">{{ i18n .titleKey }}</h2>
+    <div class="related-cards-head">
+        <h2 class="related-cards-title">{{ i18n .titleKey }}</h2>
+        {{- with $moreUrl }}
+        <a class="home-section-more" href="{{ . }}"><span>{{ i18n $moreKey }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
+        {{- end }}
+    </div>
     {{ partial .cardPartial .cardCtx }}
 </div>
 {{- end -}}

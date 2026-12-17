@@ -34,10 +34,14 @@
     transition: border-color var(--transition-standard);
 }
 
+.related-cards-head {
+    margin-top: 0; /* 区块本身已有 padding-top，不与标题行上边距叠加 */
+}
+
 /* H2 标题：与日志页 H2 一致为 --size-2xl（1.728em），低于页 H1 secondary（2.0736em） */
 .related-cards-title {
     @extend %section-heading;
     font-size: var(--size-2xl);
-    margin-bottom: var(--space-lg);
+    margin: 0;
 }
 

@@ -11,7 +11,8 @@
 
 /* 区块标题行：标题在左、「查看全部」胶囊在右；上下留白一致（各 1.25em，2026-11-26
    由标题自身的 margin 上移到行容器，标题与按钮共享同一行基线区的外边距） */
-.home-section-head {
+.home-section-head,
+.related-cards-head {
     display: flex;
     /* 基线对齐：flex-end 对齐的是盒子底边，标题 --size-4xl 与链接 --size-sm 的行间留白
        不同，盒底齐平反而文字错位；baseline 让两侧文字底部落在同一线（2026-11-26） */
@@ -41,7 +42,8 @@
     white-space: nowrap;
     text-decoration: none;
     color: var(--color-text-muted);
-    transition: color var(--transition-standard);
+    /* 與日誌歸檔列表 hover 同速（0.5s，2026-12-17） */
+    transition: color var(--duration-500) var(--ease-in-out);
 
     svg {
         width: var(--icon-sm);
@@ -278,7 +280,7 @@
    不再瞬变；@starting-style 为 display:none → block 补起始透明度。过渡声明需
    覆盖基类全部属性（.collection-card 的同款列表 + opacity/display），改基类
    transition 时同步这里。行数变化本身无法过渡，仍在该淡出结束时一次性完成 */
-.home-section .card-grid > .collection-card:nth-child(4) {
+:is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) {
     transition:
         transform var(--transition-lift),
         border-color var(--transition-standard),
@@ -288,42 +290,42 @@
         display var(--transition-micro) allow-discrete;
 }
 
-.home-section .card-grid > .collection-card:nth-child(n + 4) {
+:is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(n + 4) {
     display: none;
     opacity: 0; /* 隐藏态：退出淡出由此计算 1 → 0，display 在过渡结束后才翻转 */
 }
 
 /* JS 接管列数时（含升档滞回），第 4 张显隐跟随实际列数：两列补满 2×2，
    一列/三列只保留前 3 张。无 JS 时由下方媒体查询降级。 */
-.home-section .card-grid[data-cols="2"] > .collection-card:nth-child(4) {
+:is(.home-section, .related-cards) .card-grid[data-cols="2"] > .collection-card:nth-child(4) {
     display: block;
     opacity: 1;
 }
 
-.home-section .card-grid[data-cols="2"] > .collection-card:nth-child(n + 5) {
+:is(.home-section, .related-cards) .card-grid[data-cols="2"] > .collection-card:nth-child(n + 5) {
     display: none;
 }
 
-.home-section .card-grid[data-cols="1"] > .collection-card:nth-child(n + 4),
-.home-section .card-grid[data-cols="3"] > .collection-card:nth-child(n + 4) {
+:is(.home-section, .related-cards) .card-grid[data-cols="1"] > .collection-card:nth-child(n + 4),
+:is(.home-section, .related-cards) .card-grid[data-cols="3"] > .collection-card:nth-child(n + 4) {
     display: none;
     opacity: 0;
 }
 
 @media (min-width: 501px) and (max-width: 768px) {
     /* 两列区间恢复第 4 张（2 列 × 2 行），第 5 张起仍隐藏 */
-    .home-section .card-grid > .collection-card:nth-child(4) {
+    :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) {
         display: block;
         opacity: 1;
     }
 
-    .home-section .card-grid > .collection-card:nth-child(n + 5) {
+    :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(n + 5) {
         display: none;
     }
 }
 
 @starting-style {
-    .home-section .card-grid > .collection-card:nth-child(4) { opacity: 0; }
+    :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) { opacity: 0; }
 }
 
 /* 分类卡片：上图下文结构 */

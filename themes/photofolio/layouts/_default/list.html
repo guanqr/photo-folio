@@ -164,7 +164,7 @@
             {{ $otherSections = $otherSections | append . }}
         {{ end }}
     {{ end }}
-    {{ partial "related-cards.html" (dict "titleKey" "other_categories" "cardPartial" "components/categories-cards.html" "cardCtx" (dict "sections" $otherSections "allPhotos" $sortedPhotos "coverMode" (site.Params.categoryCover | default "latest-landscape")) "hasCards" (gt (len $otherSections) 0)) }}
+    {{ partial "related-cards.html" (dict "titleKey" "other_categories" "cardPartial" "components/categories-cards.html" "cardCtx" (dict "sections" $otherSections "allPhotos" $sortedPhotos "coverMode" (site.Params.categoryCover | default "latest-landscape")) "hasCards" (gt (len $otherSections) 0) "moreUrl" $catHome.RelPermalink "moreKey" "home_more_categories") }}
     {{ end }}
 
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}

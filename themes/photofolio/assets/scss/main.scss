@@ -29,6 +29,7 @@
 //   lightbox-boot.js 注入，首访不再携带约 30KB 灯箱样式；占位符与
 //   mixin 两个入口共用 base/primitives，2026-11-15）
 @use "components/card-glow";
+@use "components/photo-link-preview";
 @use "components/utils";
 
 // 5. 响应式覆盖 (必须最后引入，确保优先级最高)

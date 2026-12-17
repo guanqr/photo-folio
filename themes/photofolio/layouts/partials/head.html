@@ -68,9 +68,11 @@
 {{ partialCached "site-style.html" . (printf "style:%s" .Site.Language.Lang) }}
 
 {{/* 等宽字体：日誌（归档日期/代码）、拍攝檔案（统计数字）及含 code 的页面
-   按需加载；照片页与灯箱不请求 JetBrains Mono */}}
+   按需加载；照片页与灯箱不请求 JetBrains Mono。
+   data-page-font 标记供 page-transition.js syncHead() 在 SPA 换页時補注入
+   （首屏直接加載時仍是 media=print onload 異步切換，避免阻塞渲染） */}}
 {{ if or (eq .Section "journal") (eq .Section "exif") (and .Content (strings.Contains (string .Content) "<code")) }}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" media="print" onload="this.media='all'" data-page-font="mono">
 {{ end }}
 
 {{/* 瀑布流入口预加载：list 入口在核心 bundle 执行后才动态注入，慢网冷缓存

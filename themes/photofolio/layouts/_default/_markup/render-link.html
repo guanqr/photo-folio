@@ -1,0 +1,38 @@
+{{- /* 日誌正文連結鉤子（2026-12-16）：
+       普通 Markdown 連結若指向站內照片（/images/... 短路徑或同一 imageCDN 完整 URL，
+       按文件名在照片數據命中），改寫為歸檔頁燈箱深鏈 /archives/?p=<slug>，並帶
+       data-photo-preview（gallery 寬度縮圖 URL）與寬高供 photo-link-preview.js
+       懸停時顯示小浮窗；未命中/非 journal 分區保持原連結。 */ -}}
+{{- $dest := .Destination -}}
+{{- $href := $dest -}}
+{{- $isPhoto := false -}}
+{{- $preview := "" -}}
+{{- $photo := dict -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- if eq .Page.Section "journal" -}}
+    {{- $isSiteImage := false -}}
+    {{- if strings.HasPrefix $parsed.Path "/images/" -}}
+        {{- if $parsed.Host -}}
+            {{- $cdnHost := (urls.Parse (site.Params.imageCDN | default "")).Host -}}
+            {{- if and $cdnHost (eq $parsed.Host $cdnHost) -}}
+                {{- $isSiteImage = true -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $isSiteImage = true -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $isSiteImage -}}
+        {{- $photo = index (partialCached "utils/photo-index.html" site "index") (path.Base $parsed.Path) -}}
+        {{- with $photo -}}
+            {{- $slug := $photo.src | path.Base | strings.TrimSuffix (path.Ext $photo.src) -}}
+            {{- $archives := site.GetPage "/archives" -}}
+            {{- if $archives -}}
+                {{- $href = printf "%s?p=%s" $archives.RelPermalink ($slug | urlquery) -}}
+                {{- $cfg := site.Params.imageSizes | default dict -}}
+                {{- $preview = partial "utils/img-url-cached.html" (dict "src" $parsed.Path "site" site "hash" ($photo.hash | default "") "width" ($cfg.gallery | default 800) "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) -}}
+                {{- $isPhoto = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isPhoto }} class="journal-photo-link" data-photo-preview="{{ $preview }}"{{ with $photo.width }} data-preview-width="{{ . }}"{{ end }}{{ with $photo.height }} data-preview-height="{{ . }}"{{ end }}{{ end }}>{{ .Text | safeHTML }}</a>

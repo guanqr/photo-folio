@@ -1,0 +1,41 @@
+@use "../base/base" as *;
+
+/* ===== 日誌照片連結懸停預覽（2026-12-16）=====
+   photo-link-preview.js 在 body 下創建單例固定定位小浮窗，懸停指向照片的正文
+   連結時顯示縮圖；定位與尺寸由 JS 寫入 top/left（視口邊緣鉗制），首次懸停才
+   加載縮圖（img.is-loaded 淡入）。pointer-events: none 不攔截點擊。 */
+.photo-link-preview {
+    --photo-link-preview-width: 12em;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-tooltip);
+    width: var(--photo-link-preview-width);
+    padding: var(--space-2xs);
+    background: var(--color-bg-card);
+    border: 0.0625em solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-pop);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-micro), visibility var(--transition-micro);
+
+    &.is-visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-xs);
+        opacity: 0;
+        transition: opacity var(--transition-micro);
+
+        &.is-loaded {
+            opacity: 1;
+        }
+    }
+}
