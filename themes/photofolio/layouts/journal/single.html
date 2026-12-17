@@ -1,5 +1,5 @@
 {{ define "main" }}
-<article class="journal-page journal-shell">
+<article class="journal-page journal-shell{{ if ne .Params.dropCap false }} has-drop-cap{{ end }}">
     <div class="container journal-layout">
         <div class="journal-article-column">
             <header class="journal-head">
@@ -44,4 +44,6 @@
         </div>
     </div>
 </article>
+{{- /* 日誌文章頁：懸浮評論入口（日誌目錄列表頁不包含） */ -}}
+{{ partial "components/comments.html" . }}
 {{ end }}

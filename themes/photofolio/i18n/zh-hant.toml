@@ -654,3 +654,26 @@ other = "大雪"
 [solar_term_dongzhi]
 other = "冬至"
 
+[comments_title]
+other = "評論"
+
+[comments_open]
+other = "開啟評論"
+
+[comments_close]
+other = "關閉評論"
+
+[load_comments]
+other = "載入評論"
+
+[comments_load_failed]
+other = "評論載入失敗，請稍後重試"
+
+[waline_nick]
+other = "暱稱*"
+
+[waline_mail]
+other = "郵箱*"
+
+[waline_placeholder]
+other = "請填寫正確的暱稱和郵箱，方便接收評論回覆信息。若隨意填寫郵箱地址，發佈包括但不限於廣告、攻擊性、無意義等內容文字，將會作刪除處理。"

@@ -170,4 +170,8 @@
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}
     {{ partial "utils/jsonld-photos.html" (dict "photos" $gridPhotos "title" .Title "url" .Permalink) }}
 </section>
+{{- /* 具體分類頁與全部照片頁：懸浮評論入口（分類目錄頁使用 directory.html，不包含） */ -}}
+{{- if or (eq .Section "categories") (eq .Section "archives") -}}
+{{ partial "components/comments.html" . }}
+{{- end -}}
 {{ end }}

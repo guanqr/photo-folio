@@ -251,3 +251,19 @@ defaultContentLanguage = "zh-hant"
 [markup.highlight]
     noClasses = false
     lineNos = "inline"
+
+# Waline 評論（具體分類 / 具體系列 / 日誌文章頁的懸浮評論面板；配置沿用博客項目）
+[params.waline]
+    enable = true
+    serverURL = "https://waline.guanqr.com/"
+    lang = "zh-TW"
+    emoji = ["https://unpkg.com/@waline/emojis@1.4.0/weibo", "https://unpkg.com/@waline/emojis@1.4.0/bilibili"]
+    commentSorting = "latest"
+    meta = ["nick", "mail", "link"]
+    requiredMeta = ["nick", "mail"]
+    login = "enabled"
+    pageSize = 10
+    imageUploader = false
+    highlighter = true
+    search = false
+    copyright = true

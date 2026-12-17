@@ -286,7 +286,7 @@
        （32px），配合 margin-top 16px 使字形覆蓋兩行、第三行恢復通欄；
        margin-right 16px（原字寬與行高的差值）。em 相對 3em 首字換算為
        var(--space-base) / 3。僅用 ::first-letter 不動內容結構；關於本站正文不套用。 */
-    .journal-page & > p:first-of-type::first-letter {
+    .journal-page.has-drop-cap & > p:first-of-type::first-letter {
         float: left;
         font-size: 3em;
         line-height: calc(var(--leading-reading) * var(--space-base) / 3);

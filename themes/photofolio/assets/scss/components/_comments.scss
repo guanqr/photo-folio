@@ -1,0 +1,236 @@
+@use "../base/base" as *;
+
+/* ===== Waline 懸浮評論面板（2026-12-17）=====
+   懸浮按鈕與返回頂部同款圓形（位於其上方，固定右下）；點擊打開右側抽屜式
+   面板 + 遮罩。面板與遮罩 z-index 用 --z-comments（1010）：高於頁頭、低於
+   燈箱（9999），打開燈箱時評論窗口不會蓋在燈箱之上。
+   Waline 樣式表由 comments.js 首次打開時才動態注入；此處把 Waline CSS 變量
+   映射到站點 token（!important 抵消 CDN 樣式表在後注入的 :root 默認值）。 */
+html.comments-open {
+    overflow: hidden;
+}
+
+.comments-toggle {
+    position: fixed;
+    right: var(--space-2xl);
+    /* 疊在返回頂部按鈕上方（返回頂部激活時 bottom: --space-2xl，高 control-md） */
+    bottom: calc(var(--space-2xl) + var(--control-md) + var(--space-base));
+    width: var(--control-md);
+    height: var(--control-md);
+    border-radius: 50%;
+    background-color: var(--color-bg-card);
+    color: var(--color-text-secondary);
+    border: 0.0625em solid var(--color-border);
+    box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: var(--z-back-to-top);
+
+    transition: color var(--transition-standard), background-color var(--transition-standard);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-accent);
+    }
+
+    &:focus-visible {
+        outline: 0.125em solid var(--color-accent);
+        outline-offset: -0.125em;
+    }
+
+    svg {
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+    }
+}
+
+.comments-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-comments);
+    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-2));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-standard), visibility var(--transition-standard);
+}
+
+.comments-root.is-open .comments-backdrop {
+    opacity: 1;
+    visibility: visible;
+}
+
+.comments-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-comments);
+    width: min(100vw, 34em); /* style-lint-ignore：評論抽屜寬度上限（34em） */
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg-card);
+    color: var(--color-text);
+    border-left: 0.0625em solid var(--color-border);
+    box-shadow: var(--shadow-pop);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--transition-layout), visibility var(--transition-layout);
+}
+
+.comments-root.is-open .comments-panel {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.comments-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    padding: var(--space-base) var(--space-xl);
+    border-bottom: 0.0625em solid var(--color-border);
+}
+
+.comments-title {
+    @extend %section-heading;
+    margin: 0;
+    font-size: var(--size-lg);
+}
+
+.comments-close {
+    flex: none;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color var(--transition-standard), background-color var(--transition-standard);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-accent);
+        background: var(--color-overlay-subtle);
+    }
+
+    &:focus-visible {
+        outline: 0.125em solid var(--color-accent);
+        outline-offset: -0.125em;
+    }
+
+    svg {
+        width: var(--icon-md);
+        height: var(--icon-md);
+    }
+}
+
+.comments-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-lg) var(--space-xl) var(--space-2xl);
+}
+
+.comments-loading {
+    margin: 0;
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    color: var(--color-text-muted);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+/* ===== Waline 站點化樣式（2026-12-17）===== */
+/* 字體統一：Waline 自身不設 font-family，input/textarea/button 又不會繼承站點
+   字體（瀏覽器 UA 默認），導致輸入框/按鈕字體與正文不一致；面板正文與表單控件
+   統一用站點正文字體，代碼用等寬字體 */
+[data-waline] {
+    font-family: var(--font-body);
+    color: var(--color-text);
+}
+
+[data-waline] button,
+[data-waline] input,
+[data-waline] textarea,
+[data-waline] select {
+    font-family: inherit;
+}
+
+[data-waline] code,
+[data-waline] pre {
+    font-family: var(--font-mono);
+}
+
+/* 站點全局 img[loading="lazy"] 的模糊漸清會命中 Waline 表情圖片（其 loading="lazy"
+   由客戶端晚於 lazy-load 初始化插入、永遠不會被標記 is-loaded），表現為打開表情
+   面板時整片面罩式模糊；評論區圖片一律關閉該效果 */
+[data-waline] img,
+[data-waline] img[loading="lazy"] {
+    filter: none;
+    opacity: 1;
+    transition: none;
+}
+
+/* 佈局細節跟隨站點 token：面板不留外邊距（由 .comments-body 統一留白），
+   圓角收斂到站點 radius token */
+[data-waline] .wl-panel {
+    margin: 0;
+    border-radius: var(--radius-sm);
+}
+
+/* 登入後的頭像/登入資訊與評論框（.wl-panel）為 flex 兄弟節點：原本靠 .wl-panel
+   的 .5em 外邊距隔開，上面將面板 margin 歸零後兩者會貼在一起——在登入資訊右側
+   補回間距（未登入無此元素，不影響其他佈局） */
+[data-waline] .wl-login-info {
+    flex: none;
+    margin-inline-end: var(--space-sm);
+}
+
+[data-waline] .wl-header {
+    border-top-left-radius: var(--radius-sm);
+    border-top-right-radius: var(--radius-sm);
+}
+
+[data-waline] .wl-emoji-popup,
+[data-waline] .wl-btn {
+    border-radius: var(--radius-sm);
+}
+
+[data-waline] .wl-btn {
+    font-size: var(--size-sm);
+}
+
+/* Waline CSS 變量映射到站點 token（CDN 樣式表後注入，須 !important 壓過其 :root） */
+:root {
+    --waline-font-size: var(--size-base) !important;
+    --waline-white: var(--color-white) !important;
+    --waline-light-grey: var(--color-text-muted) !important;
+    --waline-dark-grey: var(--color-text-secondary) !important;
+    --waline-theme-color: var(--color-accent) !important;
+    --waline-active-color: var(--color-accent) !important;
+    --waline-color: var(--color-text) !important;
+    --waline-bg-color: var(--color-bg-card) !important;
+    --waline-bg-color-light: var(--color-bg-secondary) !important;
+    --waline-bg-color-hover: var(--color-bg-secondary) !important;
+    --waline-border-color: var(--color-border) !important;
+    --waline-disable-bg-color: var(--color-bg-secondary) !important;
+    --waline-disable-color: var(--color-text-muted) !important;
+    --waline-code-bg-color: var(--color-bg-secondary) !important;
+    --waline-warning-color: var(--color-seal) !important;
+    --waline-warning-bg-color: hsla(var(--color-seal-h), var(--color-seal-s), var(--color-seal-l), var(--alpha-4)) !important;
+    --waline-bq-color: var(--color-border) !important;
+    --waline-info-bg-color: var(--color-bg-secondary) !important;
+    --waline-info-color: var(--color-text-muted) !important;
+    --waline-box-shadow: none !important;
+}

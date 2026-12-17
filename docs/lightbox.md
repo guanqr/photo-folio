@@ -9,7 +9,7 @@
 - 全屏遮罩，点击 `.photo-trigger` 触发；**背景为当前照片铺满屏幕的模糊毛玻璃**（`.lightbox-backdrop`：cover + `blur(40px) brightness(0.55)` 合成滤镜压暗 + scale 1.1，切换照片时随主图同步更换）；打开时滚动锁挂根元素（`documentElement` overflow hidden——只锁 body 不生效：`html { overflow-x: clip }` 阻断向视口传播），经典滚动条随灯箱隐藏、灯箱覆盖满视口，关闭恢复并保持滚动位置
 - 全局事件委托 `document.addEventListener('click', ...)`；**箭头覆盖当前页面全部照片**——集合按网格 `planItems`（`masonry-state.js`，当前筛选结果、展示顺序）生成，含尚未渲染、留在隐藏池的卡片（灯箱直接读卡片的 `data-src` / `data-full-src` 与元信息，翻页不触碰网格、不触发任何行渲染）；筛选时只在当前筛选集合内循环；关闭后页面停留在打开前的滚动与已渲染状态
 - 图片切换：图片 + 标题 + 描述同步淡出 → 换内容 → 同步淡入（`opacity 0.3s ease`）
-- **照片 → 日誌引用列表**：按「每張照片」建立反查——只看日誌正文 Markdown 圖片，`src` 文件名與本站照片數據 `src` 比對，命中後按照片 slug（文件名去擴展名）建表；不需要 front matter `photos`。`series` 只是照片分組，不參與。同一張照片可被多篇日誌引用，同一篇日誌內重複引用只記一次；反查表由 `journal/photo-links.html` 構建期生成（`{ slug: [{url,title,date,dateText}] }`，按日誌日期倒序），以 JSON 注入燈箱。被引用時，燈箱資訊欄末尾顯示「日誌引用」折疊區：默認收起，展開後顯示同名小標題並按日期倒序列出全部文章（小圓點 + 標題 + `YYYY.MM.DD` 日期，整行可點跳轉）；無引用時整塊隱藏。開合狀態跨切圖保持、關閉燈箱復位（`lightbox-journal-refs.js`）。
+- **照片 → 日誌引用列表**：按「每張照片」建立反查——看日誌正文 Markdown 圖片與指向站內照片的普通連結（`[文字](/images/photos/照片.jpg)` 或同一 `imageCDN` URL，按文件名與本站照片數據 `src` 比對），命中後按照片 slug（文件名去擴展名）建表；不需要 front matter `photos`。`series` 只是照片分組，不參與。同一張照片可被多篇日誌引用，同一篇日誌內重複引用只記一次；反查表由 `journal/photo-links.html` 構建期生成（`{ slug: [{url,title,date,dateText}] }`，按日誌日期倒序），燈箱殼直接 `partial` 生成、不 `partialCached`（日誌內容變動時 `hugo server` 增量重建可刷新），以 JSON 注入燈箱。被引用時，燈箱資訊欄末尾顯示「日誌引用」折疊區：默認收起，展開後顯示同名小標題並按日期倒序列出全部文章（小圓點 + 標題 + `YYYY.MM.DD` 日期，整行可點跳轉）；無引用時整塊隱藏。開合狀態跨切圖保持、關閉燈箱復位（`lightbox-journal-refs.js`）。
 - 关闭按钮（3em 圆形）：hover 时 SVG 弹簧旋转 90°，仅改颜色不缩放按钮本身
 - 左右箭头（3em 圆形，与关闭/播放/全屏按钮同档）：默认 `opacity: 0`，仅 hover/触达时淡入浮现（0.35s），图标轻放大（1.12×，弹簧）
 - 顶栏控件（播放/全屏/放大镜/关闭）与左右箭头悬停统一有底色/颜色反馈，图标轻放大（1.12×，弹簧）；关闭叉号旋转 90°（2026-12-02）

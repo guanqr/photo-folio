@@ -144,9 +144,15 @@ url = "https://example.com/source"
 
 ### 3.5 拍攝日誌 `/journal/` 及 `/journal/{slug}/`
 - **列表頁**：`/journal/` 為按年份分組的歸檔列表（標題「日誌」，參考博客歸檔頁：行首小圓點 + 標題 + 右側 MM.DD 日期（月/日零填充、JetBrains Mono 等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖，直接顯示，不做滾動入場），頂欄「日誌」直接進入；不再有總覽、標籤、歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
-- **文章頁**：正文 42em 居中單欄；左右留白 = 42 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1），布局寬 ≈74.09em；可用寬度不足時留白按寬度收縮、最小 1em；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 `--size-3xl`（2.0736em）/ h2 `--size-2xl`（1.728em）/ h3 `--size-xl`（1.44em）/ h4 `--size-lg`（1.2em）；正文行高 `--leading-reading`（2）、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；日誌詳情頁首段首字下沉（`::first-letter` 3em、行高 `calc(--leading-reading × --space-base / 3)`、上下右邊距 `--space-base / 3`，佔兩行；關於本站不套用）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 只保留 `title`/`date`；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img。正文普通連結若指向站內照片（`[文字](/images/photos/照片.jpg)` 或同一 `imageCDN` URL，按文件名命中照片數據）由 `_default/_markup/render-link.html` 改寫為 `/archives/?p=<slug>` 深鏈並帶 `data-photo-preview`（`imageSizes.gallery` 縮圖）與寬高，懸停/聚焦時 `photo-link-preview.js` 顯示固定定位小浮窗預覽（`_photo-link-preview.scss`，首次懸停才加載、視口邊緣鉗制、不攔截點擊），點擊經 SPA 進入歸檔頁並由 `?p=` 開燈箱；照片連結同樣計入燈箱「日誌引用」反查
+- **文章頁**：正文 42em 居中單欄；左右留白 = 42 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1），布局寬 ≈74.09em；可用寬度不足時留白按寬度收縮、最小 1em；標題/日期/分隔線居中在頁外，正文無卡片；無目錄、側欄、標籤；H1 `--size-3xl`（2.0736em）/ h2 `--size-2xl`（1.728em）/ h3 `--size-xl`（1.44em）/ h4 `--size-lg`（1.2em）；正文行高 `--leading-reading`（2）、正文段落/列表/引用兩端對齊（`text-align: justify` + `distribute`，末行自然）；日誌詳情頁首段首字下沉（`::first-letter` 3em、行高 `calc(--leading-reading × --space-base / 3)`、上下右邊距 `--space-base / 3`，佔兩行；由 `.journal-page.has-drop-cap` 控制，文章 front matter `dropCap = false` 可關閉；關於本站不套用）；列表以 `list-style: revert` 恢復瀏覽器默認圓點/數字與嵌套樣式，左縮進 2em、引用霞鶩文楷、圖片圖注走 `--font-meta`（Glyph Correction + 霞鶩文楷）與 `_default/_markup` render hook（日誌與關於本站正文共用；標題錨點、圖片 figure/圖注均生效）；文章 front matter 保留 `title`/`date`，可选 `dropCap = false` 关闭首字下沉（默认开启，缺省或 `true` 保持）；`series`/`tags`/`photos` 均不设，照片引用只由正文图片决定；文章底部为上一篇/下一篇导航（按 `/journal/` 列表日期倒序，上=较新、下=较旧）；正文图片走与照片卡一致的加载策略：可直接写照片数据同款的 `/images/...` 短路径，或同一 `imageCDN` 的完整 URL——按文件名匹配照片数据后经 `imageCDN` 管道缩放（`imageSizes.journal` 1344、AVIF、`?v=` 内容哈希），渲染 64px 模糊 LQIP 占位、`width/height` 预留比例、`data-src` 懒加载与 `slowFadeIn` 显形；外部 URL 保持普通 img。正文普通連結若指向站內照片（`[文字](/images/photos/照片.jpg)` 或同一 `imageCDN` URL，按文件名命中照片數據）由 `_default/_markup/render-link.html` 改寫為 `/archives/?p=<slug>` 深鏈並帶 `data-photo-preview`（`imageSizes.gallery` 縮圖）與寬高，懸停/聚焦時 `photo-link-preview.js` 顯示固定定位小浮窗預覽（`_photo-link-preview.scss`，首次懸停才加載、視口邊緣鉗制、不攔截點擊），點擊經 SPA 進入歸檔頁並由 `?p=` 開燈箱；照片連結同樣計入燈箱「日誌引用」反查
 - **標籤**：標籤 taxonomy、標籤目錄、term 頁、文章/列表標籤全部移除
-- **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` 等）；樣式單源 `pages/_journal.scss`
+- **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` / `dropCap` 等）；樣式單源 `pages/_journal.scss`
+
+### 3.6 評論（Waline）
+- 僅在具體分類頁（`/categories/<key>/`）、具體系列頁（`/series/<slug>/`）、日誌文章頁（`/journal/<slug>/`）、關於本站（`/about/`）、具體地區頁（`/footprint/<slug>/`）、全部照片（`/archives/`）與拍攝檔案（`/exif/`）渲染懸浮評論入口（`components/comments.html`）；首頁、`/categories/`、`/series/`、`/journal/` 目錄頁與足跡總地圖（`/footprint/`）不渲染
+- 懸浮按鈕與返回頂部同款圓形、固定右下並位於其上方；點擊打開右側抽屜面板 + 遮罩。`comments.js` 首次打開才動態注入 Waline CSS 並 `import @waline/client@3` 初始化（惰性加載，不點按鈕不請求 Waline 資源，`path` 取 `location.pathname`）；關閉保留實例，SPA 換頁在 `initPageModules` 中銷毀舊實例與狀態；支援 Esc / 遮罩 / 關閉按鈕，鎖定背景滾動，`role="dialog"` / `inert` 焦點管理
+- 配置 `[params.waline]`：`enable`、`serverURL`、`lang`、`emoji`、`commentSorting`、`meta`、`requiredMeta`、`login`、`pageSize`、`imageUploader`、`highlighter`、`search`、`copyright`；`locale` 暱稱/郵箱/佔位文案走 i18n（`waline_nick` / `waline_mail` / `waline_placeholder`）；Waline `dark: 'html[data-theme="dark"]'`，CSS 變量映射到站點 token（`--waline-color`、字號、底色、邊框、禁用色等）；面板與表單控件統一繼承站點正文字體、代碼用 `--font-mono`，圓角收斂 `--radius-sm`；登入後頭像/登入資訊與評論框間距用 `margin-inline-end: --space-sm` 分隔；評論區圖片關閉全局 `img[loading="lazy"]` 模糊漸清（避免表情面板整片模糊）
+- 層級：按鈕 `--z-back-to-top`（990）；面板/遮罩 `--z-comments`（1010）高於頁頭、低於燈箱（9999），燈箱打開時不會蓋在燈箱之上
 
 ### 4. 足迹 `/footprint/` 及地区页 `/footprint/{slug}/`
 - **足迹世界地图**：自绘 SVG 等距圆柱投影（零外部库/瓦片），视图 = 照片点迹 ∪ **有照片省份的完整包围盒**（省份完整可见；海外国家不并入包围盒）；**省份/国家为独立填充区块**（高精度省/国填充 + 描边；高精度区块用单层深色实色，边缘即高精度轮廓；低精度陆地填充与描边在省/国区域内由 mask 挖掉、区域外保留低精度海岸线，两套线在边界处直接衔接，无缺口；海外国家主岛（跨度 >2° 且落在国界 bbox 内）的低精度填充与描边整条隐藏，由高精度国界提供轮廓；实心小岛保留填充和描边，长条/退化 sliver 整条不绘制（保留小岛轮廓、消除东海的细直线闭合轮廓）；悬停/聚焦提亮、点击跳转地点详情页；无照片地区 pointer-events none）；全部照片坐标形成**点迹**（光环为 `--color-accent` 径向渐变辉光 + 核心两层、纯展示）；鼠标/触控笔悬停与键盘聚焦显示弹层（地名/张数/年份跨度），**触屏不显示弹层、点按直接跳转地点详情页**（footprint-tooltip.js 按 pointerType 判定）；区块须声明 `cursor: pointer`（iOS 只向可交互或 cursor:pointer 元素派发 click）；陆地/省界/国家几何静态数据 + 同源 fetch 记忆化（失败降级为网格+点迹）；IntersectionObserver 懒加载（rootMargin 600px）；`prefers-reduced-motion` 完整降级；带边框圆角框架（内容裁剪到 viewBox，区块宽度与导航栏一致）
@@ -229,6 +235,7 @@ url = "https://example.com/source"
 | `journal-anchor.js` | 日誌/關於本站小标题锚点：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
 | `card-glow.js` | 卡片边框光标跟随高亮：委托 `pointermove` 写入 `--card-glow-x/y`（逐帧合并、触屏跳过） |
 | `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、滾動/縮放收起，觸屏跳過） |
+| `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、`inert` 焦點管理） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
 | `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS 并按需补注入 `data-page-font` 等宽字体样式表 |
 | `sw.js` | Service Worker（PWA 离线缓存；哈希资源/分析 JSON/地图几何 SWR） |
@@ -300,6 +307,22 @@ url = "https://example.com/source"
         placeholder = 64                      # LQIP 宽度（px，按原比例）
         placeholderQuality = 30
         placeholderBlur = 3                   # 模糊半径/标准差
+
+    # Waline 評論（懸浮評論面板；見「評論（Waline）」節）
+    [params.waline]
+        enable = true
+        serverURL = "https://waline.guanqr.com/"
+        lang = "zh-TW"
+        emoji = ["https://unpkg.com/@waline/emojis@1.4.0/weibo", "https://unpkg.com/@waline/emojis@1.4.0/bilibili"]
+        commentSorting = "latest"
+        meta = ["nick", "mail", "link"]
+        requiredMeta = ["nick", "mail"]
+        login = "enabled"
+        pageSize = 10
+        imageUploader = false
+        highlighter = true
+        search = false
+        copyright = true
 
 [params.author]
     name = "作者名"

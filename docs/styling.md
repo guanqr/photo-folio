@@ -103,7 +103,7 @@
 - **CSS animation 与 transition 互斥**：同一元素上 `animation` 中的属性会覆盖 `transition`，避免在需要 hover transform 的元素上用含 `transform` 的 animation
 - FLIP Play 阶段显式设置 `el.style.transition` 为平滑曲线，`transitionend` 后清理，让 CSS hover 过渡恢复正常
 - **瞬态溢出裁剪用窗口类**：仅动画期间存在的 transform 溢出（FLIP Invert 摆回旧位）裁剪用 JS 挂摘类（`.is-flipping` 先例：动画期间挂、收尾摘），不静态 `overflow` 裁剪——静态裁剪会切掉悬停阴影/内容
-- 懒加载图片用 `filter: blur(10px)` → `blur(0)` + `opacity` 过渡实现模糊渐清；**瀑布流照片卡与日誌正文圖片例外**——底层铺服务端烘焙模糊、前端转黑白的 LQIP，主图 `is-loaded` 后播放一次 `slowFadeIn` 1.0s（linear；0→15% 浮现并收模糊、15→50% 全黑白缓升到 brightness 1.25、50→100% 缓降上色），占位层同步 1.0s 退场（不做缩放，见瀑布流 / 日誌加载策略）；**动画只播一次**——`animationend` 后 JS 打 `is-animated`，`.is-loaded:not(.is-animated)` 才匹配动画规则，跨档换列/筛选重启移动卡片节点时不再重播（CSS 动画在节点移出再插入时会从头开始，2026-11-14）
+- 懒加载图片用 `filter: blur(10px)` → `blur(0)` + `opacity` 过渡实现模糊渐清；**瀑布流照片卡与日誌正文圖片例外**——底层铺服务端烘焙模糊、前端转黑白的 LQIP，主图 `is-loaded` 后播放一次 `slowFadeIn` 1.0s（linear；0→15% 浮现并收模糊、15→50% 全黑白缓升到 brightness 1.25、50→100% 缓降上色），占位层同步 1.0s 退场（不做缩放，见瀑布流 / 日誌加载策略）；**評論區（`[data-waline]`）圖片亦關閉該模糊效果**——Waline 表情圖以 `loading="lazy"` 由客戶端晚於 `lazy-load` 初始化插入、永不標記 `is-loaded`，不覆蓋會令表情面板整片模糊（`_comments.scss`）；**动画只播一次**——`animationend` 后 JS 打 `is-animated`，`.is-loaded:not(.is-animated)` 才匹配动画规则，跨档换列/筛选重启移动卡片节点时不再重播（CSS 动画在节点移出再插入时会从头开始，2026-11-14）
 - **SVG 陷阱**：CSS transform 会覆盖 SVG attribute transform——光点位置 translate 放内层 `<g>` attribute、弹入 scale 放外层 `<a>` CSS（`transform-box: fill-box`）
 - **`prefers-reduced-motion`**：地图弹入/脉冲关键帧包在 `no-preference` 媒体查询内；JS 侧 matchMedia 同步跳过动画与脉冲环
 

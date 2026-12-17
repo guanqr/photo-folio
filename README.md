@@ -21,7 +21,7 @@
 ### 日誌
 
 - **拍摄日誌** — `/journal/` 按年份归档的紧凑时间线（月日 + 标题，年份标题带生肖）；文章页 42em 居中单栏阅读，支持标题锚点、图片 figure/图注与上一篇/下一篇；正文图片可直接写照片数据同款 `/images/...` 路径，按照片数据缩放并带 LQIP 懒加载
-- **照片 ↔ 日誌互链** — 正文图片与照片数据文件名匹配后，灯箱信息栏末尾显示「日誌引用」折叠区，按日期倒序列出全部引用该照片的日誌（小圆点 + 标题 + 日期，可点击跳转）；未被引用时隐藏
+- **照片 ↔ 日誌互链** — 正文图片与指向照片的链接（`[文字](/images/photos/照片.jpg)`）与照片数据文件名匹配后，灯箱信息栏末尾显示「日誌引用」折叠区，按日期倒序列出全部引用该照片的日誌（小圆点 + 标题 + 日期，可点击跳转）；未被引用时隐藏；正文照片链接悬停显示缩略图浮窗、点击经 SPA 进归档页并开该照片灯箱
 
 ### 灯箱与图像分析
 
@@ -39,6 +39,7 @@
 - **明暗主题切换** — 头部主题切换按钮（太阳/月亮图标过渡动画），localStorage 持久化、首帧前内联脚本恢复存储主题避免闪烁，默认跟随系统偏好（无本地选择时按 `prefers-color-scheme`，无 JS 时由媒体查询兜底），`color-scheme` 随主题联动；亮色主题整套冷调色板（全部经 :root 分量变量引用、对比度全过 WCAG AA）；图片相关区域（灯箱/首页轮播）固定暗色不随主题切换；足迹地图颜色瞬时切换（无过渡）
 - **响应式动画过渡** — 瀑布流跨档位换行、列数切换、分类/系列卡片网格、足迹地图旋转、移动端导航均带 FLIP/淡入动画（换行/布局跳变平滑过渡）
 - **页面级 JS 按需加载** — 核心 bundle 只保留全站模块；瀑布流/地图/轮播/系列粒子/关于统计按当前页面加载，灯箱入口首次打开才加载；入口带内容指纹、跨页复用缓存，SPA 换页时先按住新网格卡片避免无 src 卡片铺开
+- **懸浮評論（Waline）** — 具體分類、具體系列、日誌文章、關於本站、具體地區（足跡詳情）、全部照片、拍攝檔案頁右下角有與返回頂部同款的懸浮按鈕，點擊打開右側評論抽屜（Esc / 遮罩 / 關閉按鈕收起，層級低於燈箱）；Waline CSS / JS / 評論數據只在首次點擊按鈕時加載，不點不請求；配置見 `params.waline`
 - **PWA 支持** — Service Worker 离线缓存（版本化壳缓存随发布自动清理；哈希产物/分析结果 JSON/地图几何 JSON 走缓存即用后台更新；离线打开未访问过的链接回退到首页壳；导航缓存键去查询串——`?y=`/`?p=` 等客户端状态参数 URL 与页面本体同缓存、离线可直接打开）
 - **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页 `/index.xml`，不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
 - **中文排版优化** — 使用自建字体库的 I.MingCP（标题/正文）与 LXGW WenKai TC（元信息/页脚），Glyph Correction 本地注入；不引入 Google Fonts 或思源宋体外链
@@ -304,17 +305,19 @@ url = "https://example.com/source"
 
 ## 📝 撰寫日誌
 
-每篇日誌是 `content/journal/<slug>.md`，front matter 统一 TOML 格式，只保留 `title` 与 `date`：
+每篇日誌是 `content/journal/<slug>.md`，front matter 统一 TOML 格式，保留 `title` 与 `date`，可选 `dropCap = false` 关闭首字下沉（默认开启）：
 
 ```markdown
 +++
 title = "烏蘭布統的秋"
 date = "2026-10-18T10:09:47+08:00"
+dropCap = false   # 可选：关闭首字下沉，缺省开启
 +++
 ```
 
 - 列表页 `/journal/` 按 `date` 分年归档；文章页底部自动生成上一篇/下一篇
 - 正文图片可直接写与照片数据同名的 `/images/photos/<文件名>.jpg`：构建期按照片数据补全宽高、经 `imageSizes.journal` 缩放并生成 LQIP 占位，Markdown 图片 title 作为图注；外部 URL 原样输出
+- 正文普通链接指向站内照片（`[文字](/images/photos/<文件名>.jpg)` 或同一 `imageCDN` URL）会自动改写为 `/archives/?p=<slug>` 灯箱深链，悬停显示缩略图浮窗
 - 正文图片与照片数据的 `src` 文件名匹配后，该照片的灯箱标题行会显示日誌入口（约定一张照片只在一篇日誌中引用一次）
 - 不支持标签/目录/侧栏；文章不设 `series` / `tags` / `photos` front matter
 
@@ -336,6 +339,7 @@ date = "2026-10-18T10:09:47+08:00"
 | `params.enableServiceWorker` | 启用 PWA Service Worker |
 | `params.typography` | 字体设置（fontLinks、字体名称、本地字体注入、基础字号 `baseFontSize`；其余字号档位按固定倍率写在 `_base.scss`，不开放配置） |
 | `params.galleryFilters` | 歸檔页筛选维度开关：`scope` / `year` / `location` / `category`（true 开启、false 关闭；模板缺省仅 year，站点当前开启 scope/year） |
+| `params.waline` | 懸浮評論（Waline）配置：`enable`、`serverURL`、`lang`、`emoji`、`commentSorting`、`meta`、`requiredMeta`、`login`、`pageSize`、`imageUploader`、`highlighter`、`search`、`copyright` |
 | `params.grid` | 瀑布流加载策略：`rowLoadRatio`（下一行至少多少比例进入视口后补载，默认 0.75，站点当前 0.5）；`lcpPreload`（首行前 N 张卡片在 HTML 直接写 src，默认 4，0 关闭）；首屏只揭示可见窗口内的行，不额外预载 |
 | `params.yearMergeBefore` | 年份合并分界：早于该年份的年份合并为一档，标签显示分界年本身（如 2024 → 「2024 前」，即 2023 及更早；0/缺省不合并），同时作用于歸檔页年份筛选与拍攝檔案頁年度走势 |
 | `params.jsonldPhotoLimit` | 列表页 JSON-LD 最多输出的照片条数（默认 24，0 = 不限；EXIF 明细不进 JSON-LD，`numberOfItems` 始终为真实总数） |

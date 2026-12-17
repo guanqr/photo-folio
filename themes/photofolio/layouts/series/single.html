@@ -44,4 +44,6 @@
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}
     {{ partial "utils/jsonld-photos.html" (dict "photos" $photos "title" .Title "url" .Permalink) }}
 </section>
+{{- /* 具體系列頁：懸浮評論入口（系列目錄頁 series/list.html 不包含） */ -}}
+{{ partial "components/comments.html" . }}
 {{ end }}

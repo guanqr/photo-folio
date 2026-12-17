@@ -9,6 +9,7 @@
 - 所有 aria-label 通过 `{{ i18n }}` 引用，严禁硬编码（JS 动态构建的 aria-label 用 i18n 格式串占位符替换，如地图光点）
 - 灯箱标题（`#lightbox-caption`）带 `aria-live="polite"` + `aria-atomic`：切图后标题变化由读屏播报，同时仍作为对话框的 accessible name
 - 筛选胶囊、地图光点支持键盘聚焦/回车
+- 懸浮評論面板（`components/comments.html` / `comments.js`）：按鈕帶 `aria-expanded` / `aria-controls`，面板為 `role="dialog"` + `aria-modal` + `inert` 離屏隱藏；打開聚焦關閉按鈕、Esc/遮罩/關閉按鈕關閉並歸還焦點到觸發按鈕，打開期間鎖定頁面滾動；層級低於燈箱（`--z-comments: 1010` < `--z-lightbox: 9999`）
 
 ## SEO
 
@@ -39,3 +40,4 @@
 6. **resize**：同档位行成员冻结按比例缩放；跨档位重新规划整组行并做 FLIP + 锚点滚动补偿
 7. **筛选切换**：按整页容器渐进加载模式重启网格（重建计划与页面高度，先揭示视口内行后逐行补载）；拍平行容器时行内照片 insertBefore 第一个游离项（保持展示顺序）
 8. **提交**：忽略 CHANGELOG.md，版本号由用户决定；用户说「发布」才包含 CHANGELOG
+9. **評論懶加載**：Waline CSS / `@waline/client@3` JS / 評論數據只在首次點擊懸浮評論按鈕時加載（不點擊頁面訪問零 Waline 請求）；頁面只渲染懸浮按鈕、面板骨架與 `#waline-config` JSON；`initComments` 只綁定點擊事件，SPA 換頁銷毀舊實例

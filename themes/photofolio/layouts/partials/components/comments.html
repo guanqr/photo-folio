@@ -1,0 +1,53 @@
+{{- /* 懸浮評論面板（Waline，2026-12-17）：
+       由具體分類頁（_default/list.html 分類分支）、具體系列頁（series/single.html）、
+       日誌文章頁（journal/single.html）、關於本站（_default/about.html）、
+       具體地區頁（footprint/single.html）、全部照片（_default/list.html archives 分支）
+       與拍攝檔案（_default/about-stats.html）調用；頁面其餘位置不渲染。
+       懸浮按鈕與返回頂部同款圓形（位於其上方）；點擊打開右側抽屜式面板，
+       首次打開才由 comments.js 動態載入 Waline CSS/JS 並初始化（惰性加載），
+       配置來自 hugo.toml [params.waline]，文案走 i18n。
+       面板/遮罩 z-index 為 --z-comments（1010，低於燈箱 9999），不蓋住燈箱。 */ -}}
+{{- $waline := site.Params.waline -}}
+{{- if and $waline $waline.enable -}}
+{{- $cfg := dict
+    "serverURL" ($waline.serverURL | default "")
+    "lang" ($waline.lang | default "zh-TW")
+    "emoji" ($waline.emoji | default slice)
+    "commentSorting" ($waline.commentSorting | default "latest")
+    "meta" ($waline.meta | default slice)
+    "requiredMeta" ($waline.requiredMeta | default slice)
+    "login" ($waline.login | default "enabled")
+    "pageSize" ($waline.pageSize | default 10)
+    "imageUploader" ($waline.imageUploader | default false)
+    "highlighter" ($waline.highlighter | default true)
+    "search" ($waline.search | default false)
+    "copyright" ($waline.copyright | default true)
+    "locale" (dict
+        "nick" (i18n "waline_nick")
+        "mail" (i18n "waline_mail")
+        "placeholder" (i18n "waline_placeholder"))
+-}}
+<div class="comments-root" id="comments-root">
+    <button class="comments-toggle" id="comments-toggle" type="button"
+        aria-label="{{ i18n "comments_open" }}" aria-controls="comments-panel" aria-expanded="false">
+        {{ partial "utils/icon.html" (dict "name" "message_square") }}
+    </button>
+    <div class="comments-backdrop" id="comments-backdrop" aria-hidden="true"></div>
+    <aside class="comments-panel" id="comments-panel" role="dialog" aria-modal="true"
+        aria-labelledby="comments-title" aria-hidden="true" inert>
+        <header class="comments-head">
+            <h2 class="comments-title" id="comments-title">{{ i18n "comments_title" }}</h2>
+            <button class="comments-close" id="comments-close" type="button" aria-label="{{ i18n "comments_close" }}">
+                {{ partial "utils/icon.html" (dict "name" "x") }}
+            </button>
+        </header>
+        <div class="comments-body" id="comments-body">
+            <p class="comments-loading" id="comments-loading"
+                data-loading="{{ i18n "load_comments" }}"
+                data-error="{{ i18n "comments_load_failed" }}">{{ i18n "load_comments" }}</p>
+            <div id="waline" class="comments-waline"></div>
+        </div>
+    </aside>
+    <script type="application/json" id="waline-config">{{ $cfg | jsonify | safeJS }}</script>
+</div>
+{{- end -}}
