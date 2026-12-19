@@ -8,12 +8,6 @@
 
     /* .container 的窄屏横向留白已在 _base 统一为 1em，此处无需再声明 */
 
-    .footer-inner {
-        flex-direction: column;
-        gap: var(--space-base);
-        text-align: center;
-    }
-
     .nav-toggle {
         display: block;
         visibility: visible;
@@ -35,11 +29,7 @@
         /* 内容下移避开顶部导航栏（--space-page-top）+ 2em 间距；左右 1em 页边距与窄屏 header-inner 一致 */
         padding: calc(var(--space-page-top) + var(--space-2xl)) var(--space-base) var(--space-2xl);
 
-        /* 页面已滚动时：面板直接以不透明打开，不做背景渐变 */
-        &.nav-solid {
-            background: var(--color-nav-surface);
-        }
-
+        /* 面板背景由 .active 统一给实底，不再按滚动状态分渐变 */
         opacity: 0;
         visibility: hidden;
         transform: translateY(-1em);
@@ -54,8 +44,8 @@
 
         &.active {
             background: var(--color-nav-surface);
-            /* 底部同款淡投影（与滚动态导航栏一致）：面板下缘与页面内容分隔 */
-            box-shadow: 0 0.15em 0.6em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-6));
+            box-shadow: none;
+            border-bottom: 0.0625em solid var(--color-border);
             opacity: 1 !important;
             visibility: visible !important;
             transform: translateY(0) !important;
@@ -71,8 +61,8 @@
 
         a, .nav-parent {
             position: relative;
-            font-size: var(--size-lg);
-            font-weight: 500;
+            font-size: var(--size-base);
+            font-weight: 400;
             display: flex;
             align-items: center;
             justify-content: flex-start; /* 文字固定在最左，不缩进 */
@@ -146,7 +136,8 @@
         }
 
         .nav-dropdown a {
-            font-size: var(--size-base);
+            font-size: var(--size-sm);
+            font-weight: 400;
             padding: var(--space-2xs) 0;
         }
 
@@ -214,15 +205,6 @@
 
     .header-actions {
         gap: var(--space-sm);
-    }
-
-    .theme-toggle {
-        width: var(--control-md);
-        height: var(--control-md);
-        svg {
-            width: var(--icon-xl);
-            height: var(--icon-xl);
-        }
     }
 
 }

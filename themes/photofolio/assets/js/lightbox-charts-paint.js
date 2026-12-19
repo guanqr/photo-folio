@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 灯箱图表的绘制层（纯渲染函数；由 lightbox-analysis.js 引入）
  *
  * 抽出原因：曲线派生、直方图/区域尺/色卡/饱和度/色相的 SVG 绘制与补间动画
@@ -7,7 +7,7 @@
  * 实际渲染回归验证，行为不变）。
  *
  * 颜色字面量：R/G/B 通道色是数据可视化身份色（rgb 计算值），明度曲线金色、
- * 分区底色等走 CSS 变量（--color-* / --dark-lum-curve），不在此硬编码主题色。
+ * 分区底色等走 CSS 变量（--color-* / --color-lum-curve），不在此硬编码主题色。
  */
 import { prefersReducedMotion, easeOutCubic, fillTemplate } from './utils.js';
 import { TONAL_ZONE_SHADOW, TONAL_ZONE_HIGH, TONAL_CLIP_DARK, TONAL_CLIP_BRIGHT, ZONE_COUNT, HUE_SEG_COUNT } from './analysis-meta.js';
@@ -33,7 +33,7 @@ const HIST_H = 96;
 const HIST_SAMPLES = 256; // 每通道曲线采样点数：d 形变要求点数恒定
 // 分析常量（schema 版本 / 影调区界 / 剪裁）由 analysis-meta.js 提供——
 // 该文件由管线 analysis.py 生成，站点不再手写第二份
-// 明度曲线金色：2026-10-18 收编为 CSS 变量 --dark-lum-curve（样式表设定
+// 明度曲线金色：2026-10-18 收编为 CSS 变量 --color-lum-curve（样式表设定
 // .hist-lum stroke 与图例 .is-lum 圆点背景），JS 不再持有颜色字面量
 
 /* 通道曲线目标 y 数组（线性纵轴、同 max；通道桶已平滑） */
@@ -246,7 +246,7 @@ function renderHistLegend(legendEl, labels) {
         if (i < colors.length) {
             dot.style.background = colors[i];
         } else {
-            dot.className = 'is-lum'; // 明度曲线色：样式表设定（--dark-lum-curve）
+            dot.className = 'is-lum'; // 明度曲线色：样式表设定（--color-lum-curve）
         }
         const text = document.createElement('span');
         text.textContent = name;

@@ -1,12 +1,10 @@
 import { initLightboxBoot, openLightboxFromUrlIfNeeded } from './lightbox-boot.js';
 import { initLazyLoad } from './lazy-load.js';
-import { initHeaderScroll } from './header-scroll.js';
 import { initMobileNav } from './mobile-nav.js';
 import { initNavDropdown } from './nav-dropdown.js';
 import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
 import { initCollectionGridFlip } from './collection-grid-flip.js';
-import { initCardGlow } from './card-glow.js';
 import { initPhotoLinkPreview } from './photo-link-preview.js';
 import { initComments } from './comments.js';
 import { initJournalAnchors, syncJournalAnchorSide } from './journal-anchor.js';
@@ -67,7 +65,6 @@ async function initPageModules(isSpa = false) {
     initLazyLoad();
     initBackToTop();
     initCollectionGridFlip();
-    initCardGlow();
     initPhotoLinkPreview();
     initComments();
     // 分类/系列卡片共用 .collection-card：首页、分类目录、系列列表与详情页
@@ -127,7 +124,6 @@ let globalInited = false;
 function initGlobalModules() {
     if (globalInited) return;
     globalInited = true;
-    initHeaderScroll();
     initMobileNav();
     initNavDropdown();
     initThemeToggle();

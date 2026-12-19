@@ -1,5 +1,5 @@
 /**
- * 灯箱毛玻璃背景层栈（独立模块；集成见 lightbox.js，机制对齐参考站灯箱）
+ * 灯箱背景层栈（独立模块；集成见 lightbox.js）：当前作品缩略图模糊铺底
  *
  * - 每张作品一层 <img>（thumb 源 + blur 压暗）；首开一层淡入（随灯箱容器
  *   0.3s 一同淡入）。切图由调用方按主图就绪状态分两段驱动：主图未就绪先
@@ -8,7 +8,7 @@
  *   （时长 + 50ms 余量）——背景不会先于主图显示下一张（2026-11-09）
  * - 层按 DOM 顺序叠放（新层在后、天然压在上层），回调只操作本层元素——
  *   无跨层状态可翻转，快速连切/关闭重开不会串层
- * - 层栈（数组/剪枝定时/全清）与辉光层共用 createLayerStack 工具
+ * - 层栈（数组/剪枝定时/全清）复用 utils 的 createLayerStack 工具
  */
 import { isImageReady, createLayerStack, prefersReducedMotion } from './utils.js';
 

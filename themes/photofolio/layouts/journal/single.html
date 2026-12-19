@@ -1,8 +1,10 @@
 {{ define "main" }}
+
 <article class="journal-page journal-shell{{ if ne .Params.dropCap false }} has-drop-cap{{ end }}">
     <div class="container journal-layout">
         <div class="journal-article-column">
             <header class="journal-head">
+
                 <h1 class="journal-title">{{ .Title }}</h1>
                 {{/* 日志元信息行：只展示文章的写作时间 */}}
                 <div class="journal-meta">

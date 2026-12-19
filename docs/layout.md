@@ -5,31 +5,27 @@
 ## 布局实现
 
 ### 架构
-- **两端对齐行布局（自然行高，零裁切）**：行高 = (行宽 − 间距 − 边框) / 宽高比之和，由本行照片内容自然决定、恰好铺满容器；唯一实现为 `masonry-layout.js` 的 `rowHeight()`（纯函数，masonry.js 与 masonry-flip.js 引入）
-- 布局容器 `.masonry-grid`：初始化后加 `.is-virtual`（`position: relative; display: block`，高度由 JS 设为行计划总高），**每个引擎行一个显式绝对定位 `.masonry-row` 容器**（`display: flex`，水平 gap 0.5em，`top` 取计划位置）——引擎行 = 视觉行；`.masonry-item` 行内左→右 = 展示顺序（分片内新→旧，手动调序优先）
-- 行高参考值：以「每行 N 张 3:2 宽幅照片（长边 3、宽边 2）」反推；**档位由 CSS 变量驱动**（`--layout-tier` 基础档位，`--layout-tier-exit` 为已越过的最高出口档位；升档需 exitTier > 当前档位、降档按基础档位立即生效）：**≤500px 每行 1–2 张**（3:2 横构图独占一行；正方形只与竖构图并排，与横构图/正方形分行；竖构图绝不落单、与相邻照片同行；尾行竖构图并入前一张横构图）、501–768px 每行 2 张基准、769–1000px 每行 3 张基准、>1000px 每行 4 张基准
-- 照片间距 `gap: 0.5em`，全断点统一（JS 读取计算后的 columnGap/rowGap 并缓存——**勿硬编码回退值**）
-- 分行规则：逐张累加宽高比，直到再加一张会低于参考值 H；边界处比较「停在此处 / 纳入下一张」两种方案，取行高最接近 H 者（规划整组行计划时启用；**不交换照片顺序**）——行高天然落在 H ±10% 内，肉眼看基本一致
-- **整组行计划一次算好**：除真正的最后一行外，每行都是完整行；任意窗口的行可直接按计划建立（不依赖前缀揭示），跨档位 resize 重新规划整组行
-- **真正的最后一行**（全部照片加载完毕）默认不强行对齐：左对齐、右侧留白。末行 ≥2 张时以**常规行的最小实际行高**为基准：铺满后行高超过该最小行高的 1.1 倍则放弃放大、保持最小行高左对齐；未超过时才按最小行高检查右侧余量，连当前集合最窄的一张照片（宽高比 × 最小行高 + 边框 + 一个间距）都放不下则按自然高度放大铺满（末张吸收取整余量）；单张末行仍按参考行高 H 左对齐留白（2026-11-01 用户裁定，取代 2026-10-31 纯参考行高余量判定）
-- **绝不拉伸、绝不粗暴裁切**：盒子严格按照片自身比例设置，`object-fit: cover` 仅兜底取整误差；末张吸收取整余量并按实际渲染宽度扣减，保证完整行恰好铺满、不换行、不留白（末行见上条）
-- **防换行**：容器宽度 = `floor(实际宽) − 2px` 安全余量；非末张宽度四舍五入（误差正负分布、末张吸收量最小）、末张向下取整吸收余量（行宽总和精确 ≤ 容器宽）；网格挂 `ResizeObserver`，滚动条出现/消失等尺寸变化时自动重排
+- **固定欄等寬自然高度網格（2026-12-19 畫冊重構，參考 photo vogue）**：每行固定欄數（`getColumnCount`：≤500 1 欄、501–768 2 欄、≥769 3 欄），每欄等寬 `fixedCellWidth = floor((W − gap×(cols−1)) / cols)`；**所有照片寬度相同、高度按照片自身寬高比自然計算（不裁切、不拉伸）**；同行頂部對齊、列與列水平對齊不交錯，每行高度 = 該行最高照片 + 圖注高 + 邊框，短圖版下方留紙面白邊；不再是自適應等高拼行，也不再縱向錯落堆疊
+- **圖版圖注計入行高**：每張照片下方單行圖注——左側襯線標題（可省略號截斷）、右側拍攝省份與日期（`location · YYYY.MM.DD`，省份用 `--font-meta`、日期用 `--font-mono`，皆 `--size-xs` 淡墨小字不換行；缺項自動省略），固定高度 `--photo-caption-h: calc(--space-lg × φ)`，EXIF 留在燈箱詳情；`rowLayout` 存每行 `top/h/totalH/cellW/imgW/imgHeights`，視口範圍/漸進補行/整頁高度/FLIP 舊矩形均以行 `totalH`/`imgHeights` 為準；JS 以 CSS 變量單源讀取圖注高，並寫入 `item.style.width` 固定卡片寬
+- 布局容器 `.masonry-grid`：初始化后加 `.is-virtual`（`position: relative; display: block`，高度由 JS 设为行计划总高），**每个引擎行一个显式绝对定位 `.masonry-row` 容器**（`display: flex; align-items: flex-start`，水平 gap 与目录卡片共用 `--grid-gap`）；`.masonry-item` 行内左→右 = 展示顺序（分片内新→旧，手动调序优先）
+- 照片间距使用流體 `--grid-gap`（`clamp(--space-xs, calc(--space-xs + (min(100vw, --container-width) − 31.25em) × 0.02867), --space-2xl)`：窄屏 8px 小於頁邊距 16px，於寬屏容器上限收斂至約 27.65px）；目錄卡片 `column-gap: --grid-gap`，行距改用獨立流體 `--card-row-gap`（下限 `--space-xl` 約 23px，於寬屏容器上限增至 φ × `--space-2xl` 約 44.7px）；卡片標題字號與圖文間距亦在兩列區間流體收縮（標題 `--size-base` 16px → `--size-lg` 19.2px、圖文間距 `--space-sm` → `--space-base`，768px 恢復原值）；瀑布流 JS 讀取計算後的 gap，resize/重建前清 gap 快取以實時響應流體間距（**勿硬编码回退值**）
+- **整组计划一次算好**：每批按顺序切分為 cols 張（末批可不足）；跨档位 resize 重新规划整组
+- **绝不拉伸、绝不粗暴裁切**：盒子严格按照片自身比例设置，`object-fit: contain` 仅兜底取整误差；`fixedCellWidth` 向下取整确保每欄 + 間距不超容器寬
 - **容器不成为滚动容器**：`.masonry-container` 用 `overflow-x: clip`（不是 `hidden`）裁横向溢出——`hidden` 会让 `overflow-y` 退化为 `auto`，虚拟网格高度的取整余量在容器内部生成纵向滚动条，滚动条出现/消失改变网格宽度、引发瀑布流抖动；`clip` 只裁切不产生滚动条
-- 中屏/宽屏（>768px）每行至少 2 张；独占一行的照片按自然行高显示、不裁切
 - 网格图片 `max-width: none`（宽度由 JS 精确给定，避免 flex 循环尺寸依赖）；img 引用缓存于 item 上（resize 逐帧避免子树查询）
 
 ### 加载策略（整页容器 + 渐进加载）
 - **整组行计划 + 完整页面高度**：初始化按 `width/height` 与当前宽度一次算完整组行计划（`planItems` / `plan`）与每行 top（`rowLayout`），网格高度设为总高——滚动条长度从一开始就覆盖全部照片，可直接拖到底
-- **初始化前两行占位**：baseof/SPA 换页给网格加 `is-masonry-pending`，按当前档位以 `aspect-ratio` 预留两行 3:2 照片高度（4/3/2/1 列 → `3/1`、`9/4`、`3/2`、`3/4`）；masonry-ready 或 4s 兜底后移除。用于避免空网格高度 0 把页尾 `related-cards` 标题顶进视口；不隐藏 related-cards，保持其原有懒加载/淡入；无 JS 时无该标记
+- **初始化前两行占位**：baseof/SPA 换页给网格加 `is-masonry-pending`，按当前档位以 `aspect-ratio` 预留两行 3:2 照片高度（md/lg 3 列 → `9/4`、sm 2 列 → `3/2`、xs 1 列 → `3/4`，图注另计）；masonry-ready 或 4s 兜底后移除。用于避免空网格高度 0 把页尾 `related-cards` 标题顶进视口；不隐藏 related-cards，保持其原有懒加载/淡入；无 JS 时无该标记
 - **首屏只揭示可见窗口**：`initialRowCount` 累计行高到当前可见高度即停，不额外预载；网格在首屏下方时初始为 0，滚近后由补载逻辑处理。首屏行进入串行渲染队列，一次只建立一行（图片请求与入场都逐行）；行容器绝对定位（`.masonry-grid.is-virtual`，`top` 取计划位置）
 - **刷新恢复滚动位置**：网格顶部已在视口上方时，首屏只揭示当前视口内的行并逐行建立（不从顶部前缀开始，避免恢复位置走 instant 分支而无动画）
-- **正常下拉逐行补载**：下一行至少 `rowLoadRatio`（站点当前 0.5，即一半高度）进入视口后才从已渲染前缀逐行建立；未渲染卡片留在隐藏池（`is-hidden`、无 `src`、不请求图片）
+- **正常下拉逐行补载**：下一行至少 `rowLoadRatio`（缺省 0.75，即四分之三高度；可由 `[params.grid].rowLoadRatio` 覆盖）进入视口后才从已渲染前缀逐行建立；未渲染卡片留在隐藏池（`is-hidden`、无 `src`、不请求图片）
 - **瀑布流入口预加载**：归档/分类/系列/足迹页在 `<head>` 预加载 `list` 入口 bundle（`entry-bundle.html` 与 `#js-entry-urls` 共用缓存结果），避免冷缓存慢网下等核心 bundle 执行后才下载入口、先触发 4s 兜底
 - **首行 LCP 预载**：`[params.card-grid].lcpPreload`（默认 4）把前 N 张卡片的 `img` 在 HTML 里直接写 `src`（仍保留 `data-src` 供灯箱/懒载），首张 `fetchpriority=high`；preload scanner 不再等 defer bundle 执行才看到图片，`0` 关闭
 - **跳到未渲染区域只补视口内的行**：拖滚动条越过已渲染内容时只把视口内的行加入队列；队列一次只建立一行（图片请求与入场都逐行），不把中间空档全部加载
 - **已渲染行保留**：滚过的行不回收（滚回不闪）；行内逐张 60ms 淡入，图片未到时由 LQIP 模糊底图占位
 - **筛选重启 / 深链稳定**：`restartMasonryGrid`（`masonry-filter.js`）重建整组行计划与页面高度（120ms 淡出衔接），按当前视口揭示后交回逐行补载；`restartPromise`（`masonry-state.js`）在重启完成后释放，`?p=` 深链等待稳定后直接渲染目标所在行（instant）、滚入视口打开，目标不在筛选集合时静默放弃；SPA 换页清理未执行的筛选重启定时器
-- **模糊占位（LQIP）**：每张卡片经 `--photo-blur` 注入 OSS 端生成的低清占位图（`placeholder` 宽 64px WebP、服务端烘焙高斯模糊、体积很小，带照片内容哈希随换图更新；URL 构造唯一实现 `utils/photo-blur-url.html`，photo-card 使用），由 `.photo-trigger::before` 独立伪元素承载并 `filter: grayscale(1)` 转黑白，铺在 `.photo-trigger` 底层；主图未就绪时透明并带全灰/压暗，加载完成（`is-loaded`）后播放一次 `@keyframes slowFadeIn` 1.4s——0→15% 快速浮现并带 blur(1.25em→0.625em) 与 brightness(2) 过曝辉光，15%→100% 缓慢去模糊、降回正常亮度并完成灰度→全彩（缓存命中的图片也能可靠播放，不受 `display:none` 揭示同帧加类影响；不做缩放）；占位层同步 1.4s 退场（`:has` 感知 is-loaded），形成「黑白低清 → 过曝辉光 → 彩色清晰」的慢速入场，不做双图长时间叠影。占位图仅在卡片进入渲染时请求（`display:none` 的隐藏作品不预取），占位图层的 `grayscale` 不涉及主图、也不叠模糊滤镜（模糊在服务端完成，避免并发栅格化尖峰）；尺寸/质量/模糊半径见 `[params.imageSizes]` 的 `placeholder` / `placeholderQuality` / `placeholderBlur`；无 CDN 或 `src` 为绝对 URL 时不生成占位（`img-url` 对绝对 URL 原样返回，占位会退化成全尺寸原图）
+- **模糊占位（LQIP）**：每张卡片经 `--photo-blur` 注入 OSS 端生成的低清占位图（`placeholder` 宽 64px WebP、服务端烘焙高斯模糊、体积很小，带照片内容哈希随换图更新；URL 构造唯一实现 `utils/photo-blur-url.html`，photo-card 使用），由 `.photo-trigger::before` 独立伪元素承载并铺在底层；主图 `is-loaded` 后播放一次 `@keyframes slowFadeIn`（0.6s 去饱和收模糊，无黑白/辉光过渡），占位层同步 0.6s 退场（`:has` 感知 is-loaded）；不再前端转黑白、不做缩放。占位图仅在卡片进入渲染时请求（`display:none` 的隐藏作品不预取）；尺寸/质量/模糊半径见 `[params.imageSizes]` 的 `placeholder` / `placeholderQuality` / `placeholderBlur`；无 CDN 或 `src` 为绝对 URL 时不生成占位（`img-url` 对绝对 URL 原样返回，占位会退化成全尺寸原图）
 - **SPA 换页监听器清理**：masonry 的 ResizeObserver、窗口滚动监听、筛选的窗口 resize 监听必须模块级单例（只挂一次）或初始化时断开旧的；窗口监听读取当前文档中的网格，换页后自动作用于新网格
 
 ### resize
@@ -37,70 +33,49 @@
 - **rAF 逐帧重排（无 debounce）**：每帧最多执行一次；宽度/档位未变但视口高度变化（全屏/F11/拖高窗口）时仍按新视口补行；跨档位重建后按视口补行（instant），再交回逐行补载
 
 ### 照片卡片
-- `.photo-card`：圆角（`--radius-sm`，0.25em / 4px；分类/系列大卡用 `--radius-md` 8px，底部入口小卡 4px）、边框；**悬停时整卡轻微上移（translateY(-0.15em)，弹簧曲线，比分类卡 -0.35em 幅度小），图片不放大**；照片卡与分类/系列卡悬停时边框有**光标跟随高亮**——保留整圈强调色，鼠标附近一段叠全强调色光晕（`card-glow.js` 逐帧写入 `--card-glow-x/y`；`components/_card-glow.scss` 把边框本身画成高亮：透明边框 + 三层背景，实色卡底裁 padding-box、径向光晕与整圈强调色裁 border-box，与边框线完全重合；光晕半径取卡片短边（`--card-glow-r`），光标到最近边框的距离与半径同比例，大卡与小卡亮度一致；`card-hover` mixin 只做位移/阴影、不再改 `border-color`，避免高特异性规则盖掉透明边框导致亮度不一；仅可悬停设备）
+- `.photo-card`：直角、无边框、无阴影（画册扁平方向）；悬停时标题转 `--color-accent`、图片 `scale(1.02)`（仅可悬停设备），不再整卡上移或边框光晕
 - `.photo-trigger`：统一 div 容器，`position: relative`，`overflow: hidden`
-- **卡片悬停显示标题 + 「地点 · 日期」两行小字**（地点取 `photo.location`、日期沿用 i18n 完整日期，空项自动省略；触屏无悬停）；标题与完整元信息（地点/分类/日期/EXIF）经 `.photo-card` 的 `data-title` / `data-place` / `data-category` / `data-date` / `data-focus` / `data-aperture` / `data-shutter` / `data-iso` / `data-camera` / `data-lens` 传给灯箱（不再使用 `data-exif` 聚合属性）
+- **卡片图注常显**：图片下方单行 `--photo-caption-h`（φ × `--space-lg`）图注，左侧标题（可省略号截断）、右侧地点 · 日期（`photo.location`、i18n 完整日期，`--font-meta` / `--font-mono`，空项自动省略）；完整元信息（地点/分类/日期/EXIF）经 `.photo-card` 的 `data-title` / `data-place` / `data-category` / `data-date` / `data-focus` / `data-aperture` / `data-shutter` / `data-iso` / `data-camera` / `data-lens` 传给灯箱（不再使用 `data-exif` 聚合属性）
 - 所有照片（含组照封面与内页）均为普通卡片，点击触发 Lightbox；点击委托守卫排除 `<a>` 内元素（卡片内部不再有系列链接）
 
 ---
 
-## 排布算法（公式与分行）
+## 排布算法（固定欄自然高度）
 
-瀑布流是本站的核心排版：照片保持自身宽高比，不拉伸、不裁切；每一完整行恰好铺满容器宽度（末行单独处理，见下），行高由本行照片内容自然决定，并围绕参考行高波动。实现集中在 `themes/photofolio/assets/js/masonry.js`（编排）与 `masonry-flip.js` / `masonry-filter.js`（跨档动画 / 筛选重启）、`masonry-layout.js`（纯数学）、`masonry-state.js`（网格状态单源，WeakMap 按网格隔离），以下是完整计算口径。
+瀑布流是本站的核心排版：照片保持自身宽高比，不拉伸、不裁切；固定欄等寬網格每行恰 `cols` 張（末行可不足），同行頂部對齊、高度按各自比例自然計算。实现集中在 `themes/photofolio/assets/js/masonry.js`（编排）与 `masonry-flip.js` / `masonry-filter.js`（跨档动画 / 筛选重启）、`masonry-layout.js`（纯数学）、`masonry-state.js`（网格状态单源，WeakMap 按网格隔离），以下是完整计算口径。
 
 ### 输入与常量
 
 - `W`：网格可用宽度 = `floor(实际宽度) − 2px` 安全余量（吸收小数边框、滚动条出现等造成的行宽波动）
-- `gap`：行内照片间距，读取计算样式的 `columnGap`（当前 0.5em，全断点统一）
-- `border2`：卡片左右边框总宽（当前 2px）
+- `gap`：行内照片间距，读取计算样式的 `columnGap`（流体 `--grid-gap`）
+- `border2` / `borderV`：卡片左右 / 上下边框总宽（画册卡片无边框，当前为 0）
+- `captionH`：图注固定高度，以探针读取 `--photo-caption-h` 解析后的像素值
 - `rᵢ`：每张照片的宽高比 `width / height`——构建期由照片管线写入照片分片，模板渲染为 `width/height` 属性，布局无需等待图片加载
 
-### 参考行高 H
+### 分欄与行高
 
-以「每行 N 张 3:2 横构图」为基准反推：
+檔位 `tier` 映射列數 `getColumnCount`：xs=1 欄、sm=2 欄、md=3 欄、lg=3 欄（见下方响应式表）。档位带滞回：升档需越过 521 / 789 / 1021px，降档按 501 / 769 / 1001px，避免断点附近来回跳动。
 
-`H = (W − gap × (N−1) − border2 × N) / (N × 1.5)`
+按展示顺序每 `cols` 张切分为一行（`partitionRows`），末行可不足 `cols` 張。单欄宽度：
 
-| 视口宽度 | 每行基准 N |
-|---|---|
-| ≤ 500px | 1（3:2 横构图独占一行） |
-| 501–768px | 2 |
-| 769–1000px | 3 |
-| > 1000px | 4 |
+`cellW = fixedCellWidth(W, cols, gap) = max(1, floor((W − gap × (cols − 1)) / cols))`
+`imgW = max(1, cellW − border2)`
 
-档位带滞回：升档需越过 520 / 788 / 1020px，降档按原始阈值，避免断点附近来回跳动。
+第 k 张图片高度按其自身比例：
 
-### 单行行高
+`imgHₖ = max(1, round(imgW / rₖ))`
 
-一行有 n 张照片、宽高比为 r₁…rₙ 时，行高 h 满足「照片宽度 + 间距 + 边框 = W」：
+行高取本行最高图片 + 图注 + 卡片上下边框：
 
-`h = (W − gap × (n−1) − border2 × n) / (r₁ + r₂ + … + rₙ)`
+`totalH = max(imgHₖ) + captionH + borderV`
 
-每张卡片宽 `rᵢ × h + border2`（其中图片宽 `rᵢ × h`）、行内等高——宽高比不变，行宽恰好铺满。
-
-### 分行算法
-
-按展示顺序逐张累加宽高比，满足每行最少张数后，若加入下一张会让行高降到参考值 H 或以下就停止；边界处再比较「停在此处」与「纳入下一张」两种行高，取更接近 H 的方案（不交换照片顺序）。所以普通行都恰好铺满，行高自然围绕 H 波动。
-
-超窄屏（≤500px）另有约束：每行最多 2 张；3:2 横构图可独占一行；竖构图绝不落单，必须与相邻照片同行；行内已有一张横构图、下一张是最后一张竖构图时并入本行。
+行 `top` 从 0 开始逐行累加 `totalH + gap`，`planHeight` 为最后一行底边（不含尾部 gap）。短图版下方保留纸面白边，下一行从本行最高点之下开始，列与列水平对齐不交错。
 
 ### 行宽分配与防换行
 
-- 铺满的行：非末张宽度四舍五入（取整误差正负分布），末张向下取整吸收整行余量，行宽总和精确 ≤ W
-- 网格宽度先向下取整再留 2px 安全余量；`object-fit: cover` 仅兜底亚像素取整，不裁切构图
-- 行容器绝对定位，`top` 按「行高 + 卡片上下边框 + 行间距」逐行累加
-
-### 末行规则
-
-只有照片耗尽的那一行可能不铺满。末行 ≥2 张时，以当前布局中**常规行（非末行）的最小实际渲染行高 `minRowH`** 为基准（不是参考行高 H）：
-
-- 自然高度不超过 `minRowH` → 直接按自然高度铺满（只需吸收取整余量）
-- 铺满后的自然行高 > `minRowH × 1.1` → 放弃放大，末行按 `minRowH` 左对齐、右侧留白（防止末行照片明显大于前面各行）
-- 介于两者之间时，按 `minRowH` 排布检查右侧余量：连当前集合（筛选后）最窄的一张照片 + 一个间距都放不下 → 按自然高度放大铺满（末张吸收取整余量）；放得下 → 保持 `minRowH` 左对齐留白
-- 末行只有 1 张 → 仍按参考行高 H 封顶、左对齐留白，不放大（2026-10-31 用户裁定）
-- 判定随窗口宽度、档位与筛选结果实时重算
-
-示例：`W=1366、gap=8、border2=2、N=4`，常规行为 216/217px，`minRowH=216px`。末行 3 张（比例 1.5 / 1.5 / 1.81）铺满时行高约 279px，超过 `216×1.1≈238px`，因此不再放大；末行按 216px 左对齐，右侧留白约 304px。
+- `fixedCellWidth` 向下取整，保证 `cols × cellW + (cols − 1) × gap ≤ W`；`item.style.width = cellW`、`img.style.width = imgW`，避免图注文本把 flex 项撑宽
+- `object-fit: contain` 仅兜底亚像素取整，不裁切构图
+- 行容器绝对定位，`top` 按行计划逐行写入；`itemRectInPlan` 复用同一 `fixedCellWidth` 与 `imgHeights` 计算跨档 FLIP 旧矩形
 
 ### 整页计划与渐进加载
 
@@ -121,7 +96,7 @@
 
 - 网格高度 = 整组行计划总高，滚动条一开始就覆盖全部照片；行容器绝对定位、按计划 top 摆放
 - 首屏只揭示可见窗口内的行（不额外预载）
-- 滚动/resize 监听 + rAF 节流：正常下拉时下一行至少 `rowLoadRatio`（站点当前 0.5）进入视口才从已渲染前缀逐行补载；拖到未渲染区域只补视口内的行；未渲染行留在隐藏池，不请求图片
+- 滚动/resize 监听 + rAF 节流：正常下拉时下一行至少 `rowLoadRatio`（缺省 0.75）进入视口才从已渲染前缀逐行补载；拖到未渲染区域只补视口内的行；未渲染行留在隐藏池，不请求图片
 - 所有补行都进入串行渲染队列：一次只建立一行（移入卡片、赋 src、排淡入），下一行在上一行最后一张开始淡入时建立（无额外行间停顿，与改造前每张 60ms 连续接续的节奏一致）；刷新恢复滚动位置时只揭示当前视口内的行并逐行建立
 - 已渲染行保留（不回收）；滚回不闪
 - `baseof.html` 同步 inline script：解析阶段即标记全部作品 `is-hidden`，阻止浏览器在 JS 接管前按原始尺寸撑高页面；`initMasonry` 按可见窗口揭示；bundle 失败时 4s 看门狗拆掉行容器、放出全部卡片
@@ -131,13 +106,13 @@
 
 ## 响应式断点
 
-| 断点 | 瀑布流行基准 | 导航 |
+| 断点 | 瀑布流每行張數 | 导航 |
 |---|---|---|
-| ≤500px | 每行 1–2 张（3:2 横构图独占 / 正方形仅与竖构图同行 / 竖构图同行） | 汉堡菜单 |
-| 501–768px | 每行 2 张（3:2 基准） | 汉堡菜单 |
-| 769–1000px | 每行 3 张（3:2 基准） | 水平菜单 |
-| >1000px | 每行 4 张（3:2 基准） | 水平菜单 |
+| ≤500px | 1 欄 | 汉堡菜单 |
+| 501–768px | 2 欄 | 汉堡菜单 |
+| 769–1000px | 3 欄 | 水平菜单 |
+| >1000px | 3 欄 | 水平菜单 |
 
-- 档位命名与滞回：`--layout-tier` 取 xs（≤500）/ sm（501–768）/ md（769–1000）/ lg（>1000）；升档需越过 520/788/1020（CSS `--layout-tier-exit`），降档按 500/768/1000（`--layout-tier`）；JS 只读变量并映射为数值等级比较；CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、CSS 查询与出口 +20px 滞回
-- 间距全断点统一 0.5em；≤768px 容器 padding 缩小为 1em
+- 档位命名与滞回：`--layout-tier` 取 xs（≤500）/ sm（501–768）/ md（769–1000）/ lg（>1000）；升档需越过 521/789/1021（CSS `--layout-tier-exit`），降档按 501/769/1001（`--layout-tier`）；JS 只读变量并映射为数值等级比较；CI 由 `tools/style-lint/check_breakpoints.py` 校验 JS 常量、CSS 查询与出口 +20px 滞回
+- 间距全断点统一 `--grid-gap`（流体）；≤768px 容器 padding 缩小为 1em；桌面上层导航字号 `--size-base`、下拉二級 `--size-sm`（窄屏主導航 `--size-base`、二級 `--size-sm`），確保主導航大於二級
 

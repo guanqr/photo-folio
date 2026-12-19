@@ -31,10 +31,9 @@ function createState() {
         cardBorderV: 0,
         border2: 0,
         borderV: 0,
+        captionH: null,
         gap: 0,
         tier: null,
-        minRowH: 0,
-        planMinRatio: 0,
         lastW: 0,
         // 渲染 / 渐进加载
         shownItems: [],

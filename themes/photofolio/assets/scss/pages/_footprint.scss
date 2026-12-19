@@ -25,11 +25,13 @@
 /* 地图框：边框 + 圆角约束为一个长方形区域；
    svg 保持默认 overflow:hidden（内容裁剪到 viewBox，视图外的世界几何不外溢） */
 .footprint-map {
-    @extend %card-surface;
     position: relative;
     width: 100%;
     aspect-ratio: 5 / 3; /* JS 构建后内联覆盖为实际视图比；兜底防 CLS */
-    border-radius: var(--radius-md); /* 大图卡档 8px：地图框按图片容器口径、非卡片档（2026-11-26） */
+    background: var(--color-bg-card);
+    border: 0.0625em solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
     transition: background-color var(--transition-standard), border-color var(--transition-standard);
 
     svg {
@@ -167,7 +169,6 @@
 
 /* 弹层：地名 / 张数 / 年份跨度 */
 .footprint-tooltip {
-    @extend %card-surface;
     position: absolute;
     left: 0;
     top: 0;
@@ -177,8 +178,10 @@
     align-items: center;
     gap: var(--space-2xs);
     padding: var(--space-xs) var(--space-base);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-pop);
+    background: var(--color-bg-card);
+    border: 0.0625em solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
     pointer-events: none;
     white-space: nowrap;
     opacity: 0;
@@ -188,7 +191,8 @@
 
     strong {
         font-size: var(--size-sm);
-        font-weight: 600;
+        font-weight: 400;
+        letter-spacing: var(--tracking-11);
         color: var(--color-text);
         transition: color var(--transition-standard);
     }

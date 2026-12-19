@@ -1,24 +1,30 @@
 @use "../base/base" as *;
 
-/* ===== 筛选栏（全部作品页）：胶囊按钮组，参考站同款横向滚动 + 渐隐遮罩 ===== */
+/* ===== 篩選欄（全部作品頁）：左對齊雜誌索引（2026-12-19）=====
+   各維度各佔一列左對齊，去掉所有髮絲橫線與行分隔——
+   等寬小字維度標籤 + 襯線選項，激活項改朱砂文字與圓點標記（不畫下劃線）；
+   單維度內保留橫向滾動與邊緣漸隱遮罩（JS 寫入 --filter-fade-l/-r） */
 .archive-filters {
     display: flex;
     flex-direction: column;
-    gap: var(--space-base);
-    margin-bottom: var(--space-xl);
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-2xl);
 
     .filter-group {
         display: flex;
-        align-items: center;
-        gap: var(--space-base);
-        min-width: 0; /* 允许内部横向滚动 */
+        align-items: baseline;
+        gap: var(--space-sm);
+        width: 100%;
+        min-width: 0;
     }
 
     .filter-label {
         flex: none;
-        font-family: var(--font-meta);
-        font-size: var(--size-base);
-        text-transform: uppercase;
+        min-width: 4.4em; /* style-lint-ignore：維度標籤列對齊寬度 */
+        font-family: var(--font-mono);
+        font-size: var(--size-xs);
+        letter-spacing: var(--tracking-15);
         color: var(--color-text-muted);
         white-space: nowrap;
         transition: color var(--transition-standard);
@@ -26,12 +32,12 @@
 
     .filter-options {
         display: flex;
-        align-items: center;
-        gap: var(--space-xs);
+        align-items: baseline;
+        flex: 1 1 auto;
+        gap: var(--space-base);
+        min-width: 0;
         overflow-x: auto;
-        padding-bottom: 0.125em; /* 补偿隐藏滚动条高度（2px 发丝级特例，style-lint-ignore） */
-        /* 左右渐隐遮罩：--filter-fade-l/-r 是渐变两端 alpha（1 = 无渐隐、
-           0 = 满格），由 archive-filter.js 按已滚动距离 / 右侧剩余距离连续写入 */
+        padding-bottom: 0.125em; /* 補償隱藏滾動條高度（2px 髮絲級特例，style-lint-ignore） */
         mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
         -webkit-mask-image: linear-gradient(to right, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-l, 1)) 0%, var(--color-black) 18%, var(--color-black) 82%, hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--filter-fade-r, 1)) 100%);
         scrollbar-width: none;
@@ -39,31 +45,47 @@
         &::-webkit-scrollbar { display: none; }
 
         button {
-            @extend %chip-ghost;
             flex: none;
-            font-family: var(--font-meta);
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: var(--space-2xs) 0 var(--space-2xs) var(--space-sm);
+            font-family: var(--font-heading);
             font-size: var(--size-sm);
-            letter-spacing: 0.1em;
-            padding: var(--space-2xs) var(--space-base);
+            font-weight: 400;
+            letter-spacing: var(--tracking-4);
+            color: var(--color-text-secondary);
             cursor: pointer;
-            /* 覆盖基类过渡：hover 三属性统一走 --transition-standard（匀速渐变——
-               cubic-bezier 前快后慢、颜色在前段就跳到位，变化阶段观感突兀） */
-            transition: border-color var(--transition-standard), color var(--transition-standard), background-color var(--transition-standard);
+            white-space: nowrap;
+            transition: color var(--transition-standard);
+
+            &::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 50%;
+                width: 0.3em; /* style-lint-ignore：激活項圓點標記 */
+                height: 0.3em; /* style-lint-ignore：激活項圓點標記 */
+                border-radius: 50%;
+                background: var(--color-accent);
+                opacity: 0;
+                transform: translateY(-50%) scale(0.4);
+                transition: opacity var(--transition-micro), transform var(--transition-micro);
+            }
 
             &:hover {
-                color: var(--color-text);
+                color: var(--color-accent);
             }
 
             &.is-active {
-                @extend %chip-active;
-                font-weight: 600; /* 选中态字重加粗（与未选中区分） */
+                color: var(--color-accent);
 
-                &:hover {
-                    /* 激活态 hover 不改变外观（历史行为：hover 只对未激活胶囊生效）——
-                       %chip-active 经 @extend 提升到源前部、同特异性下 hover 规则会反超，
-                       须显式组合选择器钉住 */
-                    border-color: var(--color-accent);
-                    color: var(--color-bg-card);
+                &::before {
+                    opacity: 1;
+                    transform: translateY(-50%) scale(1);
                 }
             }
         }

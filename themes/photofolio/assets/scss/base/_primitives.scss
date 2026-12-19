@@ -13,21 +13,6 @@
     border-radius: var(--radius-round);
 }
 
-/* 卡片表面基类：卡片底色 + 细边框（圆角档/阴影/悬停由使用方按需声明） */
-%card-surface {
-    background: var(--color-bg-card);
-    border: 0.0625em solid var(--color-border);
-}
-
-/* 卡片悬停抬升：上移 + 阴影（抬升量与阴影 token 由使用方传入）。
-   边框高亮不再在此改 border-color：统一由 card-glow 以背景层绘制
-   （透明边框 + 光晕），否则高特异性 hover 规则会盖掉透明边框、
-   令部分卡片只剩整圈强调色、与照片卡亮度不一致（2026-11-14） */
-@mixin card-hover($lift, $shadow) {
-    transform: translateY($lift);
-    box-shadow: $shadow;
-}
-
 /* 幽灵胶囊基类：透明底 + 边框/文字基色；hover 强调描边（文字色由使用方覆盖） */
 %chip-ghost {
     @extend %chip;
@@ -41,21 +26,12 @@
     }
 }
 
-/* 胶囊激活态：强调色填充 + 卡片色文字 */
-%chip-active {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-bg-card);
-}
-
-/* 滚动入场基类：初始隐藏并下移，揭示时淡入归位（masonry-item / collection-card 共用） */
+/* 滾動入場基類：只保留透明度淡入（畫冊方向取消位移，觀感靜態） */
 %reveal-entry {
     opacity: 0;
-    transform: translateY(1.5em);
 
     &.is-revealed {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
@@ -85,6 +61,7 @@
     font-family: var(--font-heading);
     @include amstelvar-title;
     font-weight: 600;
+    letter-spacing: var(--tracking-4);
     color: var(--color-text);
     transition: color var(--transition-standard);
 }
@@ -97,7 +74,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    margin-top: var(--space-base);
+    margin-top: var(--space-xl);
     padding: var(--space-2xs) 0;
     max-height: 2em; /* 略高于自然高度（一行 --size-sm + 0.5em 边距） */
     overflow: hidden;

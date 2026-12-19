@@ -1,4 +1,4 @@
-﻿/* 共享占位符与 mixin（%chip / %card-surface / 灯箱详情区 mixin 等）抽到 primitives：
+﻿/* 共享占位符与 mixin（%chip / 灯箱详情区 mixin 等）抽到 primitives：
    灯箱样式表单独打包后两个入口共用同一份定义，不重复输出 CSS（2026-11-15） */
 @forward "primitives";
 @use "tokens-color" as color;
@@ -29,8 +29,8 @@ html {
     /* 根字号由 [params.typography].baseFontSize 注入；此前只写变量无消费者，
        配置改动不生效。默认 16px 与此前浏览器默认一致（2026-10-31） */
     font-size: var(--base-font-size, 16px);
-    /* 默认暗色主题：UA 原生件（滚动条/表单控件/取色器）同步暗色观感 */
-    color-scheme: dark;
+    /* 默認展覽畫冊紙面主題：UA 原生件同步亮色觀感 */
+    color-scheme: light;
     /* 根级横向裁剪（2026-10-18 诊断）：瀑布流/轮播在宽窄切换、快速来回切换的
        重排间隙会短暂横向溢出——浏览器（Chrome 模拟器与真机同款行为）据此启用
        适配缩放且不回退，页面「放大」直到人工缩小。用 overflow-x: clip 而非
@@ -150,7 +150,8 @@ html.theme-switching *::after {
    animation: spin 声明，最终落到初始值 0s/1 次（转圈静止）；
    必须显式重声明完整动画（spin 关键帧为文档级、跨文件可用） */
 .lightbox-img-loading,
-.footprint-map-loading {
+.footprint-map-loading,
+.comments-spinner {
     animation: spin 0.8s linear infinite !important;
 }
 
@@ -168,15 +169,13 @@ html.theme-switching *::after {
     opacity: 0;
 }
 
-/* ===== Light Mode (明亮模式) ===== */
+/* ===== 展覽畫冊紙面（默認）/ 暖墨夜讀 ===== */
 [data-theme="light"] {
     @include color.light-theme-tokens;
 }
 
-@media (prefers-color-scheme: light) {
-    :root:not([data-theme]) {
-        @include color.light-theme-tokens;
-    }
+[data-theme="dark"] {
+    @include color.dark-theme-tokens;
 }
 img { max-width: 100%; height: auto; display: block; }
 

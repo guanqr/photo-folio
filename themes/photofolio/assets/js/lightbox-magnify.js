@@ -9,9 +9,6 @@
  *   滚轮锚定光标、双指锚定中点，倍率 1×–4×；放大后鼠标/单指拖动平移，
  *   平移范围钳制在图片不露出空白。窄屏（≤1000px）滚轮缩放仅在详情抽屉
  *   完全收起（图片最大）时启用，未收起时滚轮只驱动抽屉（见 canStartWheelZoom）
- * - 辉光层是独立元素：进入缩放时记录其静止内联状态，施加同一平移 +
- *   「2× 半分辨率补偿 × 当前倍率」缩放，进出过渡与主图同步，辉光始终环绕
- *   主图；退出/复位时还原
  * - 进入/退出用 transform 过渡（0.35s 标准缓出，超时兜底防 transitionend
  *   缺失）；减弱动态直切
  * - 缩放期间禁止切图（由 lightbox.js 在箭头/键盘/滑动/自动播放入口守卫）；
@@ -19,7 +16,6 @@
  *   首开 reset 摘除
  */
 import { FLIP_TRANSITION, scheduleFlipFinish, resetFlipFinish, clearFlipInline } from './flip.js';
-import { GLOW_ZOOM_TRANSITION } from './lightbox-glow.js';
 import { prefersReducedMotion } from './utils.js';
 
 const MIN_SCALE = 1;
@@ -52,9 +48,6 @@ export function initLightboxMagnify({
     const pointers = new Map(); // pointerId -> { x, y, downX, downY, type, onImage }
     let pinch = null;
     let pan = null;
-    // 辉光层（独立元素、不随主图 transform）：进入缩放时记录静止内联状态，
-    // 施加同一缩放变换（自身 2× 半分辨率补偿 × 当前倍率）保持环绕主图
-    let glowRecords = [];
     // 主图点击/双击：最近一次指针类型（触摸合成的 click 不重复触发）、
     // 鼠标拖动后的 click 抑制窗口、触摸双击配对
     let lastPointerType = '';
@@ -112,73 +105,10 @@ export function initLightboxMagnify({
         panY = Math.max(-maxY, Math.min(maxY, panY));
     };
 
-    // 半分辨率补偿系数与 CSS 同源（--glow-scale，见 _lightbox-image.scss）：
-    // collectGlows 时读取一次，缩放态的内联 transform 不再硬编码 2×
-    let glowScale = 2;
-
-    const glowTarget = (m) => {
-        const tx = (m.viewCX - m.baseCX) + panX;
-        const ty = (m.viewCY - m.baseCY) + panY;
-        return `translate(${tx}px, ${ty}px) scale(${glowScale * scale})`;
-    };
-
-    const collectGlows = () => {
-        const raw = getComputedStyle(lightbox).getPropertyValue('--glow-scale');
-        const n = parseFloat(raw);
-        glowScale = Number.isFinite(n) && n > 0 ? n : 2;
-        glowRecords = [...area.querySelectorAll('.lightbox-img-glow')].map((el) => ({
-            el,
-            transform: el.style.transform,
-            transition: el.style.transition
-        }));
-    };
-
-    // 连续缩放/平移：辉光层即时跟随（其内联过渡为 opacity，不动 transform）。
-    // 与上次写入相同即跳过——平移被钳制在边缘时逐帧重复写同一个大倍率
-    // 变换会让大半径模糊层反复栅格化（2026-11-10 审查 #7）
-    const applyGlows = (m) => {
-        if (!glowRecords.length) return;
-        const target = glowTarget(m);
-        glowRecords.forEach(({ el, transition }) => {
-            if (el.style.transition !== transition) el.style.transition = transition;
-            if (el.style.transform !== target) el.style.transform = target;
-        });
-    };
-
-    const animateGlowsToZoom = (m) => {
-        if (!glowRecords.length) return;
-        const target = glowTarget(m);
-        glowRecords.forEach(({ el }) => {
-            el.style.transition = GLOW_ZOOM_TRANSITION;
-            el.style.transform = target;
-        });
-    };
-
-    const restoreGlowTransitions = () => {
-        glowRecords.forEach(({ el, transition }) => { el.style.transition = transition; });
-    };
-
-    // 退出：辉光层与主图同时过渡回各自的静止内联状态
-    const animateGlowsBack = () => {
-        glowRecords.forEach(({ el, transform }) => {
-            el.style.transition = GLOW_ZOOM_TRANSITION;
-            el.style.transform = transform;
-        });
-    };
-
-    const restoreGlows = () => {
-        glowRecords.forEach(({ el, transform, transition }) => {
-            el.style.transition = transition;
-            el.style.transform = transform;
-        });
-        glowRecords = [];
-    };
-
     const applyWith = (m) => {
         clampPan(m);
         img.style.transformOrigin = '50% 50%';
         img.style.transform = transformString(m);
-        applyGlows(m);
     };
 
     const apply = () => {
@@ -241,7 +171,6 @@ export function initLightboxMagnify({
     };
 
     const finishExit = () => {
-        restoreGlows();
         lastTap = null;
         active = false;
         lightbox.classList.remove('is-zoomed');
@@ -275,7 +204,6 @@ export function initLightboxMagnify({
         if (cancelSwipe) cancelSwipe();
         lastTap = null;
         updateButton();
-        collectGlows();
         // 面板/缩略图条/箭头被隐藏：焦点若在其中，移到仍可见的放大镜按钮
         const hiddenRoots = [
             lightbox.querySelector('.lightbox-panel'),
@@ -309,9 +237,7 @@ export function initLightboxMagnify({
             const m = metrics();
             scale = targetScale;
             anchorPan(m, targetScale);
-            animateGlowsToZoom(m);
             animateTo(transformString(m), () => {
-                restoreGlowTransitions();
                 // 进入动画期间视口/布局变化：收尾后用新 metrics 补一次居中（#31）
                 if (layoutChanged && active) {
                     layoutChanged = false;
@@ -347,11 +273,10 @@ export function initLightboxMagnify({
             finishExit();
             return;
         }
-        // 目标为无 transform 的原始布局位；辉光层同步过渡回静止状态
+        // 目标为无 transform 的原始布局位
         scale = 1;
         panX = m.baseCX - m.viewCX;
         panY = m.baseCY - m.viewCY;
-        animateGlowsBack();
         animateTo(transformString(m), finishExit);
     }
 
@@ -367,7 +292,6 @@ export function initLightboxMagnify({
         if (!active) return; // 未缩放：不触碰切图滑动的内联 transform
         cancelAnim();
         cancelApply();
-        restoreGlows();
         metricsCache = null;
         layoutChanged = false;
         active = false;
@@ -387,7 +311,6 @@ export function initLightboxMagnify({
     const reset = () => {
         cancelAnim();
         cancelApply();
-        restoreGlows();
         metricsCache = null;
         layoutChanged = false;
         active = false;

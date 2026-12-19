@@ -7,8 +7,6 @@
  *   （slideStyle 双相提交，见其注释）；首开走 revealMain 揭示路径
  * - 主图展示源（窄屏降档/断点升级/AVIF 兜底回退）在 lightbox-display-src
  *   模块：本模块只按赋值时断点调用 display.displaySrc/setMainSrc/refresh
- * - 辉光 activeGlow 编排（哪层随主图滑动/揭示、何时淡入）在本模块——
- *   层创建/就绪门控/淡入/剪枝仍在 lightbox-glow 模块
  * - 作品收集与邻居预载在 lightbox-collection 模块（无状态工具 + 预载缓存）；
  *   面板渲染 renderPanel 与分析数据预取 prefetchAnalysis 由调用方注入；
  *   照片切换与主图加载就绪经 onPhotoOpen/onPhotoReady 钩子交给调用方
@@ -28,7 +26,7 @@ export function initLightboxSwitch({
     btnPrev, btnNext, revealSynced, narrowLightbox,
     collection, renderPanel, prefetchAnalysis,
     onPhotoOpen, onPhotoReady,
-    glow, backdrop, swipe, drawer,
+    backdrop, swipe, drawer,
     closeBtn, pageRoots,
     onSwitchStart, onClose, onCloseStart
 }) {
@@ -52,36 +50,17 @@ export function initLightboxSwitch({
     // 本模块只按赋值时断点调用 display.displaySrc/setMainSrc/refresh
     //（2026-12-07 拆出）
 
-    // 滑动动画同时作用于主图与当前辉光层：辉光随主图一起移动与淡入淡出。
-    // 主图位移百分比按**自身盒宽**解析（object-fit: contain 的照片盒，竖构图时
-    // 窄于网格单元）——辉光按像素对齐主图实际位移（百分比补偿只对单元宽度
-    // 有效，竖构图下辉光会先于主图移出）
+    // 滑动动画：主图位移百分比按自身盒宽解析（object-fit: contain）；
+    // 显式起点（fromPx）用于滑动提交的双相提交，先无过渡落位并强制回流
     const slideStyle = (pct, opacity, transition, fromPx) => {
         if (fromPx !== undefined) {
-            // 滑动提交的显式起点（双相提交）：先无过渡把主图与辉光落位到拖动
-            // 位置并强制提交为过渡起点——依赖「reset 与写入之间无布局读取」
-            // 不可靠：下方 offsetWidth 的强制回流会把辉光的起点钉在 reset 后的
-            // 归位值（中心）、与主图错位——Android 真机滑动切图辉光不同步的根因
             lightboxImg.style.transition = 'none';
             lightboxImg.style.transform = `translateX(${fromPx}px)`;
-            if (activeGlow) {
-                activeGlow.style.transition = 'none';
-                activeGlow.style.transform = `translateX(${fromPx}px) scale(2)`;
-            }
             void lightboxImg.offsetWidth; // 强制回流：提交起点
         }
-        const transform = `translateX(${pct}%)`;
-        lightboxImg.style.transform = transform;
+        lightboxImg.style.transform = `translateX(${pct}%)`;
         lightboxImg.style.opacity = opacity;
         if (transition !== undefined) lightboxImg.style.transition = transition;
-        if (activeGlow) {
-            const mainW = lightboxImg.offsetWidth; // 主图盒宽（照片渲染盒）
-            // scale(2) 必须并入 transform 内联（独立 scale 属性会把 transform
-            // 的位移也放大 2 倍——辉光滑出速度翻倍、与主图拖尾错位）
-            activeGlow.style.transform = `translateX(${(pct / 100) * mainW}px) scale(2)`;
-            activeGlow.style.opacity = opacity;
-            if (transition !== undefined) activeGlow.style.transition = transition;
-        }
     };
 
     // 灯箱异步生命周期：switch 切图 load/error、slide-out/slide-in 过渡收尾、
@@ -115,29 +94,10 @@ export function initLightboxSwitch({
             ? currentPhotos[currentIndex] : null)
     });
 
-    let mainSlideStarted = false; // 主图是否已开始滑入/揭示（辉光不得先于主图淡入）
     const slideTransition = reducedMotion ? 'none' : 'transform var(--transition-standard), opacity var(--transition-standard)';
     // 滑入/滑出收尾兜底：--transition-standard 为 0.3s，+100ms 余量。过渡被取消
     // 或全局压制时 transitionend 不派发，超时按完成收尾（2026-11-09）
     const SLIDE_FALLBACK_MS = 400;
-
-    // iOS 上跳过辉光层（对齐参考站做法）：iOS Safari 对带 filter 的 img 换源/
-    // 合成有一系列缺陷（闪帧、错位），逐案修补成本高且不稳定——照片无光晕
-    // 直接显示，其余平台保持四边辉光。检测覆盖 iPadOS 的桌面 UA 伪装
-    // （MacIntel + 触屏）
-    const iOSGlowDisabled = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-    // 辉光层（层栈/就绪门控/淡入/剪枝见 lightbox-glow.js）：
-    // activeGlow 编排（哪层随主图滑动/揭示、何时淡入）在本模块切换管线
-    let activeGlow = null;
-    const fadeGlowIn = (el) => glow.fadeIn(el);
-    const spawnGlow = (src) => glow.spawn(lightboxImgArea, lightboxImg, src,
-        (el) => el === activeGlow && mainSlideStarted && !switching);
-    const closeGlow = () => {
-        glow.clear();
-        activeGlow = null;
-    };
 
     // 首开缩放浮现动画（独立模块见 lightbox-open-zoom.js）：主图从缩略图视口矩形
     // FLIP 放大到居中布局位——start/cancel 由 open/close 编排
@@ -196,28 +156,12 @@ export function initLightboxSwitch({
         // 黑）——缩略图请求不再与主图加载竞争，也不会先于主图显示下一张
         backdrop.switchTo(p.thumb || p.src);
         hideImgLoading();
-        mainSlideStarted = true;
         // 主图滑入归位并淡入
         lightboxImg.style.transition = slideTransition;
         lightboxImg.style.transform = 'translateX(0)';
         lightboxImg.style.opacity = '1';
-        // 辉光位置立即归位（不参与滑入移动——自己滑入会晚于主图到达中间），
-        // 滑入期间保持隐藏、滑入完成后才淡入（见 slideInDone）——防止辉光在
-        // 落点先于主图显现的残影拖尾，也不得先于主图独自淡入（悬浮模糊残影）；
-        // reduced-motion 无滑入过渡（transitionend 不触发），就绪即淡入
-        if (activeGlow) {
-            activeGlow.style.transition = 'none';
-            activeGlow.style.transform = 'scale(2)'; // 归位（scale 并入 transform，见 slideStyle）
-            if (reducedMotion && glow.isReady(activeGlow)) {
-                fadeGlowIn(activeGlow);
-                glow.schedulePrune();
-            } else {
-                activeGlow.style.opacity = '0';
-            }
-        }
         if (reducedMotion) {
-            // 减弱动态：无滑入过渡（transitionend 不触发）——直接收尾，
-            // 辉光淡入由上方 reduced 分支的 fadeGlowIn 处理
+            // 减弱动态：无滑入过渡（transitionend 不触发）——直接收尾
             switching = false;
             lightboxImg.style.transform = '';
             lightboxImg.style.transition = '';
@@ -229,13 +173,6 @@ export function initLightboxSwitch({
             lifecycle.clear(GROUP.slideIn);
             switching = false;
             if (lightboxImgArea) lightboxImgArea.style.overflow = ''; // 恢复裁剪（见 open 的 isSwitch 分支）
-            // 主图滑入完成：辉光就绪则淡入（就绪晚到的由 attachGlowReady 补淡）
-            if (activeGlow && glow.isReady(activeGlow)) {
-                fadeGlowIn(activeGlow);
-                glow.schedulePrune();
-            }
-            // 只收尾主图（保留内联 opacity=1，CSS 基础值为 0）：辉光的透明度
-            // 由就绪门控独立管理，此处不触碰——避免覆盖未就绪的隐藏态
             lightboxImg.style.transform = '';
             lightboxImg.style.transition = '';
             lightboxImg.style.opacity = '1';
@@ -257,11 +194,6 @@ export function initLightboxSwitch({
         // 新图未缓存时浏览器在 src 加载期间仍显示旧图——隐藏图片并转圈，
         // 加载完成后再滑入（与瀑布流加载指示器同款）
 
-        // 切换开始即复位主图揭示标志：滑出期间辉光就绪只登记、不得淡入——
-        // 否则缓存命中的新辉光会在旧图滑出途中就地显现（switching 要等
-        // 滑出结束才置位、mainSlideStarted 残留上一次的 true，门控会被穿过），
-        // 尾部叠出双影
-        mainSlideStarted = false;
         // 收起补偿若在途（收起 0.4s 窗口内切图），立即摘除——其锚点是旧照片
         // 的 preClickTop/wrapH0，继续运行会把新照片的标题/面板拉到旧位移
         onSwitchStart();
@@ -287,16 +219,7 @@ export function initLightboxSwitch({
         // 背景不在此切换：等旧主图滑出后按新主图就绪状态决定（见 swapIn 与
         // startSlideIn）——主图未就绪时背景先淡到黑，不先显示下一张
 
-        // 新建辉光层（在滑出开始即创建：0 态在 0.3s 滑出期间提交、解码
-        // 提前开始；旧辉光层已随滑出淡出，新层就绪后随主图淡入、旧层剪枝；
-        // iOS 跳过辉光——见 iOSGlowDisabled）
-        if (lightboxImgArea && !iOSGlowDisabled) {
-            activeGlow = spawnGlow(p.thumb || p.src);
-        }
-
-        // 换内容（滑出完成）：新图在进入侧待命（辉光层经 slideStyle 同步
-        // 就位入口侧；mainSlideStarted 已在切换开始复位，辉光淡入由
-        // startSlideIn 门控）
+        // 换内容（滑出完成）：新图在进入侧待命
         const swapIn = () => {
             switching = true; // 滑入期间 onLoad 不强制透明度
             slideStyle(dir * 12, '0', 'none');
@@ -358,13 +281,6 @@ export function initLightboxSwitch({
     // 首开分支（open 的非切换路径）：缩放浮现（openZoomFrom）或普通首开
     function startFirstOpen(p, src, openZoomFrom) {
         lightboxImg.style.opacity = '0';
-        closeGlow(); // 清空残留辉光层（关闭灯箱时通常已清空，兜底）
-        mainSlideStarted = false; // 首开复位：辉光不得先于主图揭示淡入
-        // 新建当前辉光层（隐藏）：主图就绪后随其淡入（见 revealMain）；
-        // iOS 跳过辉光——见 iOSGlowDisabled
-        if (lightboxImgArea && !iOSGlowDisabled) {
-            activeGlow = spawnGlow(p.thumb || p.src);
-        }
         renderPanel(p);
         // 在灯箱激活前重置抽屉为收起态：避免旧展开状态先显示一帧导致图片大小反弹
         drawer.reset();
@@ -417,7 +333,7 @@ export function initLightboxSwitch({
             openZoom.start(openZoomFrom, () => {
                 openZoomPending = false;
                 lightbox.style.transition = ''; // 恢复容器淡入淡出（关闭保留淡出）
-                revealMain(); // 面板文字与辉光随缩放完成淡入
+                revealMain(); // 面板文字随缩放完成淡入
                 display.refresh(); // 缩放期间视口跨过窄屏断点的补升级
             }, maxW, maxH);
             // 全尺寸预载自点击瞬间启动（与旧流程同窗）：带宽不再被推迟到
@@ -592,7 +508,6 @@ export function initLightboxSwitch({
         hideImgLoading();
         switching = false; // 转圈期关闭：残留的 switching 会阻塞下次首开的透明度恢复
         backdrop.clear(); // 移除所有背景层（下次首开重建，不残留旧作品背景）
-        closeGlow(); // 移除所有辉光层（下次首开重建，不残留旧作品辉光）
         swipe.reset(); // 作废在途滑动手势与内联样式残留
         if (!keepUrl) collection.syncPhotoUrl('', true); // 关闭 replace 移除 ?p=（保留筛选参数）：历史回到打开前的页面状态，不残留过期照片 URL
         if (collapseRect) {
@@ -655,19 +570,8 @@ export function initLightboxSwitch({
         });
     }
 
-    // 主图揭示（首开就绪/失败路径共用）：辉光随主图一起淡入——已就绪立即淡入，
-    // 未就绪保持隐藏、就绪后由 attachGlowReady 的监听淡入（不先于主图）
+    // 主图揭示（首开就绪/失败路径共用）：面板文字随主图淡入
     function revealMain() {
-        mainSlideStarted = true;
-        if (activeGlow) {
-            if (glow.isReady(activeGlow)) {
-                fadeGlowIn(activeGlow);
-                glow.schedulePrune();
-            } else {
-                activeGlow.style.transition = 'none';
-                activeGlow.style.opacity = '0';
-            }
-        }
         revealOverlayText();
     }
 
@@ -690,7 +594,6 @@ export function initLightboxSwitch({
         open, close, prev, next, openByImg, openAt,
         // 主图缩放进入守卫：切图/缩放浮现/主图未就绪时不允许放大
         isBusy: () => switching || openZoomPending || !photoReady,
-        getActiveGlow: () => activeGlow,
         current: () => (currentIndex >= 0 && currentIndex < currentPhotos.length)
             ? currentPhotos[currentIndex] : null
     };

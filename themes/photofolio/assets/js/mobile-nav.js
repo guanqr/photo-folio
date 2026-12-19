@@ -50,10 +50,8 @@ export function initMobileNav() {
             nav.style.transition = '';
         }
 
-        // 页面未滚动（导航栏透明）时，面板从透明渐变到不透明；
-        // 页面已滚动（导航栏本来就不透明）时，面板直接以不透明打开，不做背景渐变
+        // 页面未滚动时面板从透明渐变到不透明；已滚动时直接以实底打开，不做背景渐变
         const scrolled = window.scrollY > 10;
-        nav.classList.toggle('nav-solid', scrolled);
 
         // 仅在用户主动切换时启用过渡，断点跨越不触发
         nav.style.transition = scrolled ? TRANSITION_STYLE_NO_BG : TRANSITION_STYLE;

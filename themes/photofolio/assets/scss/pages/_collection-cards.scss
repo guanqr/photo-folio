@@ -4,22 +4,40 @@
    body 为 flex 纵向布局、边距不折叠——间距只设单侧（margin-top），
    避免相邻区块的上下边距叠加出大空隙 */
 .home-section {
-    /* 顶部间距 = 页脚 margin-top（2em）+ 底部留白（1.5em），与页面底端节奏一致 */
-    margin-top: calc(var(--space-2xl) + var(--space-xl));
-    padding-bottom: var(--space-footer-gap); /* φ × --space-2xl + 页脚 margin-top --space-2xl = 页尾 φ² × --space-2xl */
+    /* 區塊間距只由下一個區塊標題的上留白（φ × --space-2xl）承擔，避免上一區塊 padding-bottom 與標題上留白疊加；僅最後一個區塊保留頁尾 φ² 節奏 */
+    margin-top: 0;
+    padding-bottom: 0;
+    /* 首頁標題錨點平滑滾動預留固定導航高度 */
+    scroll-margin-top: var(--header-height);
+
+    &:last-child {
+        padding-bottom: var(--space-footer-gap);
+    }
 }
 
-/* 区块标题行：标题在左、「查看全部」胶囊在右；上下留白一致（各 1.25em，2026-11-26
-   由标题自身的 margin 上移到行容器，标题与按钮共享同一行基线区的外边距） */
-.home-section-head,
-.related-cards-head {
+/* 区块标题行：標題在左，右側等寬大寫英文索引靠右邊緣；「查看全部」移到卡片下方 */
+.home-section-head {
     display: flex;
-    /* 基线对齐：flex-end 对齐的是盒子底边，标题 --size-4xl 与链接 --size-sm 的行间留白
-       不同，盒底齐平反而文字错位；baseline 让两侧文字底部落在同一线（2026-11-26） */
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-base);
-    margin: var(--space-lg) 0;
+    /* 黃金比節奏：上留白 = 下留白（--space-2xl）× φ（上寬下窄）；
+       標題行上方加細橫線（參考 preview 的 section-head 頂線） */
+    margin: calc(var(--space-2xl) * var(--ratio-golden)) 0 var(--space-2xl);
+    padding-top: var(--space-sm);
+    border-top: 0.0625em solid var(--color-border);
+    transition: border-color var(--transition-standard);
+
+    /* 首頁區塊標題錨點：復用日誌正文錨點樣式（左側 hover/focus 淡入，窄屏/邊緣不足切右側） */
+    &.has-heading-anchor {
+        @include content-heading-anchors;
+    }
+}
+
+.home-section-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-xl);
 }
 
 /* 区块标题：H1 字号（外边距由 .home-section-head 统一控制） */
@@ -55,42 +73,24 @@
     }
 }
 
-/* 移动优先：≤500 单列 → 501–768 两列 → ≥769 三列（与瀑布流 sm/md 档位对齐） */
+/* 移动优先：≤500 单列 → 501–768 两列 → ≥769 三列（与瀑布流对齐）；
+   流體留白：欄距 = --grid-gap（隨視口寬由 8px 流體增至 ~27.65px），
+   行距 = --card-row-gap（窄屏下限 --space-xl 約 23px，寬屏 φ × --space-2xl
+   約 44.7px；兩列時避免文字區與下一張圖片擁擠） */
 .card-grid {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
-    gap: var(--space-base);
+    row-gap: var(--card-row-gap);
+    column-gap: var(--grid-gap);
 
-    /* 裁剪列数切换 FLIP 的瞬态 transform 溢出（2026-10-18 诊断）：collection-grid-flip 的
-       Invert 阶段把卡片经 translate/scale 摆回旧列位置，宽→窄切换时旧位置超出
-       新视口宽度，transform 视觉溢出进入 body 的 scrollable overflow——
-       浏览器据此启用适配缩放且不回退（「页面放大」的触发源之一）。用 clip
-       而非 hidden：不创建滚动容器、不参与视口传播规则。
-       裁剪只在 FLIP 动画窗口挂 is-flipping（collection-grid-flip.js 挂摘）——静态裁剪
-       会把左右两列卡片的悬停阴影在网格边界切出硬边（--shadow-pop 模糊半径
-       2em 超出网格盒，2026-10-18 修复） */
     &.is-flipping {
         overflow-x: clip;
     }
 }
 
-/* 列数 = 1/2/3/3：501–768 两列（与瀑布流 sm 档的两张/行对齐），769 起三列
-   （md 档与 lg 档同为三列）；档位由 _base.scss 的 --layout-tier 表达（JS 只读变量）。
-   JS 内联列数优先，本段保留为无 JS 降级 */
 @media (min-width: 501px) {
     .card-grid {
-        /* 两列与三列中屏区间均与瀑布流同间距（--space-xs）；三列宽屏区间
-           随容器宽度从 0.5em 流体增长到 1em。62.5em = 1000px（16px 根字号），
-           对应瀑布流 4→3 张的阈值（也是三列卡间距回到 0.5em 的起点）；
-           容器上限 74.088em，斜率 = 0.5em / 11.588em ≈ 0.04315。
-           间距本身决定卡片宽度，故以容器宽度为输入，避免与卡宽循环依赖。 */
-        --collection-gap: clamp(
-            var(--space-xs),
-            calc(var(--space-xs) + (min(100vw, var(--container-width)) - 62.5em) * 0.04315),
-            var(--space-base)
-        );
         grid-template-columns: repeat(2, 1fr);
-        gap: var(--collection-gap);
     }
 }
 
@@ -98,196 +98,17 @@
     .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* 单卡宽度纯 calc 推导：容器可用宽（上限 74.088em、左右各 1em 内边距）
-   减去当前列数的实际间距后均分；卡片的流式排版只依赖这个结果，不使用 cqi */
-.card-grid > .collection-card {
-    --collection-card-width: calc(
-        min(100vw, var(--container-width)) - 2 * var(--space-base)
-    );
-}
-
-@media (min-width: 501px) {
-    .card-grid > .collection-card {
-        --collection-card-width: calc(
-            (min(100vw, var(--container-width)) - 2 * var(--space-base) - var(--collection-gap)) / 2
-        );
-    }
-}
-
-@media (min-width: 769px) {
-    .card-grid > .collection-card {
-        --collection-card-width: calc(
-            (min(100vw, var(--container-width)) - 2 * var(--space-base) - 2 * var(--collection-gap)) / 3
-        );
-    }
-}
-
-/* 分类/系列叠字卡（2026-12-02）：首页与 /categories/、/series/ 目录页共用——封面铺满
-   卡片，标题/诗句/张数压在底部渐变上（复用照片悬停同一套 token），右侧带跳转箭头。
-   首页可见数量沿用三列区间 3 / 两列区间 4 / 单列区间 3，其余由「查看全部」入口承担；卡片仍全部
-   渲染，display:none 隐藏同时移出 Tab 序与读屏。断点与上方列数规则同源（501/769，
-   JS 侧只读 --layout-tier）。页面底部「其他分類/系列」入口小卡有独立样式 */
+/* 展覽畫冊目錄卡（2026-12-18 視覺重構）：上圖下文、無疊字、無漸變遮罩、無陰影圓角；
+   圖片下方直接排標題/編號/張數，詩句另起行，懸停僅標題轉朱砂與圖片極輕微放大 */
 .card-grid > .collection-card {
     position: relative;
-    display: block;
-    aspect-ratio: 3 / 2;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    transition:
-        transform var(--transition-lift),
-        border-color var(--transition-standard),
-        box-shadow var(--transition-standard),
-        background-color var(--transition-standard),
-        opacity var(--transition-reveal);
-
-    /* 叠字卡：封面铺满卡片，标题/张数压在底部渐变上（复用照片悬停同一套 token） */
-    .collection-media {
-        position: absolute;
-        inset: 0;
-        aspect-ratio: auto;
-
-        picture {
-            display: contents; /* 首卡 picture 不改变 img 的绝对定位/铺满布局 */
-        }
-
-        img {
-            width: 100%;
-            height: 100%;
-            aspect-ratio: auto;
-            object-fit: cover;
-        }
-    }
-
-    &:hover {
-        @include card-hover(-0.15em, var(--shadow-card));
-    }
-
-    .collection-info {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        /* 流体排版：下限 = 瀑布流悬停信息（标题/地点小字与内边距），
-           上限 = 分类卡原有宽屏设计；单卡宽度由 --collection-card-width 纯 calc
-           推导，在约 280–374px 宽卡之间线性过渡，两端由 clamp 钳制。
-           下限：title --size-sm / count --size-xs；padding space-xl/sm/xs；
-           gap space-xxs。上限：title --size-lg / count --size-sm；
-           padding space-xxl/lg/sm；gap space-xs（2026-12-07） */
-        --collection-fluid-min: calc(var(--space-base) * 17.5); /* 280px */
-        --collection-title-size: clamp(
-            var(--size-sm),
-            calc(var(--size-sm) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.06241),
-            var(--size-lg)
-        );
-        --collection-count-size: clamp(
-            var(--size-xs),
-            calc(var(--size-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.02364),
-            var(--size-sm)
-        );
-        --collection-pad-top: clamp(
-            var(--space-xl),
-            calc(var(--space-xl) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04902),
-            var(--space-2xl)
-        );
-        --collection-pad-side: clamp(
-            var(--space-sm),
-            calc(var(--space-sm) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.0766),
-            var(--space-lg)
-        );
-        --collection-pad-bottom: clamp(
-            var(--space-xs),
-            calc(var(--space-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
-            var(--space-sm)
-        );
-        --collection-row-gap: clamp(
-            var(--space-2xs),
-            calc(var(--space-2xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
-            var(--space-xs)
-        );
-        --collection-col-gap: clamp(
-            var(--space-xs),
-            calc(var(--space-xs) + (var(--collection-card-width) - var(--collection-fluid-min)) * 0.04255),
-            var(--space-sm)
-        );
-        gap: var(--collection-row-gap) var(--collection-col-gap);
-        padding: var(--collection-pad-top) var(--collection-pad-side) var(--collection-pad-bottom);
-        background: var(--photo-hover-overlay);
-    }
-
-    .collection-title {
-        grid-column: 1;
-        grid-row: 1;
-        min-width: 0; /* 允许收缩，长名称走省略号 */
-        font-family: var(--font-body);
-        font-size: var(--collection-title-size);
-        font-weight: 600;
-        line-height: var(--leading-tight);
-        color: var(--color-photo-hover-title);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .collection-count {
-        grid-column: 1;
-        grid-row: 2;
-        font-family: var(--font-meta);
-        font-size: var(--collection-count-size);
-        font-weight: 400;
-        line-height: var(--leading-tight);
-        color: var(--color-photo-hover-meta);
-    }
-
-    /* 右侧跳转箭头：跨标题/张数两行垂直居中 */
-    .collection-arrow {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        align-self: center;
-    }
-
-}
-
-/* 目录卡跳转箭头（与返回顶部/灯箱控件同款）：带尾箭头（arrow_up_right）+
-   圆形描边、无阴影；直径 --control-sm（2.5em / 40px）；各上下文只声明网格位置 */
-.collection-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--control-sm);
-    height: var(--control-sm);
-    border: 0.0625em solid var(--color-photo-hover-meta);
-    border-radius: 50%;
-    color: var(--color-photo-hover-meta);
-    transition: color var(--transition-standard), border-color var(--transition-standard);
-
-    svg {
-        display: block;
-        width: var(--icon-lg);
-        height: var(--icon-lg);
-    }
-}
-
-.collection-card:hover .collection-arrow {
-    color: var(--color-photo-hover-title);
-    border-color: var(--color-photo-hover-title);
 }
 
 /* 第 4 张卡片跨断点进出时做淡出/淡入（宽屏隐藏、中屏 2×2 恢复）：display 走
    allow-discrete 过渡——元素保持渲染、透明度过渡结束后才真正 display:none，
-   不再瞬变；@starting-style 为 display:none → block 补起始透明度。过渡声明需
-   覆盖基类全部属性（.collection-card 的同款列表 + opacity/display），改基类
-   transition 时同步这里。行数变化本身无法过渡，仍在该淡出结束时一次性完成 */
+   不再瞬变；@starting-style 为 display:none → block 补起始透明度 */
 :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) {
-    transition:
-        transform var(--transition-lift),
-        border-color var(--transition-standard),
-        box-shadow var(--transition-standard),
-        background-color var(--transition-standard),
-        opacity var(--transition-micro),
-        display var(--transition-micro) allow-discrete;
+    transition: opacity var(--transition-micro), display var(--transition-micro) allow-discrete;
 }
 
 :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(n + 4) {
@@ -328,56 +149,112 @@
     :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) { opacity: 0; }
 }
 
-/* 分类卡片：上图下文结构 */
+/* 分类卡片基础：上圖下文結構（紙面畫冊式） */
 .collection-card {
     @extend %reveal-entry;
-    @extend %card-surface;
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius-md); /* 图片大卡：8px，小于 UI 容器 12px */
-    overflow: hidden;
-    /* 隔离布局/样式；不含 paint，保留悬停阴影与上移 */
-    contain: layout style;
-    transition: transform var(--transition-lift), border-color var(--transition-standard), box-shadow var(--transition-standard), background-color var(--transition-standard), opacity var(--transition-reveal);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    transition: opacity var(--transition-reveal);
 
     &:hover {
-        @include card-hover(-0.35em, var(--shadow-pop));
+        transform: none;
+        box-shadow: none;
     }
 }
 
-/* 图片容器：固定比例，不覆盖文字 */
+/* 图片容器：自然高度，不覆盖文字；模板输出 width/height 属性预留比例 */
 .collection-media {
     position: relative;
     width: 100%;
-    aspect-ratio: 3/2;
     overflow: hidden;
+    background: transparent;
+
+    picture { display: contents; }
 
     img {
         width: 100%;
-        height: 100%;
-        object-fit: cover;
+        height: auto;
+        aspect-ratio: auto;
+        object-fit: contain;
         display: block;
-        aspect-ratio: 3 / 2; /* 与容器一致：懒加载图片的显式比例（CLS 审计） */
+        filter: saturate(0.86) contrast(0.95) brightness(1.02);
+        transition:
+            transform var(--duration-800) var(--ease-out-quint),
+            filter var(--duration-600) var(--ease-in-out),
+            opacity var(--transition-reveal-quick);
+    }
+
+    /* 懒加载封面沿用全局模糊渐显；加载前保留轻微去饱和，避免与全局 filter 冲突 */
+    img[loading="lazy"]:not(.is-loaded) {
+        filter: blur(0.625em) saturate(0.86) contrast(0.95) brightness(1.02);
     }
 }
 
-/* 底部信息区域：自然流式布局 */
+.collection-card:hover .collection-media img {
+    transform: scale(1.02);
+    filter: saturate(0.96) contrast(0.98) brightness(1.01);
+}
+
+/* 底部信息区域：標題 + 等寬編號/張數 */
 .collection-info {
-    padding: var(--space-xl);
+    padding: 0;
+    margin-top: var(--card-info-gap);
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
     flex: 1;
 }
 
+.collection-no {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-8);
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+}
+
 .collection-title {
-    @extend %section-heading;
-    font-size: var(--size-xl);
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-heading);
+    font-size: var(--card-title-size); /* 流體 16px → 19.2px；寬屏與首頁區塊標題維持 1 : φ */
+    font-weight: 600;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-text);
+    transition: color var(--transition-standard);
+}
+
+.collection-card:hover .collection-title {
+    color: var(--color-accent);
 }
 
 .collection-count {
-    font-size: var(--size-sm);
-    color: var(--color-accent);
-    font-weight: 500;
+    flex: none;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-tight);
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    font-weight: 400;
     transition: color var(--transition-standard);
+}
+
+/* 標題下詩句（畫冊目錄卡，2026-12-18） */
+.collection-poem {
+    margin-top: var(--space-xs);
+    font-family: var(--font-meta);
+    font-size: var(--size-xs);
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-8);
+    color: var(--color-text-muted);
 }

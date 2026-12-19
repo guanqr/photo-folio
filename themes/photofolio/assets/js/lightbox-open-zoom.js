@@ -97,7 +97,7 @@ export function initLightboxOpenZoom({ img, area }) {
         // 动画期间放开裁剪：overflow:hidden 为水平滑动切图而设——右侧缩略图
         // 放大的途中图片伸入面板区域会被裁掉（观感如被信息栏遮挡）；
         // 面板透明、文字此刻均隐藏，图片越过面板区域无遮挡冲突，
-        // 动画结束恢复裁剪（辉光淡入前复原，blur 溢出不闪变）
+        // 动画结束恢复裁剪
         area.style.overflow = 'visible';
 
         // 布局盒显式锁定为目标矩形：主图 src 为缩略图时其自然尺寸（800×534）
@@ -126,7 +126,7 @@ export function initLightboxOpenZoom({ img, area }) {
             // width/height 锁保留：换源期间盒仍为 contain 拟合目标（见 start 注释），
             // 全尺寸元数据就绪后由调用方摘除
             area.style.transition = ''; // 恢复图片区过渡（抽屉展开的 padding 动画照常）
-            area.style.overflow = '';   // 恢复裁剪（辉光淡入前复原，见 start 注释）
+            area.style.overflow = '';   // 恢复裁剪（见 start 注释）
             onDone();
         });
     };

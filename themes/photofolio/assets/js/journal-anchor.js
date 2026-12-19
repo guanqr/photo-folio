@@ -8,16 +8,27 @@ import { prefersReducedMotion } from './utils.js';
 
 // 锚点左缘与导航左侧边缘齐平时切到右侧；按实际几何测量，不依赖固定视口阈值。
 export function syncJournalAnchorSide() {
-    const content = document.querySelector('.journal-content');
     const logo = document.querySelector('.site-logo');
-    if (!content || !logo) return;
-    const anchor = content.querySelector('.journal-anchor');
-    if (!anchor) return;
-    // 先移除右侧类，量取左侧模式的真实位置（同一帧内恢复，锚点默认透明）
-    content.classList.remove('is-anchor-right');
-    const anchorLeft = anchor.getBoundingClientRect().left;
-    const navLeft = logo.getBoundingClientRect().left;
-    content.classList.toggle('is-anchor-right', anchorLeft <= navLeft + 0.5);
+    const navLeft = logo ? logo.getBoundingClientRect().left : 0;
+
+    const content = document.querySelector('.journal-content');
+    if (content) {
+        const anchor = content.querySelector('.journal-anchor');
+        if (anchor) {
+            // 先移除右侧类，量取左侧模式的真实位置（同一帧内恢复，锚点默认透明）
+            content.classList.remove('is-anchor-right');
+            const anchorLeft = anchor.getBoundingClientRect().left;
+            content.classList.toggle('is-anchor-right', anchorLeft <= navLeft + 0.5);
+        }
+    }
+
+    // 首页区块标题：容器贴边（锚点会越出视口左缘）时切到标题右侧，宽屏保留标题前
+    document.querySelectorAll('.home-section-head.has-heading-anchor').forEach((head) => {
+        const anchor = head.querySelector('.journal-anchor');
+        if (!anchor) return;
+        head.classList.remove('is-anchor-right');
+        head.classList.toggle('is-anchor-right', anchor.getBoundingClientRect().left < 8);
+    });
 }
 
 let resizeRaf = 0;

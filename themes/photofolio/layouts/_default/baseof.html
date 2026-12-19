@@ -1,26 +1,24 @@
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Locale | default "zh-hant" }}">
 <head>
-    {{- /* 主题初始化：样式表加载前恢复本地存储的主题（默认暗色），避免切换闪烁 */ -}}
+    {{- /* 主题初始化：样式表加载前恢复本地存储的主题（默认画册纸面 light），避免切换闪烁 */ -}}
     <script>
     (function () {
-        // 本地选择优先；无本地选择时按系统偏好初始化（暗色为 CSS 默认，亮色设 data-theme）。
-        // data-theme 始终写入，避免无 JS 的 prefers-color-scheme 兜底覆盖用户已选的暗色。
+        // 本地選擇優先；無本地選擇時默認畫冊紙面（light），不隨系統深色自動切換。
+        // data-theme 始終寫入，與 CSS 默認紙面主題一致。
         var stored = null;
         try {
             stored = localStorage.getItem('theme');
-        } catch (e) { /* 存储被禁（隐私模式/阻止 Cookie）时回退系统偏好 */ }
+        } catch (e) { /* 存儲被禁（隱私模式/阻止 Cookie）時回退畫冊紙面 */ }
         if (stored !== 'light' && stored !== 'dark') {
-            stored = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
+            stored = 'light';
         }
         document.documentElement.setAttribute('data-theme', stored);
     })();
     </script>
     {{- partial "head.html" . -}}
 </head>
-<body{{ if .IsHome }} class="is-home"{{ end }}>
+<body>
     <a href="#main-content" class="skip-link">{{ i18n "skip_to_content" }}</a>
     {{- partial "header.html" . -}}
 

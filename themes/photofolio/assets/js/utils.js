@@ -31,7 +31,7 @@ export function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
 }
 
-// 图片元素解码就绪判定（complete && naturalWidth > 0）：灯箱主图/辉光/背景层
+// 图片元素解码就绪判定（complete && naturalWidth > 0）：灯箱主图/背景层
 // 与瀑布流比例测量共用同一口径
 export function isImageReady(img) {
     return !!(img && img.complete && img.naturalWidth > 0);
@@ -57,7 +57,7 @@ export function markImageLoaded(img) {
 
 /* 入场动画播完打 is-animated：跨档重排/筛选重启会把卡片移出再插入 DOM，
    CSS 动画会因此从头播放；标记后 .is-loaded:not(.is-animated) 不再命中，
-   已显形过的图片不会再走一遍黑白→辉光→彩色（2026-11-14）。
+   已显形过的图片不会再重播入场动效（2026-11-14）。
    先判就绪再挂监听，避免漏掉已完成的图片；同图只挂一次 */
 function markRevealDone(img) {
     if (revealBoundImages.has(img)) return;
@@ -178,7 +178,7 @@ export function anchorWhile(el, container, duration, edge = 'top') {
 
 // 裸元素层栈（灯箱背景层与辉光层共用）：最新层 = 末位；剪枝只留末层
 // （延时由调用方传入，均取「淡入时长 + 50ms 余量」）；关闭时全清。
-// 层元素自身的状态标志（背景 _shown / 辉光 _ready）由调用方维护。
+// 层元素自身的状态标志（背景 _shown）由调用方维护。
 // clear 原地清空数组（外部持有 layers 引用时仍指向同一数组，不会失效）
 export function createLayerStack(pruneDelay) {
     const stack = { layers: [], pruneTimer: null };
@@ -196,7 +196,7 @@ export function createLayerStack(pruneDelay) {
         }
     };
     // 硬上限：快速连切时新层可能迟迟不淡入、schedulePrune 不触发；只保留
-    // 最新 max 层，防止层数随切换次数线性增长（辉光/背景层共用）
+    // 最新 max 层，防止层数随切换次数线性增长（背景层使用）
     stack.cap = (max) => {
         while (stack.layers.length > max) stack.layers.shift().remove();
     };

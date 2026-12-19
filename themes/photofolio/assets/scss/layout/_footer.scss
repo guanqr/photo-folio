@@ -1,4 +1,6 @@
-/* ===== Footer ===== */
+@use "../base/base" as *;
+
+/* ===== Footer（沿用原有居中版權行，僅按紙面主題扁平化）===== */
 .site-footer {
     border-top: 0.0625em solid var(--color-border);
     padding: var(--space-3xl) 0;
@@ -12,7 +14,7 @@
 .footer-inner {
     max-width: var(--container-width);
     margin: 0 auto;
-    padding: 0 var(--space-base); /* 与窄屏一致的最小边距 */
+    padding: 0 var(--space-base);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -22,16 +24,16 @@
 
 .copyright-text {
     line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-8);
 
     a {
         color: var(--color-text-secondary);
         border-bottom: 0.0625em solid var(--color-border);
-        transition: color var(--transition-standard), border-color var(--transition-standard), text-shadow var(--transition-standard);
+        transition: color var(--transition-standard), border-color var(--transition-standard);
 
         &:hover {
             color: var(--color-accent);
             border-color: var(--color-accent);
-            text-shadow: 0 0 0.8em var(--color-accent-subtle);
         }
     }
 }

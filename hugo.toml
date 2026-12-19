@@ -50,6 +50,8 @@ defaultContentLanguage = "zh-hant"
     carouselCount = 6
     # 首页轮播自动播放间隔（毫秒；0 禁用自动播放，其余最小 1200——与淡入淡出时长一致）
     carouselInterval = 5000
+    # 首页「手記與日誌」左側概覽選用的日誌 slug（位於 content/journal/）；右側最新五篇自動排除該篇
+    homeJournalFeatured = "morning-light-at-jiangling"
     # 灯箱自动播放间隔（毫秒；默认关闭、用户点播放后生效；0 禁用并隐藏按钮）
     lightboxAutoplay = 5000
     logo = ""
@@ -106,7 +108,7 @@ defaultContentLanguage = "zh-hant"
     # 瀑布流加载策略（模板写入网格 data 属性，masonry 读取）：
     # 首屏只揭示可见窗口内的行，之后正常下拉逐行补载
     [params.grid]
-        rowLoadRatio = 0.5      # 下一行至少一半进入视口后才逐行加载
+        rowLoadRatio = 0.25      # 下一行至少一半进入视口后才逐行加载
         lcpPreload = 4          # 首行前 N 张卡片在 HTML 中直接写 src（0 关闭）
 
     # 歸檔页筛选栏：自行选择开启哪些筛选维度（true 开启 / false 关闭）
@@ -128,7 +130,7 @@ defaultContentLanguage = "zh-hant"
 
 [params.author]
     name = "Guanqr"
-    avatar = "/icons/favicon.svg"
+    avatar = "/icons/avatar.svg"
     bio = "舍南舍北皆春水，但見群鷗日日來"
 
 [params.typography]

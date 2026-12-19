@@ -25,19 +25,44 @@
     /* 页面头与固定导航栏的间距（画廊/关于/足迹等页面统一） */
     --space-page-top: var(--header-height);
 
-    /* 阴影梯度：偏移/模糊引用间距标尺，透明度引用 1/φ alpha 阶梯 */
-    --shadow-card: 0 var(--space-2xs) var(--space-sm) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
-    --shadow-pop: 0 var(--space-sm) var(--space-3xl) hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
+    /* 流體網格間距（2026-12-19 恢復）：隨視口/容器寬連續變化——窄屏下限 --space-xs（8px，
+       小於頁邊距 16px），斜率 =（27.648 − 8）/（74.088 − 31.25）≈ 0.02867（em/em），
+       於寬屏容器上限收斂至 --space-2xl（約 27.65px）；目錄卡片與瀑布流照片卡共用 */
+    --grid-gap: clamp(
+        var(--space-xs),
+        calc(var(--space-xs) + (min(100vw, var(--container-width)) - 31.25em) * 0.02867),
+        var(--space-2xl)
+    );
 
-    /* ═══ 圆角梯度（:root 单源，全站引用）═══
-       xs 2px 发丝、sm 4px 缩略卡/下拉/小部件、md 8px 大卡/弹层/小按钮、
-       lg 12px 卡片/大容器；round 为胶囊形状。全站尺寸体系为 em，随字体缩放；
-       圆形（50%）与更细的线端点（0.0625/0.1em）不在梯度内、保持原样 */
-    --radius-xs: 0.125em;  /* 发丝圆角：焦点环、图表占比条 */
-    --radius-sm: 0.25em;   /* 缩略卡/下拉面板/小部件 */
-    --radius-md: 0.5em;    /* 大卡/弹层/小按钮 */
-    --radius-lg: 0.75em;   /* 卡片/大容器 */
-    --radius-round: 50em;  /* 胶囊/完全圆头 */}
+    /* 目錄卡片流體行距（2026-12-19）：窄屏兩列卡片圖片縮小，行距下限取 --space-xl
+       （約 23px，避免文字區緊貼下一張圖片），斜率（44.735 − 23.04）/ 685.4 ≈ 0.03165，
+       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap */
+    --card-row-gap: clamp(
+        var(--space-xl),
+        calc(var(--space-xl) + (min(100vw, var(--container-width)) - 31.25em) * 0.03165),
+        calc(var(--space-2xl) * var(--ratio-golden))
+    );
+
+    /* 目錄卡片文字尺度（2026-12-19）：500–768px 兩列區間隨視口線性收縮，
+       斜率（1.2 − 1）/（48 − 31.25）= 0.011940 / 0.014925，
+       768px 起恢復寬屏 --size-lg / --space-base 原值 */
+    --card-title-size: clamp(
+        var(--size-base),
+        calc(var(--size-base) + (min(100vw, var(--container-width)) - 31.25em) * 0.01194),
+        var(--size-lg)
+    );
+    --card-info-gap: clamp(
+        var(--space-sm),
+        calc(var(--space-sm) + (min(100vw, var(--container-width)) - 31.25em) * 0.014925),
+        var(--space-base)
+    );
+
+    /* 画册扁平方向：无阴影、无圆角（圆形控件直接用 50%） */
+    --radius-xs: 0;
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-round: 0;
+}
 
 @mixin layout-tier-signals {
 /* 布局档位信号（JS 只读，阈值唯一源）：iPad Safari 旋转后 JS 侧 matchMedia/

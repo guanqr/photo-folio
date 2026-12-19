@@ -1,4 +1,4 @@
-﻿@use "../base/primitives" as *;
+@use "../base/primitives" as *;
 
 /* ===== Lightbox 元信息面板（窄屏底部抽屉 / 桌面右栏） ===== */
 /* 元信息面板：移动优先——图片下方，折叠态只露简行，点箭头展开详情
@@ -29,7 +29,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    margin-bottom: var(--space-2xs);
+    margin-bottom: var(--space-sm);
 }
 
 .lightbox-caption {
@@ -37,6 +37,8 @@
     font-family: var(--font-heading);
     font-size: var(--size-lg);
     font-weight: 400;
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-heading);
     flex: 1;
     min-width: 0;
     transition: opacity var(--transition-standard);
@@ -50,27 +52,27 @@
     align-items: center; /* 篆书满格字形按基线对齐会偏离日期视觉中心，改按中心对齐 */
     justify-content: flex-end;
     gap: var(--space-lg);
+    line-height: var(--leading-none);
 }
 
-/* 节气标识：文字与胶囊描边取印泥朱红（--color-seal）；
-   字号对齐分类标签胶囊。描边用绝对定位伪元素按标签胶囊的内边距
-   （4px/12px）绘制，不占布局——有无节气时日期行行高一致，
-   切图不产生轻微位移（2026-11-23） */
-.lightbox-solar-term {
-    position: relative;
-    font-family: "LXGW Seal", var(--font-meta);
-    font-size: var(--size-xs);
-    color: var(--color-seal);
-    white-space: nowrap;
+#lightbox-meta-date .lightbox-meta-date-value {
+    display: inline-flex;
+    align-items: center;
+    line-height: var(--leading-none);
+}
 
-    &::after {
-        content: '';
-        position: absolute;
-        inset: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-sm));
-        border: 0.0625em solid var(--color-seal);
-        border-radius: var(--radius-round);
-        pointer-events: none;
-    }
+/* 节气标识：字号继承日期行，取主题朱砂强调色 --color-accent，无描边框；
+   仅微调 translateY 使篆书与日期视觉居中，不改变日期行行高 */
+.lightbox-solar-term {
+    display: inline-flex;
+    align-items: center;
+    font-family: "LXGW Seal", var(--font-meta);
+    /* 繼承 .lightbox-meta-group 的 --size-sm（不可再寫 var(--size-sm)，會相對父級再縮 1/1.2） */
+    font-size: inherit;
+    line-height: var(--leading-none);
+    color: var(--color-accent);
+    white-space: nowrap;
+    transform: translateY(-0.08em);
 }
 
 /* 标签行：行高/下边距折叠负责空↔有；具体标签的增删由 .lightbox-chip 的
@@ -86,7 +88,7 @@
 
 .lightbox-chips.is-visible {
     grid-template-rows: 1fr;
-    margin-bottom: var(--space-xs);
+    margin-bottom: var(--space-base);
 }
 
 .lightbox-chips-inner {
@@ -100,7 +102,7 @@
 .lightbox-chip {
     @extend %chip;
     padding: var(--space-2xs) var(--space-sm);
-    border-color: var(--color-accent); /* 默认绿色描边 + 绿色文字 */
+    border-color: var(--color-accent); /* 默认主题强调色描边 + 文字 */
     font-family: var(--font-meta);
     font-size: var(--size-xs);
     color: var(--color-accent);
@@ -115,12 +117,10 @@
     }
 
     &:hover {
-        /* 填充绿色背景，文字换灯箱文字白（--color-text 在灯箱内固定为 91% 白）——
-           不能仿筛选按钮激活态用 --color-bg-card：灯箱组件把该变量固定重声明为
-           暗色卡片色，绿底上会呈深色文字 */
+        /* 激活态填充主题强调色，文字取 --color-bg 保持对比度 */
         background: var(--color-accent);
         border-color: var(--color-accent);
-        color: var(--color-text);
+        color: var(--color-bg);
     }
 }
 
@@ -130,8 +130,7 @@
     flex-wrap: nowrap;
     flex-direction: column;
     align-items: stretch;
-    /* 简行间距 = --space-xs × 0.875 / φ ≈ 4.33px；0.875 为既有几何比例，
-       与字体标尺解耦（字号走 --size-sm），与信息栏行距形成黄金比例 */
+    /* 原簡行間距保持不變（--space-xs × 0.875 / φ ≈ 4.33px） */
     gap: calc(var(--space-xs) * 0.875 / var(--ratio-golden));
     transition: opacity var(--transition-standard);
 }
@@ -156,7 +155,7 @@
     }
 
     .icon {
-        color: var(--color-accent);
+        color: var(--color-text-muted);
         display: flex;
         flex: none;
         width: var(--icon-md); /* 与 EXIF 图标盒宽一致：地点/日期标签与设备等标签对齐 */
@@ -276,13 +275,13 @@
     align-self: center;
     background: none;
     border: none;
-    color: var(--color-lightbox-ctrl-text);
+    color: var(--color-text-secondary);
     cursor: pointer;
     padding: var(--space-2xs) var(--space-base);
     -webkit-tap-highlight-color: transparent;
     transition: color var(--transition-micro);
 
-    &:hover { color: var(--color-lightbox-ctrl-text-hover); }
+    &:hover { color: var(--color-accent); }
 
     svg {
         width: var(--icon-lg);
@@ -316,7 +315,7 @@
     .exif-icon {
         display: flex;
         flex: none;
-        color: var(--color-accent);
+        color: var(--color-text-muted);
 
         svg {
             width: var(--icon-md);
@@ -402,7 +401,7 @@
         border-top: none;
         /* 顶部 4em = 顶栏高度：标题/EXIF 等信息不进入顶栏覆盖区（与图片区
            顶部留白一致）；底部 1em + 缩略图条高（见 strip 覆盖规则），与图片区
-           底部对齐；右侧留出箭头按钮列；左侧 2em 与图片区辉光保持距离 */
+           底部对齐；右侧留出箭头按钮列；左侧 2em 与图片区保持距离 */
         padding: var(--lightbox-topbar-height) var(--space-lg) var(--space-base) var(--space-2xl);
         margin-right: 4.25em; /* 关闭按钮列让位（几何值，style-lint-ignore） */
     }

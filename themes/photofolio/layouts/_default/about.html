@@ -4,9 +4,10 @@
 <section class="about-page journal-shell journal-page">
     <div class="container journal-layout">
         <div class="journal-article-column">
+
             <div class="about-profile">
                 {{ with $author.avatar }}
-                    <img class="about-avatar" src="{{ . | relURL }}" alt="{{ $author.name }}">
+                    <span class="about-avatar" role="img" aria-label="{{ $author.name }}" style="{{ printf "--about-avatar: url('%s')" (. | relURL) | safeCSS }}"></span>
                 {{ end }}
                 <h1 class="about-name">{{ $author.name }}</h1>
                 {{ with $author.bio }}

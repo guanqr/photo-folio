@@ -45,24 +45,14 @@
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: var(--z-header);
-    /* 顶部透明：不遮挡首页轮播。背景/底边线/阴影不透明度随下拉程度连续渐变——
-       --header-progress 由 JS 按滚动距离写入（0 透明 → 1 完全不透明），
-       过程受滚动位置控制、不受时间过渡控制；Sass 无法在普通属性里求值
-       含 var() 的颜色函数，中转成局部语义变量 */
-    --header-progress: 0;
-    --color-header-bg: hsla(var(--color-bg-h), var(--color-bg-s), var(--color-bg-l), var(--header-progress));
-    --color-header-border: hsla(var(--color-border-h), var(--color-border-s), var(--color-border-l), var(--header-progress));
-    --color-header-shadow: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), calc(var(--header-progress) * var(--alpha-6)));
-    background: var(--color-header-bg);
-    backdrop-filter: none;
-    border-bottom: 0.0625em solid var(--color-header-border);
-    box-shadow: 0 0.15em 0.6em var(--color-header-shadow);
+    /* 展覽畫冊刊頭：紙面實底 + 髮絲分隔線，無透明漸變、無陰影、無模糊 */
+    background: var(--color-bg);
+    border-bottom: 0.0625em solid var(--color-border);
+    box-shadow: none;
 
-    /* 菜单展开时：导航栏与下拉面板合为一体（背景由面板从 top:0 统一填充），
-       隐藏底边线与阴影，交界处无分隔线、无颜色堆叠 */
+    /* 菜單展開時：刊頭與下拉面板合為紙面一體，不保留分隔線 */
     &.menu-open {
         border-bottom-color: transparent;
-        box-shadow: none;
     }
 }
 
@@ -88,8 +78,9 @@
 .logo-text {
     font-family: var(--font-heading);
     font-size: var(--size-3xl);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: var(--leading-tight);
     color: var(--color-text);
     transition: color var(--transition-standard);
 }
@@ -105,20 +96,18 @@
     }
 
     a, .nav-parent {
+        font-family: var(--font-meta);
         font-size: var(--size-base);
+        letter-spacing: var(--tracking-14);
         color: var(--color-text-secondary);
         padding: var(--space-2xs) 0;
         display: flex;
         align-items: center;
-        /* 颜色过渡：a 链接由 _base 全局规则提供，span 父项（.nav-parent）无——
-           亮色首页滚动跨越 10px 阈值 / 明暗切换时文字颜色跳变，此处统一补上 */
         transition: color var(--transition-standard);
-        /* 父项为 span（非链接/按钮）：iOS Safari 只向「可交互」元素派发 click
-           （原生交互元素或声明 cursor:pointer 者），无此声明窄屏手风琴点不动 */
         cursor: pointer;
 
         &:hover, &.active {
-            color: var(--color-text);
+            color: var(--color-accent);
             .nav-text::after { transform: scaleX(1); }
         }
     }
@@ -129,14 +118,13 @@
         &::after {
             content: '';
             position: absolute;
-            bottom: -0.125em; /* style-lint-ignore：下划线偏移（发丝） */
+            bottom: -0.35em; /* style-lint-ignore：下划线偏移（發絲） */
             left: 0; right: 0;
-            height: 0.1em; /* style-lint-ignore：下划线粗细（发丝） */
+            height: 0.0625em; /* style-lint-ignore：下划线粗细（發絲） */
             background: var(--color-accent);
             transform: scaleX(0);
-            transform-origin: center;
+            transform-origin: left;
             will-change: transform;
-            /* 背景色一并过渡：亮色首页滚动跨越阈值 / 明暗切换时下划线颜色随文字平滑变化 */
             transition: transform var(--transition-standard), background-color var(--transition-standard);
         }
     }
@@ -173,17 +161,16 @@
        是 WebKit 旋转后视口宽度永久取旧值（Bug 287042）的触发模式，该面板常驻
        页面，旋转时即触发（横竖屏样式不切换的根因），故彻底移除 transform */
     .nav-dropdown {
-        @extend %card-surface;
         position: absolute;
         top: 100%;
         left: -2.3em; /* style-lint-ignore：下拉面板对齐偏移（几何推导） */
-        /* 入场位移用 margin 而非 transform：absolute + transform + 过渡时长>0 是
-           WebKit 旋转后视口宽度永久取旧值（Bug 287042）的触发模式（见下注释） */
         margin-top: var(--space-2xs);
         min-width: 0;
-        padding: var(--space-2xs) 0; /* 上下留白收紧，只保留左右边距 */
-        border-radius: var(--radius-sm); /* 与瀑布流作品卡同档 */
-        box-shadow: var(--shadow-pop);
+        padding: var(--space-2xs) 0;
+        background: var(--color-bg-card);
+        border: 0.0625em solid var(--color-border);
+        border-radius: 0;
+        box-shadow: none;
         opacity: 0;
         visibility: hidden;
         transition: opacity var(--transition-standard), visibility var(--transition-standard), margin-top var(--transition-standard),
@@ -194,7 +181,9 @@
             align-items: center;
             padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-base);
             white-space: nowrap;
-            font-size: var(--size-base);
+            font-size: var(--size-sm);
+            letter-spacing: var(--tracking-13);
+            color: var(--color-text-secondary);
         }
 
         /* 内层容器：桌面纵向排列；窄屏作为 0fr↔1fr 过渡的单一子项 */
@@ -336,42 +325,11 @@
     gap: var(--space-xl);
 }
 
-/* 亮色主题首页：顶部透明阶段（轮播暗色遮罩上）导航文字保持白色——
-   滚动出背景后（.is-scrolled）恢复默认深色；仅首页（body.is-home），
-   其他页面顶部背景为页面底色、默认深色文字可读；
-   菜单展开（.menu-open）时导航栏区域由不透明面板整体覆盖，不再强制白字；
-   子导航面板底色不透明，面板内文字变量重新声明还原、始终随主题变换 */
-[data-theme="light"] .is-home .site-header:not(.is-scrolled):not(.menu-open) {
-    /* 文字/强调色全部取 :root 固定暗色分量——与暗色主题逐值一致：
-       纯白反而比暗色主题文字更亮，切主题瞬间会有提亮跳变 */
-    --color-text: var(--dark-text);
-    --color-text-secondary: var(--dark-text-secondary);
-    /* 下划线、主题切换按钮悬停色同取固定暗色分量（亮色深墨绿在暗色轮播上不可见） */
-    --color-accent: var(--dark-accent);
-
-    .nav-dropdown {
-        /* 按主题分量（-h/-s/-l）重建还原——主值不能直接 var() 引用自身
-           （自定义属性自引用构成循环、判定 guaranteed-invalid，文字色会回退
-           继承上方强制白字、白字压浅白面板不可见，2026-10-18 诊断）；
-           上方强制规则只覆盖主值、分量仍指向亮色主题值 */
-        --color-text: hsl(var(--color-text-h), var(--color-text-s), var(--color-text-l));
-        --color-text-secondary: hsl(var(--color-text-secondary-h), var(--color-text-secondary-s), var(--color-text-secondary-l));
-        --color-accent: hsl(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l));
-    }
-}
-
-/* SPA 跳转同步 body 类期间抑制头部颜色过渡（page-transition.js 临时加/摘类）：
-   白字↔深色换色须瞬时完成——0.3s 过渡落在新页内容淡入期间会白字压米底不可读 */
-.site-header.no-color-transition,
-.site-header.no-color-transition * {
-    transition: none;
-}
-
 /* ===== Theme Toggle Button ===== */
 .theme-toggle {
     position: relative;
-    width: var(--control-md);
-    height: var(--control-md);
+    width: var(--control-sm);
+    height: var(--control-sm);
     background: none;
     border: none;
     cursor: pointer;
@@ -381,15 +339,15 @@
     align-items: center;
     justify-content: center;
     transition: color var(--transition-standard);
-    border-radius: 50%;
+    border-radius: 0;
 
     &:hover {
         color: var(--color-accent);
     }
 
     svg {
-        width: var(--icon-xl);
-        height: var(--icon-xl);
+        width: var(--icon-lg);
+        height: var(--icon-lg);
     }
 
     .icon-sun,

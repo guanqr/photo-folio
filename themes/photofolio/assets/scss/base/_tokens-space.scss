@@ -14,7 +14,6 @@
     --space-3xl: calc(var(--space-2xl) * var(--ratio-modular)); /* 33.178px */
     --space-4xl: calc(var(--space-3xl) * var(--ratio-modular)); /* 39.813px */
     --space-5xl: calc(var(--space-4xl) * var(--ratio-modular)); /* 47.776px */
-    --space-6xl: calc(var(--space-5xl) * var(--ratio-modular)); /* 57.331px */
 
     /* 黄金分割比例：标题层级/留白比例的统一系数（2026-12-03） */
     --ratio-golden: 1.618;

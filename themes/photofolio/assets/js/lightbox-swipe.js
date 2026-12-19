@@ -14,7 +14,7 @@
  */
 import { prefersReducedMotion } from './utils.js';
 
-export function initLightboxSwipe({ img, area, getGlow, onSwitch, isBlocked }) {
+export function initLightboxSwipe({ img, area, onSwitch, isBlocked }) {
     if (!area) return { getVerdict: () => null, reset: () => {} };
 
     const SWIPE_TAKE_OVER = 20; // 滑动接管阈值 px（|dx| 且 |dx| > |dy|）——阈值过小
@@ -31,8 +31,6 @@ export function initLightboxSwipe({ img, area, getGlow, onSwitch, isBlocked }) {
 
     const applyFollow = (dx) => {
         img.style.transform = `translateX(${dx}px)`;
-        const glow = getGlow();
-        if (glow) glow.style.transform = `translateX(${dx}px) scale(2)`;
     };
 
     // 拖拽期间放开图片区裁剪：图片随手指越过面板区域完整显示（面板透明、
@@ -53,17 +51,13 @@ export function initLightboxSwipe({ img, area, getGlow, onSwitch, isBlocked }) {
         // 提前恢复图片区裁剪
         const moved = img.style.transform !== '';
         img.style.transition = tr;
-        const glow = getGlow();
-        if (glow) glow.style.transition = tr;
         img.style.transform = '';
         // 接管可能发生在旧图滑出（opacity 已在 0.25s 内写向 0）期间；
         // transition:none 会把 opacity 落到 0，回弹必须恢复主图可见
         img.style.opacity = '1';
-        if (glow) glow.style.transform = 'scale(2)';
         const cleanup = () => {
             snapCleanup = null;
             img.style.transition = '';
-            if (glow) glow.style.transition = '';
             setOverflowVisible(false); // 回弹归位：恢复图片区裁剪
             img.removeEventListener('transitionend', onCleanup);
         };
@@ -158,11 +152,6 @@ export function initLightboxSwipe({ img, area, getGlow, onSwitch, isBlocked }) {
         }
         img.style.transition = '';
         img.style.transform = '';
-        const glow = getGlow();
-        if (glow) {
-            glow.style.transition = '';
-            glow.style.transform = 'scale(2)';
-        }
         setOverflowVisible(false); // 恢复图片区裁剪（拖动中关闭/重开的残留）
     };
 

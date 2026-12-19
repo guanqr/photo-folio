@@ -1,29 +1,14 @@
 /* ===== Lightbox 核心骨架 ===== */
-/* 灯箱固定暗色：图片相关区域的文字/背景/图表配色不随明暗主题切换——
-   组件内重新声明被亮色主题覆盖的变量（取值自 :root 的 --dark-* 固定四元组） */
+/* 燈箱跟隨明暗主題：文字/背景/邊框/圖表配色全部繼承站點語義變量，不再固定暗色 */
 .lightbox {
     /* 顶栏高度：图片区/面板顶部留白须与之恒等，不随间距标尺变化 */
     --lightbox-topbar-height: 4em;
-    --color-text: var(--dark-text);
-    --color-text-secondary: var(--dark-text-secondary);
-    --color-text-muted: var(--dark-text-muted);
-    --color-border: var(--dark-border);
-    --color-bg-card: var(--dark-card);
-    --color-accent: var(--dark-accent);
-    --color-accent-faint: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-4));
-    --color-accent-subtle: hsla(var(--dark-accent-h), var(--dark-accent-s), var(--dark-accent-l), var(--alpha-3));
-    --color-tonal-shadow-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
-    --color-tonal-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
-    --color-tonal-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.06);
-    --color-saturation-low-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.04);
-    --color-saturation-mid-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.08);
-    --color-saturation-high-bg: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.12);
-    --color-tonal-shadow-fg: var(--dark-text-muted);
-    --color-tonal-mid-fg: var(--dark-text-secondary);
-    --color-tonal-high-fg: var(--color-white);
-    --color-sat-curve: var(--dark-text);
-    --color-clipping: var(--dark-accent);
-    --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
+    /* 背景遮罩中心處主題底色不透明度：淺色紙面遮住較多照片色、深色暖墨遮罩略透 */
+    --lightbox-veil: 68%;
+}
+
+[data-theme="dark"] .lightbox {
+    --lightbox-veil: 56%;
 }
 
 .lightbox {
@@ -46,31 +31,46 @@
     }
 }
 
-/* 背景：当前作品铺满屏幕的模糊毛玻璃（cover 填充 + blur 压暗）。
-   层级：背景 0 < 灯箱内容 2，绝不遮挡前景作品。
+/* 背景：当前作品缩略图模糊铺满屏幕，叠主题底色径向遮罩（见 ::before）。
+   层级：背景 0 < 径向遮罩 1 < 灯箱内容 2，绝不遮挡前景作品。
    半分辨率栅格化：整屏糊化的装饰层以半屏尺寸光栅化、2× 放大——
    模糊对分辨率不敏感，观感与满分辨率等同；滤镜输出像素降至 ¼、
-   半径减半（1.25em ≈ 满分辨率 2.5em）使每像素成本再降，新层首次
-   光栅化尖峰整体约 1/16，淡入动画不再被尖峰打断（旧版 Chromium
-   掉帧根因）；源图与网格缩略图同 URL（w_800）——灯箱打开即缓存命中，
-   背景不会因新请求等待而黑屏；纹理内存 ¼ */
+   半径减半（1.25em ≈ 满分辨率 2.5em）使每像素成本再降；
+   源图与网格缩略图同 URL（w_800）——灯箱打开即缓存命中 */
+/* 圖片遮罩背景：當前作品縮略圖模糊鋪滿屏幕，再以主題底色徑向遮罩——
+   窗口中心按 --lightbox-veil 透出照片色，邊緣完全回歸紙面/暖墨背景；
+   遮罩中心固定在窗口中心，不追蹤主圖位置。照片紋理天然帶走低對比
+   漸變的色階分層，不需要合成主色也無 8-bit 帶狀斷層 */
 .lightbox-backdrop {
     position: absolute;
-    top: 25%; /* 半屏盒居中于屏幕：25% + 50%/2 */
+    top: 25%; /* 半屏盒居中於屏幕：25% + 50%/2 */
     left: 25%;
     width: 50%;
     height: 50%;
     z-index: 0;
     object-fit: cover;
-    filter: blur(1.25em) brightness(0.55);
+    filter: blur(1.25em) saturate(0.92);
     transform: scale(2.2); /* 2× 半分辨率补偿 + 原 1.1 放大防白边（1.1×2） */
-    /* 钉住合成层：旧版 Chromium 在 GPU 内存压力下会降级图层，降级期间 opacity
-       过渡每帧重跑滤镜链（荣耀暗角卡顿）；will-change 提示浏览器保持图层提升，
-       模糊只光栅化一次、融替纯纹理合成（参考站同样卡顿、未做此提示） */
+    /* 钉住合成层：模糊只光栅化一次、后续为纯纹理合成 */
     will-change: opacity;
     pointer-events: none;
     opacity: 0;
-    transition: opacity var(--transition-standard); /* 首开淡入；切图淡入淡出由 JS 内联 0.7s 驱动（对齐参考站 duration-700） */
+    transition: opacity var(--transition-standard); /* 首开淡入；切图淡入淡出由 JS 内联 700ms 驱动 */
+}
+
+/* 主題底色徑向遮罩：中心半透（透出模糊照片），邊緣不透明回歸背景；
+   遮罩過渡以 oklab 插值降低明暗交界感 */
+.lightbox::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        80% 70% at 50% 50%,
+        color-mix(in oklab, var(--color-lightbox-bg) var(--lightbox-veil), transparent) 0%,
+        var(--color-lightbox-bg) 78%
+    );
 }
 
 /* 主区：移动优先纵向（图片上、元信息下），桌面端横向（图片左、元信息面板右） */
@@ -118,8 +118,7 @@
     font-size: var(--size-base);
     font-variant-numeric: tabular-nums;
     line-height: var(--leading-none);
-    color: var(--color-lightbox-ctrl-text);
-    text-shadow: 0 0.08em 0.3em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-1));
+    color: var(--color-text);
     pointer-events: none;
 }
 
@@ -146,9 +145,9 @@
 /* 灯箱控件按钮基类（关闭/左右箭头共用）：3em 圆形 + 半透底色 + hover 反馈 */
 %lightbox-ctrl {
     position: absolute;
-    background: var(--color-lightbox-ctrl-bg);
-    border: none;
-    color: var(--color-lightbox-ctrl-text);
+    background: transparent;
+    border: 0.0625em solid var(--color-border);
+    color: var(--color-text-secondary);
     cursor: pointer;
     width: var(--control-md);
     height: var(--control-md);
@@ -165,8 +164,9 @@
     }
 
     &:hover {
-        background: var(--color-lightbox-ctrl-hover);
-        color: var(--color-lightbox-ctrl-text-hover);
+        background: var(--color-accent-faint);
+        border-color: var(--color-accent);
+        color: var(--color-accent);
     }
 }
 
@@ -336,7 +336,7 @@
     right: 0;
     height: 0.125em; /* style-lint-ignore：自动播放进度条发丝高度 */
     z-index: 5;
-    background: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
+    background: var(--color-border);
     opacity: 0;
     transition: opacity var(--transition-micro);
     pointer-events: none;

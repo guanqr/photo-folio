@@ -1,5 +1,6 @@
 {{- /* 轮播响应式图片候选：宽度表来自 [params.imageSizes].carouselWidths，
-       第一张 slide 与 hero-preload 共用同一组 URL（浏览器按 sizes=100vw 选档）。
+       第一张 slide 与 hero-preload 共用同一组 URL 与 sizes 表达式
+       （首页封面右栏：≥1185px 固定 7fr 栏宽约 640px，769–1184px 约 58vw，窄屏 100vw）。
        返回 dict：src（无 srcset 环境的回退，取 carousel 宽度）、srcset。 */ -}}
 {{- $photo := .photo -}}
 {{- $site := .site -}}

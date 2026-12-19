@@ -15,7 +15,7 @@
     background: var(--color-bg-card);
     border: 0.0625em solid var(--color-border);
     border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-pop);
+    box-shadow: none;
     pointer-events: none;
     opacity: 0;
     visibility: hidden;

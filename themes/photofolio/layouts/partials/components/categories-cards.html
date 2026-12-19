@@ -1,7 +1,7 @@
 {{- /* 分类目录卡片网格（首页、/categories/ 目录页与页面底部「其他分類」入口共用）：
        输入：.sections（分类 Section 集合，按 weight 排序）、.allPhotos（全站展示顺序作品集）、
        .coverMode（custom / latest-landscape，见 hugo.toml [params].categoryCover，互斥）
-       卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
+       卡片为上圖下文畫冊樣式：封面自然比例（輸出寬高屬性預留空間）、下方標題/編號/張數/詩句；
        列数由 collection-grid-flip 按 1/2/3/3 列接管 */ -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}
 {{- $coverWidth := $cfg.category | default 1000 -}}
@@ -17,10 +17,16 @@
         {{- $coverImg := "" -}}
         {{- $coverHash := "" -}}
         {{- $coverTime := "" -}}
+        {{- $coverWidthAttr := 0 -}}
+        {{- $coverHeightAttr := 0 -}}
         {{- if eq $.coverMode "custom" -}}
             {{- $coverImg = $section.Params.cover -}}
             {{- with $coverImg -}}
                 {{- $coverHash = partialCached "utils/photo-hash.html" (dict "src" .) . -}}
+                {{- range first 1 (where $.allPhotos "src" $coverImg) -}}
+                    {{- $coverWidthAttr = .width -}}
+                    {{- $coverHeightAttr = .height -}}
+                {{- end -}}
             {{- end -}}
         {{- else -}}
             {{- /* 取“最新”横构图：按 time 取最大，不依赖展示顺序（照片数据
@@ -31,6 +37,8 @@
                         {{- $coverImg = .src -}}
                         {{- $coverHash = .hash -}}
                         {{- $coverTime = .time -}}
+                        {{- $coverWidthAttr = .width -}}
+                        {{- $coverHeightAttr = .height -}}
                     {{- end -}}
                 {{- end -}}
             {{- end -}}
@@ -48,20 +56,24 @@
                             "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
                             "quality" ($cfg.quality | default 80)
                             "alt" $cardTitle
+                            "imgWidth" $coverWidthAttr
+                            "imgHeight" $coverHeightAttr
                             "loading" "eager"
                             "fetchpriority" true) }}
                     {{ else }}
                         {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" . "hash" ($coverHash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                        <img src="{{ $coverUrl }}" alt="{{ $cardTitle }}" loading="lazy">
+                        <img src="{{ $coverUrl }}" alt="{{ $cardTitle }}" loading="lazy"{{ with $coverWidthAttr }} width="{{ . }}"{{ end }}{{ with $coverHeightAttr }} height="{{ . }}"{{ end }}>
                     {{ end }}
                 {{- end -}}
             </div>
             <div class="collection-info">
+                <span class="collection-no" aria-hidden="true">{{ printf "%02d" (add $cardIndex 1) }}</span>
                 <h3 class="collection-title">{{ $cardTitle }}</h3>
-                <p class="collection-count">{{ i18n "photo_count" (dict "Count" $photoCount) }}</p>
-                {{- /* 右侧跳转箭头：首页/目录页叠字卡与底部入口卡一致 */ -}}
-                <span class="collection-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
+                <p class="collection-count">{{ i18n "card_photo_count" (dict "Count" $photoCount) }}</p>
             </div>
+            {{- with $section.Description -}}
+                <p class="collection-poem">{{ . }}</p>
+            {{- end -}}
         </a>
         {{- $cardIndex = add $cardIndex 1 -}}
     {{- end -}}

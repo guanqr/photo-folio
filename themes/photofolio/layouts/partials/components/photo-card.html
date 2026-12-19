@@ -23,7 +23,6 @@
    主图未到前铺在卡片底层 */}}
 {{ $blurUrl := partial "utils/photo-blur-url.html" (dict "photo" $photo "site" $site) }}
 
-{{ $place := $photo.place }}
 {{ $time := $photo.time }}
 {{ $focus := $photo.focus }}
 {{ $aperture := $photo.aperture }}
@@ -63,12 +62,10 @@
 {{ $displayTitle := $altText }}
 
 {{/* 灯箱完整元信息（地点 · 分类 · 日期 · EXIF）：通过 data 属性传给灯箱；
-   卡片上仅悬停显示标题与焦距·光圈两行小字（见下方 photo-hover-info） */}}
+   卡片图注：左侧标题 + 右侧拍攝省份（--font-meta）與日期（--font-mono） */}}
 {{ $dateStr := "" }}
 {{ with $time }}
-    {{ $month := . | time.Format "01" }}
-    {{ $day := . | time.Format "02" }}
-    {{ $dateStr = i18n "date_format_full" (dict "Year" $year "Month" $month "Day" $day) }}
+    {{ $dateStr = i18n "date_format_lightbox" (dict "Year" $year "Month" (. | time.Format "01") "Day" (. | time.Format "02")) }}
 {{ end }}
 
 {{/* 日期当天命中的节气（灯箱日期行标识；空值不输出属性）。
@@ -103,8 +100,8 @@
         {{ with $attrs.camera }}data-camera="{{ . }}"{{ end }}
         {{ with $attrs.lens }}data-lens="{{ . }}"{{ end }}>
 
-        {{/* 作品一律渲染普通 img（点击开灯箱）；卡片上仅悬停显示标题与焦距·光圈
-            两行小字（触屏无悬停，详情由灯箱承担）；wrapper 统一用 div 避免 a 嵌套 a */}}
+        {{/* 作品一律渲染普通 img（点击开灯箱）；图片下方常显单行图注（标题 + 地点·日期），
+            完整详情由灯箱承担；wrapper 统一用 div 避免 a 嵌套 a */}}
         {{/* style 经 safeCSS：URL 由仓库数据构造，避免 Hugo 对查询串的 CSS 值转义 */}}
         <div class="photo-trigger"{{ with $blurUrl }} style="{{ printf "--photo-blur: url('%s')" . | safeCSS }}"{{ end }}>
             {{ if $priority }}
@@ -127,15 +124,17 @@
             {{ else }}
                 <img {{ if $eager }}src="{{ $srcUrl }}"{{ end }} data-src="{{ $srcUrl }}" data-full-src="{{ $fullUrl }}" alt="{{ $altText }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async" class="photo-img" {{ with $photo.width }}width="{{ . }}"{{ end }} {{ with $photo.height }}height="{{ . }}"{{ end }}>
             {{ end }}
-            {{/* 悬停信息层：底部渐变遮罩 + 标题/焦距·光圈（aria-hidden——卡片
-               aria-label 已含标题，此处为视觉副本；格式与灯箱 EXIF 一致） */}}
-            <div class="photo-hover-info" aria-hidden="true">
-                <span class="photo-hover-title">{{ $displayTitle }}</span>
-                {{/* 第二行：地点 · 日期（地点取照片数据的 location；任一为空
-                    由 i18n 格式串自动省略，不拼接分隔符字面量） */}}
-                {{- $hoverMeta := i18n "photo_hover_place_date" (dict "Place" $photo.location "Date" $dateStr) -}}
-                {{ with $hoverMeta }}<span class="photo-hover-meta">{{ . }}</span>{{ end }}
-            </div>
+        </div>
+        {{/* 畫冊式圖版圖注：圖片下方左側標題、右側省份·日期（aria-hidden——卡片 aria-label 已含標題，此處為視覺副本） */}}
+        <div class="photo-caption" aria-hidden="true">
+            <span class="photo-caption-title">{{ $displayTitle }}</span>
+            {{ if or $photo.location $dateStr }}
+            <span class="photo-caption-meta">
+                {{- with $photo.location }}<span class="photo-caption-place">{{ . }}</span>{{ end -}}
+                {{- if and $photo.location $dateStr }}<span class="photo-caption-sep">{{ i18n "list_separator" }}</span>{{ end -}}
+                {{- with $dateStr }}<span class="photo-caption-date">{{ . }}</span>{{ end -}}
+            </span>
+            {{ end }}
         </div>
     </div>
 </div>

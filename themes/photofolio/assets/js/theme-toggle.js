@@ -15,20 +15,8 @@ export function initThemeToggle() {
         } catch (e) { /* noop */ }
     };
 
-    // 无本地选择时跟随系统偏好；用户手动切换后以 localStorage 为准
-    const systemLight = window.matchMedia('(prefers-color-scheme: light)');
-    const hasStoredTheme = () => {
-        try {
-            const stored = localStorage.getItem('theme');
-            return stored === 'light' || stored === 'dark';
-        } catch (e) {
-            return false; // 存储被禁按无存储处理
-        }
-    };
-    systemLight.addEventListener('change', () => {
-        if (hasStoredTheme()) return;
-        applyTheme(systemLight.matches ? 'light' : 'dark', false);
-    });
+    // 初始默认画册纸面（light）由 baseof 内联脚本决定，不跟随系统偏好；
+    // 本模块只负责按钮切换与持久化，避免系统明暗变化覆盖站点默认主题。
 
     let themeSwitchTimer = null;
     toggleBtn.addEventListener('click', () => {

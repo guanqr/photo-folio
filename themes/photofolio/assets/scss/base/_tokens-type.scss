@@ -24,6 +24,25 @@
     --size-3xl: calc(var(--size-2xl) * var(--ratio-modular));
     --size-4xl: calc(var(--size-3xl) * var(--ratio-modular));
 
+    /* ═══ 字距标尺（唯一源头；--tracking-base 0.01em 為錨，按 --ratio-modular 1.2 幾何級數）═══
+       所有 letter-spacing 只引用本組 token，不寫字面量 */
+    --tracking-base: 0.01em;
+    --tracking-1: calc(var(--tracking-base) * var(--ratio-modular));   /* 0.012em */
+    --tracking-2: calc(var(--tracking-1) * var(--ratio-modular));      /* 0.0144em */
+    --tracking-3: calc(var(--tracking-2) * var(--ratio-modular));      /* 0.01728em */
+    --tracking-4: calc(var(--tracking-3) * var(--ratio-modular));      /* 0.020736em */
+    --tracking-5: calc(var(--tracking-4) * var(--ratio-modular));      /* 0.024883em */
+    --tracking-6: calc(var(--tracking-5) * var(--ratio-modular));      /* 0.02986em */
+    --tracking-7: calc(var(--tracking-6) * var(--ratio-modular));      /* 0.03583em */
+    --tracking-8: calc(var(--tracking-7) * var(--ratio-modular));      /* 0.043em */
+    --tracking-9: calc(var(--tracking-8) * var(--ratio-modular));      /* 0.0516em */
+    --tracking-10: calc(var(--tracking-9) * var(--ratio-modular));     /* 0.0619em */
+    --tracking-11: calc(var(--tracking-10) * var(--ratio-modular));    /* 0.0743em */
+    --tracking-12: calc(var(--tracking-11) * var(--ratio-modular));    /* 0.0891em */
+    --tracking-13: calc(var(--tracking-12) * var(--ratio-modular));    /* 0.107em */
+    --tracking-14: calc(var(--tracking-13) * var(--ratio-modular));    /* 0.128em */
+    --tracking-15: calc(var(--tracking-14) * var(--ratio-modular));    /* 0.154em */
+
     /* ═══ 组件尺寸标尺（图标/控件）═══
        图标按 --ratio-modular: 1.2 五档、icon-md=1em 锚：xs 1/1.2² / sm 1/1.2 /
        md 1 / lg 1.2 / xl 1.44；控件 2.5 / 3em 两档（3em = 2.5em × 1.2；

@@ -3,11 +3,32 @@
 [photo_count]
 other = "{{ .Count }} 張照片"
 
+[card_photo_count]
+other = "{{ .Count }} 張"
+
+[hero_stat_photos]
+other = "作品"
+
+[hero_stat_categories]
+other = "分類"
+
+[hero_stat_series]
+other = "系列"
+
+[hero_stat_journals]
+other = "日誌"
+
+[section_en_categories]
+other = "Categories"
+
+[section_en_series]
+other = "Series"
+
+[section_en_journal]
+other = "Journal"
+
 [total_photos]
 other = "共 {{ .Count }} 張照片"
-
-[photo_hover_place_date]
-other = "{{ if .Place }}{{ .Place }}{{ end }}{{ if and .Place .Date }} · {{ end }}{{ if .Date }}{{ .Date }}{{ end }}"
 
 [no_photos_under]
 other = "{{ .Title }} 下暫無作品"
@@ -297,12 +318,6 @@ other = "紅|橙|黃|綠|青|藍|紫|品紅"
 [hue_gray]
 other = "黑白"
 
-[hero_view_gallery]
-other = "查看全部照片"
-
-[hero_about_me]
-other = "關於本站"
-
 [filter_photos]
 other = "篩選作品"
 
@@ -343,7 +358,7 @@ other = "{{ .Year }}.{{ .Month }}.{{ .Day }}"
 other = "{{ .Month }}.{{ .Day }}"
 
 [footprint_map_sites]
-other = "已點亮 {{ .Count }} 處區域"
+other = "共 {{ .Count }} 處區域"
 
 [footprint_map_year_range]
 other = "{{ .Min }} — {{ .Max }}"
@@ -408,8 +423,17 @@ other = "最新發布的攝影作品與日誌：按發布時間倒序，照片�
 [feed_untitled]
 other = "未命名作品"
 
+[feed_batch_title]
+other = "新增 {{ .Count }} 張照片"
+
+[feed_batch_photo]
+other = "{{ .Title }}{{ if .Meta }}\n{{ .Meta }}{{ end }}"
+
+[feed_batch_separator]
+other = "\n\n"
+
 [feed_photo_meta]
-other = "{{ if .Place }}{{ .Place }}{{ end }}{{ if and .Place .Date }} · {{ end }}{{ if .Date }}{{ .Date }}{{ end }}{{ if .Exif }} · {{ .Exif }}{{ end }}{{ if .Link }}\n{{ .Link }}{{ end }}"
+other = "{{ if or .Place .Date }}{{ if .Place }}{{ .Place }}{{ end }}{{ if and .Place .Date }} · {{ end }}{{ if .Date }}{{ .Date }}{{ end }}{{ end }}{{ if .Exif }}\n{{ .Exif }}{{ end }}{{ if .Link }}\n{{ .Link }}{{ end }}"
 
 [feed_photo_link]
 other = "來源：{{ .Url }}"
@@ -430,6 +454,18 @@ other = "查看全部"
 other = "系列組照"
 
 [home_more_series]
+other = "查看全部"
+
+[journal_home_title]
+other = "日誌"
+
+[journal_read_more]
+other = "閱讀全文"
+
+[journal_excerpt_truncated]
+other = "{{ .Text }}…"
+
+[home_more_journals]
 other = "查看全部"
 
 [category_count]
@@ -542,7 +578,6 @@ other = "800–1600"
 
 [stats_iso_6]
 other = ">1600"
-
 
 [error_photo_category_unknown]
 other = "照片數據的 category {{ .Categories }} 未匹配 content/categories/<key>/（這些照片會從分類頁靜默消失）"

@@ -50,7 +50,7 @@
     {{ end }}
     {{ $years = sort $years "value" "desc" }}
     {{/* 年份合并档：早于 params.yearMergeBefore 的年份合并为一项（年份降序，故追加在
-        按钮列表末尾）；data-value 用 before-<分界年> token，gallery-filter.js 按数值区间匹配 */}}
+        按钮列表末尾）；data-value 用 before-<分界年> token，archive-filter.js 按数值区间匹配 */}}
     {{ $yearMergeBefore := site.Params.yearMergeBefore | default 0 | int }}
     {{ $earlyYearCount := 0 }}
     {{ range $years }}
@@ -91,7 +91,7 @@
     <div class="masonry-container">
         {{ if gt (len $gridPhotos) 0 }}
         {{/* 筛选栏：仅全部作品页；各维度由 hugo.toml [params.galleryFilters] 控制开关
-           （胶囊按钮组，可横向滚动；缺省仅开启 year）——开关在页头前解析一次 */}}
+           （左對齊文字索引，單維度可橫向滾動；缺省仅开启 year）——开关在页头前解析一次 */}}
         {{ if and (eq $sectionName "archives") (or $filtersCfg.year $filtersCfg.location $filtersCfg.category $filtersCfg.scope) }}
         <div class="archive-filters" role="group" aria-label="{{ i18n "filter_photos" }}">
             {{ if $filtersCfg.scope }}
@@ -164,7 +164,7 @@
             {{ $otherSections = $otherSections | append . }}
         {{ end }}
     {{ end }}
-    {{ partial "related-cards.html" (dict "titleKey" "other_categories" "cardPartial" "components/categories-cards.html" "cardCtx" (dict "sections" $otherSections "allPhotos" $sortedPhotos "coverMode" (site.Params.categoryCover | default "latest-landscape")) "hasCards" (gt (len $otherSections) 0) "moreUrl" $catHome.RelPermalink "moreKey" "home_more_categories") }}
+    {{ partial "related-cards.html" (dict "titleKey" "other_categories" "enKey" "section_en_categories" "cardPartial" "components/categories-cards.html" "cardCtx" (dict "sections" $otherSections "allPhotos" $sortedPhotos "coverMode" (site.Params.categoryCover | default "latest-landscape")) "hasCards" (gt (len $otherSections) 0) "moreUrl" $catHome.RelPermalink "moreKey" "home_more_categories") }}
     {{ end }}
 
     {{/* 结构化数据：本页照片（仅元信息、不含图片 URL——OSS 额度保护） */}}

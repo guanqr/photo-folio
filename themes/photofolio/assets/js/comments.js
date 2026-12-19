@@ -2,7 +2,8 @@
  * Waline 懸浮評論面板（2026-12-17）：
  * 只在具體分類頁 / 具體系列頁 / 日誌文章頁渲染 .comments-root（partial
  * components/comments.html）；點擊懸浮按鈕打開右側抽屜，首次打開才動態注入
- * Waline CSS 並 import @waline/client@3 初始化（惰性加載，無評論頁零請求）。
+ * Waline CSS 並 import @waline/client@3 初始化（惰性加載，無評論頁零請求；
+ * 先等 CSS load 再初始化內容，避免未套樣式的首幀散亂）。
  * 配置由頁面內嵌 #waline-config JSON 提供；Waline 的 path 取當前 location.pathname，
  * 跟隨 SPA 換頁在 initPageModules 重新初始化：每次初始化先 destroy 舊實例、
  * 關閉面板並釋放滾動鎖。關閉面板保留實例，同頁再次打開不重複初始化。
@@ -20,11 +21,29 @@ let toggleBtn = null;
 let backdrop = null;
 let closeBtn = null;
 let loadingEl = null;
+let loadingTextEl = null;
 let walineInstance = null;
 let open = false;
 let loading = false;
 let loadToken = 0;
 let scriptPromise = null;
+let cssPromise = null;
+let inertedNodes = [];
+
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function setBackgroundInert(active) {
+    if (active) {
+        const nodes = [
+            ...document.querySelectorAll('.skip-link, .site-header, #main-content > :not(.comments-root), .site-footer, #back-to-top')
+        ].filter((el) => el && !el.inert);
+        inertedNodes = nodes;
+        nodes.forEach((el) => { el.inert = true; });
+        return;
+    }
+    inertedNodes.forEach((el) => { el.inert = false; });
+    inertedNodes = [];
+}
 
 function loadWalineScript() {
     if (!scriptPromise) {
@@ -36,13 +55,28 @@ function loadWalineScript() {
     return scriptPromise;
 }
 
+// 注入並等待 Waline 樣式表載入（load/error）：內容必須等 CSS 就緒後才初始化，
+// 否則首幀會以默認樣式渲染造成散亂佈局（2026-12-19）
 function ensureWalineCss() {
-    if (document.getElementById(WALINE_CSS_ID)) return;
-    const link = document.createElement('link');
-    link.id = WALINE_CSS_ID;
-    link.rel = 'stylesheet';
-    link.href = WALINE_CSS_URL;
-    document.head.appendChild(link);
+    if (cssPromise) return cssPromise;
+    let link = document.getElementById(WALINE_CSS_ID);
+    if (link && link.sheet) return Promise.resolve();
+    if (!link) {
+        link = document.createElement('link');
+        link.id = WALINE_CSS_ID;
+        link.rel = 'stylesheet';
+        link.href = WALINE_CSS_URL;
+    }
+    cssPromise = new Promise((resolve, reject) => {
+        link.addEventListener('load', () => resolve(), { once: true });
+        link.addEventListener('error', () => {
+            cssPromise = null; // 失敗移除並允許下次打開重試
+            link.remove();
+            reject(new Error('Waline CSS load failed'));
+        }, { once: true });
+    });
+    if (!link.isConnected) document.head.appendChild(link);
+    return cssPromise;
 }
 
 function readConfig() {
@@ -56,10 +90,16 @@ function readConfig() {
     }
 }
 
+function setLoadingMessage(text, isError = false) {
+    if (!loadingEl) return;
+    loadingEl.classList.toggle('is-error', isError);
+    if (loadingTextEl) loadingTextEl.textContent = text || '';
+    loadingEl.hidden = false;
+}
+
 function showLoadError() {
     if (!loadingEl) return;
-    loadingEl.textContent = loadingEl.dataset.error || '';
-    loadingEl.hidden = false;
+    setLoadingMessage(loadingEl.dataset.error || '', true);
 }
 
 function ensureWaline() {
@@ -67,14 +107,13 @@ function ensureWaline() {
     const config = readConfig();
     const mount = root ? root.querySelector('#waline') : null;
     if (!config || !mount) return;
-    ensureWalineCss();
     loading = true;
     const token = ++loadToken;
     if (loadingEl) {
-        loadingEl.textContent = loadingEl.dataset.loading || '';
-        loadingEl.hidden = false;
+        setLoadingMessage(loadingEl.dataset.loading || '');
     }
-    loadWalineScript()
+    ensureWalineCss()
+        .then(() => loadWalineScript())
         .then(({ init }) => {
             if (token !== loadToken || !root || !root.isConnected) return;
             walineInstance = init({
@@ -115,6 +154,7 @@ function openPanel() {
     panel.setAttribute('aria-hidden', 'false');
     toggleBtn.setAttribute('aria-expanded', 'true');
     document.documentElement.classList.add('comments-open');
+    setBackgroundInert(true);
     if (closeBtn) closeBtn.focus({ preventScroll: true });
     ensureWaline();
 }
@@ -127,15 +167,35 @@ function closePanel(restoreFocus = true) {
     panel.setAttribute('aria-hidden', 'true');
     toggleBtn.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('comments-open');
+    setBackgroundInert(false);
     if (restoreFocus && panel.contains(document.activeElement)) {
         toggleBtn.focus({ preventScroll: true });
     }
 }
 
 function onKeydown(e) {
-    if (open && e.key === 'Escape') {
+    if (!open) return;
+    if (e.key === 'Escape') {
         e.preventDefault();
         closePanel();
+        return;
+    }
+    if (e.key !== 'Tab' || !panel) return;
+    const focusable = [...panel.querySelectorAll(FOCUSABLE_SELECTOR)]
+        .filter((el) => !el.hidden && el.getClientRects().length > 0);
+    if (!focusable.length) {
+        e.preventDefault();
+        return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !panel.contains(active))) {
+        e.preventDefault();
+        last.focus();
+    } else if (!e.shiftKey && (active === last || !panel.contains(active))) {
+        e.preventDefault();
+        first.focus();
     }
 }
 
@@ -146,6 +206,7 @@ function resetComments() {
         try { walineInstance.destroy(); } catch (err) { /* ignore */ }
     }
     walineInstance = null;
+    setBackgroundInert(false);
     if (root) {
         root.classList.remove('is-open');
         if (panel) {
@@ -162,6 +223,7 @@ function resetComments() {
     backdrop = null;
     closeBtn = null;
     loadingEl = null;
+    loadingTextEl = null;
 }
 
 export function initComments() {
@@ -179,6 +241,7 @@ export function initComments() {
     backdrop = root.querySelector('#comments-backdrop');
     closeBtn = root.querySelector('#comments-close');
     loadingEl = root.querySelector('#comments-loading');
+    loadingTextEl = root.querySelector('#comments-loading .comments-loading-text');
     if (!panel || !toggleBtn) {
         resetComments();
         return;

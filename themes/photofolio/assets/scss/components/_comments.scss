@@ -4,8 +4,9 @@
    懸浮按鈕與返回頂部同款圓形（位於其上方，固定右下）；點擊打開右側抽屜式
    面板 + 遮罩。面板與遮罩 z-index 用 --z-comments（1010）：高於頁頭、低於
    燈箱（9999），打開燈箱時評論窗口不會蓋在燈箱之上。
-   Waline 樣式表由 comments.js 首次打開時才動態注入；此處把 Waline CSS 變量
-   映射到站點 token（!important 抵消 CDN 樣式表在後注入的 :root 默認值）。 */
+   Waline 樣式表由 comments.js 首次打開時才動態注入並等待就緒（load 後才初始化
+   內容）；此處把 Waline CSS 變量映射到站點 token（!important 抵消 CDN 樣式表
+   在後注入的 :root 默認值）。 */
 html.comments-open {
     overflow: hidden;
 }
@@ -13,26 +14,26 @@ html.comments-open {
 .comments-toggle {
     position: fixed;
     right: var(--space-2xl);
-    /* 疊在返回頂部按鈕上方（返回頂部激活時 bottom: --space-2xl，高 control-md） */
     bottom: calc(var(--space-2xl) + var(--control-md) + var(--space-base));
     width: var(--control-md);
     height: var(--control-md);
     border-radius: 50%;
-    background-color: var(--color-bg-card);
+    background-color: var(--color-bg);
     color: var(--color-text-secondary);
     border: 0.0625em solid var(--color-border);
-    box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: var(--z-back-to-top);
 
-    transition: color var(--transition-standard), background-color var(--transition-standard);
+    transition: color var(--transition-standard), background-color var(--transition-standard), border-color var(--transition-standard);
 
     &:hover,
     &:focus-visible {
         color: var(--color-accent);
+        border-color: var(--color-accent);
     }
 
     &:focus-visible {
@@ -74,7 +75,7 @@ html.comments-open {
     background: var(--color-bg-card);
     color: var(--color-text);
     border-left: 0.0625em solid var(--color-border);
-    box-shadow: var(--shadow-pop);
+    box-shadow: none;
     transform: translateX(100%);
     visibility: hidden;
     transition: transform var(--transition-layout), visibility var(--transition-layout);
@@ -135,13 +136,24 @@ html.comments-open {
 .comments-body {
     flex: 1 1 auto;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-lg) var(--space-xl) var(--space-2xl);
 }
 
 .comments-loading {
+    /* 載入中占据面板內容區中央：上下留白由 flex 平分，轉圈在上、文案在下 */
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-base);
     margin: 0;
+    padding: var(--space-4xl) var(--space-base);
+    text-align: center;
     font-family: var(--font-meta);
     font-size: var(--size-sm);
     color: var(--color-text-muted);
@@ -149,6 +161,21 @@ html.comments-open {
     &[hidden] {
         display: none;
     }
+
+    &.is-error .comments-spinner {
+        display: none;
+    }
+}
+
+/* 與燈箱/足跡地圖同款加載轉圈（功能性狀態指示；減弱動態下仍保持旋轉） */
+.comments-spinner {
+    flex: none;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border: 0.1875em solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
 }
 
 /* ===== Waline 站點化樣式（2026-12-17）===== */

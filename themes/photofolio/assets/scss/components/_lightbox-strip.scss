@@ -33,7 +33,7 @@
 .lightbox-strip {
     flex: none;
     position: relative;
-    z-index: 2; /* 与 .lightbox-body 同层，高于毛玻璃背景 */
+    z-index: 2; /* 与 .lightbox-body 同层，高于背景遮罩 */
     height: var(--lightbox-strip-height);
     /* 主图缩放时淡出但保留布局（见 _lightbox-magnify.scss） */
     transition: opacity var(--transition-layout), visibility var(--transition-layout);
@@ -48,8 +48,8 @@
 }
 
 /* 桌面端：条改为内容区底部的透明覆盖层（不再占 flex 行高），图片区/面板
-   底部预留条高、图片内容仍在条上方，但图片区与辉光继续延伸到条背后，
-   条直接浮在毛玻璃背景上——不新增背景层，也不在图片区底缘裁出硬边界 */
+   底部预留条高、图片内容仍在条上方，但图片区与背景遮罩继续延伸到条背后，
+   条直接浮在灯箱主题径向背景上——不新增背景层，也不在图片区底缘裁出硬边界 */
 @media (min-width: 1001px) {
     .lightbox-strip {
         position: absolute;
@@ -99,13 +99,13 @@
     width: calc(var(--strip-ratio, 1.5) * var(--lightbox-strip-thumb-height));
     box-sizing: border-box;
     padding: 0;
-    border: 0.0625em solid hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-4));
-    border-radius: 0.1875em;
+    border: 0.0625em solid var(--color-border);
+    border-radius: 0;
     background: none;
     overflow: hidden;
     opacity: 0.42;
     cursor: pointer;
-    transition: opacity var(--transition-standard), border-color var(--transition-standard), box-shadow var(--transition-standard);
+    transition: opacity var(--transition-standard), border-color var(--transition-standard);
     -webkit-user-drag: none;
 
     img {
@@ -127,6 +127,5 @@
     &.is-active {
         opacity: 1;
         border-color: var(--color-accent);
-        box-shadow: 0 0 0 0.0625em var(--color-accent);
     }
 }

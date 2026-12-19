@@ -13,10 +13,10 @@
 
 ## SEO
 
-- `head.html` 包含 meta description、canonical、Open Graph（`og:*`）、Twitter Card；SPA 导航后 `page-transition.js` 从新页面 head 同步这些页面级标签（canonical/OG/Twitter/description/RSS alternate），站点级样式/字体/JSON-LD 不动；例外是按需等宽字体（`data-page-font` 标记的 stylesheet link）——目标页 head 需要而当前尚未加载时补注入，避免从首页 SPA 进入日誌/拍攝檔案页时 JetBrains Mono 未加载、刷新才生效（2026-12-16）
+- `head.html` 包含 meta description、canonical、Open Graph（`og:*`）、Twitter Card；SPA 导航后 `page-transition.js` 从新页面 head 同步这些页面级标签（canonical/OG/Twitter/description/RSS alternate），站点级样式/字体/JSON-LD 不动；等宽字体样式表已在 `head.html` 全站以 `media=print onload` 异步加载（2026-12-19 画册版式全站使用），不再需要换页按需补注入
 - OG/Twitter 图片：页面 `.Params.cover` 优先；无 cover 的首页/全部作品/系列/足迹/关于回退展示顺序最前的精选（无则作品首张）
 - RSS 只保留首页合并 feed（`/index.xml`，照片 + 日誌）；section 输出设为仅 HTML，不再生成空的 `/section/index.xml` 与 `rel=alternate`；页脚版权行末尾以「·RSS」链接指向该 feed（`params.enableFooterRss` 开关，文案与分隔符走 i18n）；链接以新窗口打开（`target="_blank" rel="noopener"`，避免离开站内页面去显示 XML，且 SPA 导航拦截会放行该链接）
-- 订阅源每张作品、每篇日誌各一条，照片与日誌各自取最近 `feedCount` 条后按发布时间倒序合并输出（最多 2 × `feedCount` 条）：作品用 `published`（缺失回退 `time`），日誌用 `date`；`guid` 作品用 `src`、日誌用 `Permalink`（稳定唯一）。作品链接指向灯箱深链 `/archives/?p=<slug>`——补发旧拍摄日期的作品也会成为新条目；描述文本给出「地點 · 日期 · 焦距 · 光圈 · 快門 · 感光度」并以 `<br />` 另起一行附「來源：」+ 同一深链（读者端通常只渲染描述、看不到 item link）。日誌条目给出日期、纯文本摘要（front matter `description` 优先，否则 `Summary` 去标签）并另起一行附「閱讀全文：」+ 原文链接；正文不输出（图片走 `data-src` 懒加载，阅读器不显示）。`<description>` 按转义 HTML 输出（文本先 `htmlEscape`、换行替换为转义 `<br />`）——多数阅读器按 HTML 渲染描述，纯文本换行会被折成空格（2026-12-07）
+- 订阅源：同一批新增的照片合并为一个更新条目、日誌每篇一条，照片与日誌各自取最近 `feedCount` 条更新后按发布时间倒序合并输出（最多 2 × `feedCount` 条）。照片按 `published` 时间戳分组（同一次提交新增的照片共用同一 `published`；缺失 `published` 的旧数据按单张独立、回退拍摄时间）：单张条目用 `alt` 标题、灯箱深链 `/archives/?p=<slug>`、`guid` 用 `src`；多张批次标题为 i18n「新增 N 張照片」、链接指向 `/archives/`、`guid` 为 `batch-<published Unix 秒>`。批次描述逐张列出照片：标题独占一行、地点·日期一行、拍摄参数一行、「來源：灯箱深链」独占一行，照片之间空一行；单张描述同样按地点·日期 / 拍摄参数 / 來源各占一行。日誌取 `date`，条目给出日期、纯文本摘要（front matter `description` 优先，否则 `Summary` 去标签）并另起一行附「閱讀全文：」+ 原文链接；正文不输出（图片走 `data-src` 懒加载，阅读器不显示）。`<description>` 按转义 HTML 输出（文本先 `htmlEscape`、换行替换为转义 `<br />`）——多数阅读器按 HTML 渲染描述，纯文本换行会被折成空格（2026-12-07；同批合并 2026-12-18）
 - sitemap 由 Hugo 自动生成
 
 ---
@@ -40,4 +40,4 @@
 6. **resize**：同档位行成员冻结按比例缩放；跨档位重新规划整组行并做 FLIP + 锚点滚动补偿
 7. **筛选切换**：按整页容器渐进加载模式重启网格（重建计划与页面高度，先揭示视口内行后逐行补载）；拍平行容器时行内照片 insertBefore 第一个游离项（保持展示顺序）
 8. **提交**：忽略 CHANGELOG.md，版本号由用户决定；用户说「发布」才包含 CHANGELOG
-9. **評論懶加載**：Waline CSS / `@waline/client@3` JS / 評論數據只在首次點擊懸浮評論按鈕時加載（不點擊頁面訪問零 Waline 請求）；頁面只渲染懸浮按鈕、面板骨架與 `#waline-config` JSON；`initComments` 只綁定點擊事件，SPA 換頁銷毀舊實例
+9. **評論懶加載**：Waline CSS / `@waline/client@3` JS / 評論數據只在首次點擊懸浮評論按鈕時加載（不點擊頁面訪問零 Waline 請求），且先等待 Waline CSS `load` 完成再初始化內容以避免首幀散亂；頁面只渲染懸浮按鈕、面板骨架與 `#waline-config` JSON；`initComments` 只綁定點擊事件，SPA 換頁銷毀舊實例

@@ -3,7 +3,7 @@
  * 把 OSS 处理参数 format,avif 改回 format,webp 重试一次
  *
  * - 经 document 捕获阶段 error 监听（图片 error 不冒泡，必须 capture）——
- *   覆盖全部 img：模板图、JS 动态层（辉光/背景）、懒加载 reveal 后的图
+ *   覆盖全部 img：模板图、JS 动态层（背景）、懒加载 reveal 后的图
  * - dataset 记录兜底 URL：兜底重试仍失败时不再循环
  */
 export function initAvifFallback() {

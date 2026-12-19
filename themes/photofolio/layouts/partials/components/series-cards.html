@@ -1,9 +1,17 @@
 {{- /* 系列目录卡片网格（系列页、首页系列区块、详情页「其他系列」共用）：封面图 + 系列名 + 总张数，
        卡片按各系列最新照片时间降序排列（见下方排序块）
        输入：.covers（series + is_cover 封面作品集）、.allPhotos（全站展示顺序作品集，用于统计各系列总张数与最新照片时间）
-       卡片为叠字样式：封面铺满，标题/张数压在底部渐变上，右侧带跳转箭头；
+       卡片为上圖下文畫冊樣式：封面自然比例（輸出寬高屬性預留空間）、下方標題/編號/張數/詩句；
        列数由 collection-grid-flip 按 1/2/3/3 列接管 */ -}}
 {{- $seriesCounts := dict -}}
+{{- /* 系列頁 description（詩句）供卡片標題下顯示 */ -}}
+{{- $seriesPoems := dict -}}
+{{- range where site.RegularPages "Section" "series" -}}
+    {{- $sp := . -}}
+    {{- with .Description -}}
+        {{- $seriesPoems = merge $seriesPoems (dict $sp.Title .) -}}
+    {{- end -}}
+{{- end -}}
 {{- /* 各系列最新照片时间（time 最大值，含系列内页）：卡片排序键 */ -}}
 {{- $seriesLatest := dict -}}
 {{- range .allPhotos -}}
@@ -46,19 +54,23 @@
                         "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
                         "quality" ($cfg.quality | default 80)
                         "alt" $cover.series
+                        "imgWidth" $cover.width
+                        "imgHeight" $cover.height
                         "loading" "eager"
                         "fetchpriority" true) }}
                 {{ else }}
                     {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                    <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy">
+                    <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy"{{ with $cover.width }} width="{{ . }}"{{ end }}{{ with $cover.height }} height="{{ . }}"{{ end }}>
                 {{ end }}
             </div>
             <div class="collection-info">
+                <span class="collection-no" aria-hidden="true">{{ printf "%02d" (add $cardIndex 1) }}</span>
                 <h3 class="collection-title">{{ $cover.series }}</h3>
-                <p class="collection-count">{{ i18n "photo_count" (dict "Count" (index $seriesCounts $cover.series)) }}</p>
-                {{- /* 右侧跳转箭头：首页/目录页叠字卡与底部入口卡一致 */ -}}
-                <span class="collection-arrow" aria-hidden="true">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
+                <p class="collection-count">{{ i18n "card_photo_count" (dict "Count" (index $seriesCounts $cover.series)) }}</p>
             </div>
+            {{- with (index $seriesPoems $cover.series) -}}
+                <p class="collection-poem">{{ . }}</p>
+            {{- end -}}
         </a>
         {{- $cardIndex = add $cardIndex 1 -}}
     {{- end -}}

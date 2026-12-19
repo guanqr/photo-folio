@@ -1,19 +1,40 @@
-/* ===== 页头描述/计数行 =====
-   分类/系列诗句与照片页/日志页计数统一：LXGW（--font-meta）+ small + muted */
-.page-description,
-.page-count {
-    font-family: var(--font-meta);
-    font-size: var(--size-sm);
+/* ===== 畫冊章節編號 / 大寫英文索引（頁頭與首頁區塊共用，等寬字體） ===== */
+.section-en {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-15);
+    text-transform: uppercase;
     color: var(--color-text-muted);
 }
 
-/* ===== Empty State & Placeholder ===== */
+/* ===== 页头描述/计数行（畫冊題記式） ===== */
+.page-description {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-10);
+    color: var(--color-text-muted);
+}
+
+.page-count {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-6);
+    color: var(--color-text-muted);
+}
+
+.page-description + .page-count {
+    margin-top: var(--space-2xs);
+}
+
+/* ===== Empty State & Placeholder（紙面留白，無底色圓角框） ===== */
 .empty-state {
     text-align: center;
     padding: var(--space-5xl) var(--space-2xl);
-    background: var(--color-bg-secondary);
-    border-radius: var(--radius-lg);
-    border: 0.0625em dashed var(--color-border);
+    background: transparent;
+    border-radius: 0;
+    border-top: 0.0625em solid var(--color-border);
+    border-bottom: 0.0625em solid var(--color-border);
     margin: var(--space-2xl) 0;
 
     .empty-icon {
@@ -49,33 +70,30 @@
 /* ===== Back to Top Button ===== */
 .back-to-top {
     position: fixed;
-    /* 隐藏/显示用 bottom 位移（不用 transform——fixed + transform + 过渡时长>0
-       是 WebKit 旋转后视口宽度永久取旧值的常驻触发模式，iPad Safari 横竖屏
-       样式不切换的根因之一，故彻底移除 transform） */
     bottom: calc(var(--space-5xl) * -1);
     right: var(--space-2xl);
     width: var(--control-md);
     height: var(--control-md);
     border-radius: 50%;
-    background-color: var(--color-bg-card);
+    background-color: var(--color-bg);
     color: var(--color-text-secondary);
     border: 0.0625em solid var(--color-border);
-    box-shadow: 0 0.25em 1em hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-3));
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: var(--z-back-to-top); /* 低于 Header，避免遮挡 */
+    z-index: var(--z-back-to-top);
 
-    /* 初始隐藏状态 */
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-standard), visibility var(--transition-standard), bottom var(--transition-lift), color var(--transition-standard);
+    transition: opacity var(--transition-standard), visibility var(--transition-standard), bottom var(--transition-standard), color var(--transition-standard), border-color var(--transition-standard);
 
-    /* hover 仅图标转强调色，不填充背景 */
+    /* hover / 聚焦仅图标转强调色，不填充背景 */
     &:hover,
     &:focus-visible {
         color: var(--color-accent);
+        border-color: var(--color-accent);
     }
 
     &:focus-visible {

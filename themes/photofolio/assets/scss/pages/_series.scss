@@ -10,7 +10,7 @@
     padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
 }
 
-/* 作品栏：复用 masonry 引擎（两端对齐行、行内等高），全宽 */
+/* 作品栏：复用 masonry 引擎（固定欄等寬自然高度），全宽 */
 .series-masonry {
     width: 100%;
 }
@@ -24,24 +24,17 @@
     padding-bottom: var(--space-footer-gap);
 }
 
-/* 系列/分类详情页底端「其他系列/分類」联动入口：与目录页同款卡片，顶部加分隔线。
-   原 margin-top 1.7em 是按页脚 0.85em 字号换算出的派生值；统一间距标尺后
-   取 --space-xl（1.5em，2026-11-14） */
+/* 系列/分类详情页底端「其他系列/分類」联动入口：与首页区块完全同款（无顶部分隔线，
+   标题行与「查看全部」落在卡片下方的 .home-section-foot） */
 .related-cards {
-    margin-top: var(--space-xl);
-    padding-top: var(--space-4xl);
-    border-top: 0.0625em solid var(--color-border);
-    transition: border-color var(--transition-standard);
+    margin-top: 0;
+    padding-top: 0;
 }
 
-.related-cards-head {
-    margin-top: 0; /* 区块本身已有 padding-top，不与标题行上边距叠加 */
-}
-
-/* H2 标题：与日志页 H2 一致为 --size-2xl（1.728em），低于页 H1 secondary（2.0736em） */
-.related-cards-title {
-    @extend %section-heading;
-    font-size: var(--size-2xl);
-    margin: 0;
+/* 详情页的瀑布流区块若后面紧跟 related-cards，不再保留页尾留白——
+   两区块之间统一只由 .home-section-head 的上留白（φ × --space-2xl）承担 */
+.masonry-container:has(+ .related-cards),
+.series-photos:has(+ .related-cards) {
+    padding-bottom: 0;
 }
 

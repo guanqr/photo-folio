@@ -1,113 +1,206 @@
 {{ define "main" }}
-{{/* ================= 首页轮播：按展示顺序取精选图，数量由 carouselCount 配置（1-12 张） ================= */}}
-<section class="carousel-section">
-    {{ $sortedPhotos := partialCached "utils/photo-sorted.html" . "display" }}
-    {{ $featured := slice }}
-    {{ range $sortedPhotos }}
-        {{ if .featured }}
-            {{ $featured = $featured | append . }}
-        {{ end }}
+{{ $sortedPhotos := partialCached "utils/photo-sorted.html" . "display" }}
+{{ $featured := slice }}
+{{ range $sortedPhotos }}
+    {{ if .featured }}
+        {{ $featured = $featured | append . }}
     {{ end }}
-    {{/* 轮播图数量：默认 12 张，钳制在 1-12 之间 */}}
-    {{ $carouselCount := .Site.Params.carouselCount | default 12 | int }}
-    {{ if lt $carouselCount 1 }}{{ $carouselCount = 1 }}{{ end }}
-    {{ if gt $carouselCount 12 }}{{ $carouselCount = 12 }}{{ end }}
-    {{ $carouselPhotos := first $carouselCount $featured }}
+{{ end }}
+{{/* 轮播图数量：默认 12 张，钳制在 1-12 之间 */}}
+{{ $carouselCount := .Site.Params.carouselCount | default 12 | int }}
+{{ if lt $carouselCount 1 }}{{ $carouselCount = 1 }}{{ end }}
+{{ if gt $carouselCount 12 }}{{ $carouselCount = 12 }}{{ end }}
+{{ $carouselPhotos := first $carouselCount $featured }}
+{{/* 封面左側統計：作品 / 分類 / 系列 / 日誌 */}}
+{{ $categoryCount := 0 }}
+{{ with site.GetPage "categories" }}{{ $categoryCount = len .Sections }}{{ end }}
+{{ $seriesCount := len (where site.RegularPages "Section" "series") }}
+{{ $journalCount := len (where site.RegularPages "Section" "journal") }}
 
-    {{ if gt (len $carouselPhotos) 0 }}
-        <div class="carousel" id="home-carousel" data-autoplay-ms="{{ .Site.Params.carouselInterval }}">
-            <div class="carousel-track">
-                {{ $carouselCfg := site.Params.imageSizes | default dict }}
-                {{ range $i, $photo := $carouselPhotos }}
-                {{ $cs := partial "utils/carousel-srcset.html" (dict "photo" $photo "site" $.Site) }}
-                {{/* URL 属性整段经 safeHTMLAttr 输出：srcset 含空格/逗号，交给 Hugo 会被按
-                   URL 上下文转义；同时保证 preload 与 img 的候选 URL 编码完全一致（否则
-                   中文路径分别按大写/小写百分号编码，浏览器视为两个 URL 重复下载） */}}
-                {{ $srcAttr := printf `src="%s"` ($cs.src | htmlEscape) }}
-                {{ $srcsetAttr := printf `srcset="%s"` ($cs.srcset | htmlEscape) }}
-                {{ $dataSrcAttr := printf `data-src="%s"` ($cs.src | htmlEscape) }}
-                {{ $dataSrcsetAttr := printf `data-srcset="%s"` ($cs.srcset | htmlEscape) }}
-                {{/* 非激活 slide 对读屏器隐藏（aria-hidden 随切换由 carousel.js 同步） */}}
-                <div class="carousel-slide{{ if eq $i 0 }} active{{ end }}"{{ if ne $i 0 }} aria-hidden="true"{{ end }}>
-                    <div class="carousel-photo">
-                        {{/* 首张保持 src/srcset + eager + fetchpriority（LCP 元素，hero-preload
-                            同步 imagesrcset）；其余张 data-src/data-srcset 由 JS 按需加载，
-                            邻居在 requestIdleCallback 中预取 */}}
-                        {{ if eq $i 0 }}
-                            {{ partial "utils/picture.html" (dict
-                                "src" $photo.src
-                                "hash" ($photo.hash | default "")
-                                "site" site
-                                "widths" ($carouselCfg.carouselWidths | default (slice 640 960 1280 1920))
-                                "fallbackWidth" ($carouselCfg.carousel | default 1920)
-                                "quality" ($carouselCfg.carouselQuality | default 85)
-                                "sizes" "100vw"
-                                "alt" $photo.alt
-                                "class" "carousel-img"
-                                "loading" "eager"
-                                "fetchpriority" true) }}
-                        {{ else }}
-                            <img {{ $dataSrcAttr | safeHTMLAttr }} {{ $dataSrcsetAttr | safeHTMLAttr }} sizes="100vw" decoding="async" alt="{{ $photo.alt }}" class="carousel-img">
+{{/* ================= 畫冊封面：左側題記 + 統計，右側精選輪播 ================= */}}
+<section class="home-cover">
+    <div class="container home-cover-grid">
+        {{ if gt (len $carouselPhotos) 0 }}
+        <div class="hero-media">
+            <div class="carousel" id="home-carousel" data-autoplay-ms="{{ .Site.Params.carouselInterval }}">
+                <div class="carousel-track">
+                    {{ $carouselCfg := site.Params.imageSizes | default dict }}
+                    {{ range $i, $photo := $carouselPhotos }}
+                    {{ $cs := partial "utils/carousel-srcset.html" (dict "photo" $photo "site" $.Site) }}
+                    {{/* URL 属性整段经 safeHTMLAttr 输出：srcset 含空格/逗号，交给 Hugo 会被按
+                       URL 上下文转义；同时保证 preload 与 img 的候选 URL 编码完全一致（否则
+                       中文路径分别按大写/小写百分号编码，浏览器视为两个 URL 重复下载） */}}
+                    {{ $srcAttr := printf `src="%s"` ($cs.src | htmlEscape) }}
+                    {{ $srcsetAttr := printf `srcset="%s"` ($cs.srcset | htmlEscape) }}
+                    {{ $dataSrcAttr := printf `data-src="%s"` ($cs.src | htmlEscape) }}
+                    {{ $dataSrcsetAttr := printf `data-srcset="%s"` ($cs.srcset | htmlEscape) }}
+                    {{/* 非激活 slide 对读屏器隐藏（aria-hidden 随切换由 carousel.js 同步） */}}
+                    <div class="carousel-slide{{ if eq $i 0 }} active{{ end }}"{{ if ne $i 0 }} aria-hidden="true"{{ end }}>
+                        <div class="carousel-photo">
+                            {{/* 首张保持 src/srcset + eager + fetchpriority（LCP 元素，hero-preload
+                                同步 imagesrcset）；其余张 data-src/data-srcset 由 JS 按需加载，
+                                邻居在 requestIdleCallback 中预取 */}}
+                            {{ if eq $i 0 }}
+                                {{ partial "utils/picture.html" (dict
+                                    "src" $photo.src
+                                    "hash" ($photo.hash | default "")
+                                    "site" site
+                                    "widths" ($carouselCfg.carouselWidths | default (slice 640 960 1280 1920))
+                                    "fallbackWidth" ($carouselCfg.carousel | default 1920)
+                                    "quality" ($carouselCfg.carouselQuality | default 85)
+                                    "sizes" "(min-width: 1185px) 640px, (min-width: 769px) 58vw, 100vw"
+                                    "alt" $photo.alt
+                                    "class" "carousel-img"
+                                    "loading" "eager"
+                                    "fetchpriority" true) }}
+                            {{ else }}
+                                <img {{ $dataSrcAttr | safeHTMLAttr }} {{ $dataSrcsetAttr | safeHTMLAttr }} sizes="(min-width: 1185px) 640px, (min-width: 769px) 58vw, 100vw" decoding="async" alt="{{ $photo.alt }}" class="carousel-img">
+                            {{ end }}
+                        </div>
+                    </div>
+                    {{ end }}
+                </div>
+                <div class="carousel-caption-stack">
+                    {{ range $i, $photo := $carouselPhotos }}
+                    {{ $captionDate := "" }}
+                    {{ with $photo.time }}
+                        {{ $captionDate = i18n "date_format_lightbox" (dict "Year" (. | time.Format "2006") "Month" (. | time.Format "01") "Day" (. | time.Format "02")) }}
+                    {{ end }}
+                    <div class="carousel-caption{{ if eq $i 0 }} is-active{{ end }}"{{ if ne $i 0 }} aria-hidden="true"{{ end }}>
+                        <span class="carousel-caption-title">{{ $photo.alt }}</span>
+                        {{ if or $photo.location $captionDate }}
+                        <span class="carousel-caption-meta">
+                            {{- with $photo.location }}<span class="carousel-caption-place">{{ . }}</span>{{ end -}}
+                            {{- if and $photo.location $captionDate }}<span class="carousel-caption-sep">{{ i18n "list_separator" }}</span>{{ end -}}
+                            {{- with $captionDate }}<span class="carousel-caption-date">{{ . }}</span>{{ end -}}
+                        </span>
                         {{ end }}
                     </div>
+                    {{ end }}
                 </div>
-                {{ end }}
+                <div class="carousel-dots" id="carousel-dots"></div>
             </div>
-
-            <div class="carousel-dots" id="carousel-dots"></div>
-
-            {{/* 整体黑色透明遮罩，让轮播图整体暗一些 */}}
-            <div class="carousel-dim"></div>
-
-            {{/* 标题与副标题悬浮在轮播图中央 */}}
-            <div class="carousel-overlay">
-                <h1 class="carousel-hero-title">{{ .Site.Params.heroTitle }}</h1>
-                <p class="carousel-hero-subtitle">{{ .Site.Params.heroSubtitle }}</p>
-                {{/* 大字下方的胶囊按钮（站内链接由 SPA 拦截切换页面） */}}
-                <div class="carousel-actions">
-                    <a href="/archives/" class="carousel-action-btn">{{ i18n "hero_view_gallery" }}</a>
-                    <a href="/about/" class="carousel-action-btn">{{ i18n "hero_about_me" }}</a>
-                </div>
-            </div>
-
-            {{/* 向下滚动箭头：点击平滑滚动到分类卡片区域 */}}
-            <button class="carousel-scroll-down" id="carousel-scroll-down" aria-label="{{ i18n "scroll_down" }}">
-                {{ partial "utils/icon.html" (dict "name" "arrow_down" "variant" "thick") }}
-            </button>
         </div>
         {{ end }}
+
+        <div class="home-cover-text">
+            <h1 class="carousel-hero-title">{{ .Site.Params.heroTitle }}</h1>
+            <p class="carousel-hero-subtitle">{{ .Site.Params.heroSubtitle }}</p>
+            <div class="hero-stats">
+                <a class="hero-stat" href="{{ "archives/" | relURL }}"><b>{{ len $sortedPhotos }}</b><span>{{ i18n "hero_stat_photos" }}</span></a>
+                <a class="hero-stat" href="{{ "categories/" | relURL }}"><b>{{ $categoryCount }}</b><span>{{ i18n "hero_stat_categories" }}</span></a>
+                <a class="hero-stat" href="{{ "series/" | relURL }}"><b>{{ $seriesCount }}</b><span>{{ i18n "hero_stat_series" }}</span></a>
+                <a class="hero-stat" href="{{ "journal/" | relURL }}"><b>{{ $journalCount }}</b><span>{{ i18n "hero_stat_journals" }}</span></a>
+            </div>
+        </div>
+    </div>
 </section>
 
-{{/* ================= 分类入口（轮播图下方，下拉后可见） ================= */}}
+{{/* ================= 分类入口 ================= */}}
 <section class="home-section" id="categories-grid">
     <div class="container">
         {{ $categoriesSection := site.GetPage "categories" }}
-        <div class="home-section-head">
-            <h2 class="home-section-title">{{ i18n "categories_title" }}</h2>
-            {{ with $categoriesSection }}
-                {{/* 首页只展示前几张卡片（CSS 按断点隐藏），其余入口统一放这里 */}}
-                <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_categories" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
-            {{ end }}
+        <div class="home-section-head has-heading-anchor">
+            <div class="journal-heading-wrap journal-heading-wrap--h2">
+                <a class="journal-anchor" href="#categories-grid" aria-label="{{ i18n "journal_heading_anchor" }}">
+                    {{ partial "utils/icon.html" (dict "name" "link") }}
+                </a>
+                <h2 class="home-section-title">{{ i18n "categories_title" }}</h2>
+            </div>
+            <span class="section-en">{{ i18n "section_en_categories" }}</span>
         </div>
         {{/* 分类目录卡片（与 /categories/ 合集页同款；见 categories-cards.html） */}}
         {{ if $categoriesSection }}
             {{ partial "components/categories-cards.html" (dict "sections" $categoriesSection.Sections.ByWeight "allPhotos" $sortedPhotos "coverMode" (.Site.Params.categoryCover | default "latest-landscape")) }}
+            <div class="home-section-foot">
+                <a class="home-section-more" href="{{ $categoriesSection.RelPermalink }}"><span>{{ i18n "home_more_categories" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
+            </div>
         {{ end }}
     </div>
 </section>
 
-{{/* ================= 系列（系列封面卡片，分类下方） ================= */}}
+{{/* ================= 系列 ================= */}}
 {{ $coverPhotos := partial "components/series-covers.html" (dict "photos" $sortedPhotos) }}
 {{ if gt (len $coverPhotos) 0 }}
-<section class="home-section">
+<section class="home-section" id="series-grid">
     <div class="container">
-        <div class="home-section-head">
-            <h2 class="home-section-title">{{ i18n "series_title" }}</h2>
-            {{ with site.GetPage "series" }}
-                <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_series" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
-            {{ end }}
+        <div class="home-section-head has-heading-anchor">
+            <div class="journal-heading-wrap journal-heading-wrap--h2">
+                <a class="journal-anchor" href="#series-grid" aria-label="{{ i18n "journal_heading_anchor" }}">
+                    {{ partial "utils/icon.html" (dict "name" "link") }}
+                </a>
+                <h2 class="home-section-title">{{ i18n "series_title" }}</h2>
+            </div>
+            <span class="section-en">{{ i18n "section_en_series" }}</span>
         </div>
         {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos) }}
+        {{ with site.GetPage "series" }}
+            <div class="home-section-foot">
+                <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_series" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
+            </div>
+        {{ end }}
+    </div>
+</section>
+{{ end }}
+
+{{/* ================= 手記與日誌 ================= */}}
+{{ $journalPages := (where site.RegularPages "Section" "journal").ByDate.Reverse }}
+{{ if gt (len $journalPages) 0 }}
+{{ $featuredJournal := false }}
+{{ with site.Params.homeJournalFeatured }}
+    {{ with site.GetPage (printf "/journal/%s" .) }}
+        {{ if eq .Section "journal" }}{{ $featuredJournal = . }}{{ end }}
+    {{ end }}
+{{ end }}
+{{ if not $featuredJournal }}{{ $featuredJournal = index $journalPages 0 }}{{ end }}
+{{ $featuredSummary := $featuredJournal.Summary | plainify | htmlUnescape | strings.TrimSpace }}
+{{ if gt (strings.RuneCount $featuredSummary) 220 }}
+    {{ $featuredSummary = i18n "journal_excerpt_truncated" (dict "Text" (substr $featuredSummary 0 220)) }}
+{{ end }}
+{{ $recentJournals := slice }}
+{{ range $journalPages }}
+    {{ if and (ne . $featuredJournal) (lt (len $recentJournals) 5) }}
+        {{ $recentJournals = $recentJournals | append . }}
+    {{ end }}
+{{ end }}
+<section class="home-section" id="journal">
+    <div class="container">
+        <div class="home-section-head has-heading-anchor">
+            <div class="journal-heading-wrap journal-heading-wrap--h2">
+                <a class="journal-anchor" href="#journal" aria-label="{{ i18n "journal_heading_anchor" }}">
+                    {{ partial "utils/icon.html" (dict "name" "link") }}
+                </a>
+                <h2 class="home-section-title">{{ i18n "journal_home_title" }}</h2>
+            </div>
+            <span class="section-en">{{ i18n "section_en_journal" }}</span>
+        </div>
+        <div class="home-journal-layout">
+            <article class="home-journal-feature">
+                <div class="home-journal-feature-head">
+                    <h3 class="home-journal-feature-title"><a href="{{ $featuredJournal.RelPermalink }}">{{ $featuredJournal.Title }}</a></h3>
+                    {{ if not $featuredJournal.Date.IsZero }}
+                    <time class="home-journal-feature-date" datetime="{{ $featuredJournal.Date.Format "2006-01-02" }}">{{ i18n "date_format_lightbox" (dict "Year" ($featuredJournal.Date.Format "2006") "Month" ($featuredJournal.Date.Format "01") "Day" ($featuredJournal.Date.Format "02")) }}</time>
+                    {{ end }}
+                </div>
+                {{ with $featuredSummary }}
+                    <p class="home-journal-feature-summary">{{ . }}</p>
+                {{ end }}
+                <a class="home-section-more home-journal-feature-more" href="{{ $featuredJournal.RelPermalink }}"><span>{{ i18n "journal_read_more" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
+            </article>
+            <ul class="home-journal-list">
+                {{ range $recentJournals }}
+                <li class="journal-archive-item">
+                    <a class="journal-archive-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                    <time class="journal-archive-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ i18n "date_format_lightbox" (dict "Year" (.Date.Format "2006") "Month" (.Date.Format "01") "Day" (.Date.Format "02")) }}</time>
+                </li>
+                {{ end }}
+            </ul>
+        </div>
+        {{ with site.GetPage "journal" }}
+            <div class="home-section-foot">
+                <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_journals" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
+            </div>
+        {{ end }}
     </div>
 </section>
 {{ end }}

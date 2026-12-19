@@ -1,6 +1,6 @@
 /* ===== Lightbox 主图缩放 ===== */
 /* is-zoomed：图片可越过原图片区绘制、灯箱统一裁切（由 lightbox-magnify.js
-   切换；辉光层由 JS 同步施加同一缩放变换，仍环绕主图）；is-zoom-panel-hidden：
+   切换）；is-zoom-panel-hidden：
    信息面板/缩略图条/箭头淡出但保留布局——进出缩放不触发重排，抽屉无需重测。
    两个类分开是为了退出时先让面板淡入、等图片归位动画结束再摘 is-zoomed
    （期间仍允许图片越界绘制）。图片可越过隐藏的缩略图条/面板区域，以整个
@@ -18,17 +18,17 @@
 
 /* 未缩放时单击主图放大（触屏双击）：桌面用放大光标提示；触屏无光标。
    全屏模式缩放被禁用，排除之——否则 img 自身 cursor 会压过灯箱全屏闲置的 cursor:none */
-.lightbox:not(.is-zoomed):not(.is-fullscreen) .lightbox-media img:not(.lightbox-img-glow) {
+.lightbox:not(.is-zoomed):not(.is-fullscreen) .lightbox-media img {
     cursor: zoom-in;
 }
 
 .lightbox.is-zoomed .lightbox-media,
-.lightbox.is-zoomed .lightbox-media img:not(.lightbox-img-glow) {
+.lightbox.is-zoomed .lightbox-media img {
     cursor: grab;
 }
 
 .lightbox.is-zoomed.is-panning .lightbox-media,
-.lightbox.is-zoomed.is-panning .lightbox-media img:not(.lightbox-img-glow) {
+.lightbox.is-zoomed.is-panning .lightbox-media img {
     cursor: grabbing;
 }
 

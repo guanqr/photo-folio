@@ -1,4 +1,4 @@
-﻿@use "../base/primitives" as *;
+@use "../base/primitives" as *;
 
 /* ===== Lightbox 觀鳥圖鑑 ===== */
 /* slot 恒存在于详情区（无鸟种时块 hidden、slot 高度 0；其后为日誌引用
@@ -176,7 +176,7 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 }
 
 .lightbox-bird-section {
-    margin-top: var(--space-base);
+    margin-top: var(--space-2xl);
 }
 
 .lightbox-bird-text {
@@ -185,7 +185,7 @@ $bird-levels: lc, nt, vu, en, cr, domestic;
 }
 
 .lightbox-bird-sources {
-    margin: var(--space-base) 0 0;
+    margin: var(--space-2xl) 0 0;
     font-size: var(--size-xs);
     line-height: var(--leading-relaxed);
     color: var(--color-text-muted);

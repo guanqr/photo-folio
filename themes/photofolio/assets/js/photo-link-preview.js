@@ -6,6 +6,7 @@
  * 首次懸停才加載縮圖；點擊連結走原 SPA 導航到歸檔頁並由 ?p= 深鏈開燈箱。
  * 事件委託 + 模塊級守衛：SPA 換頁後新連結無需重新綁定；每次頁面初始化先
  * 收起浮窗。觸屏沒有懸停，不觸發（點按直接導航）。
+ * 定位避開固定頂部導航欄：上方空間不足時翻到連結下方。
  */
 const SELECTOR = 'a.journal-photo-link[data-photo-preview]';
 const GAP = 10; // 浮窗與連結的間距（px）
@@ -37,10 +38,15 @@ function position(link) {
     const el = ensurePreview();
     const rect = link.getBoundingClientRect();
     const pr = el.getBoundingClientRect();
+    // 固定頂部導航欄會遮住其下方的浮窗：安全上邊界取導航底邊 + MARGIN，
+    // 上方空間不足時翻到連結下方；視口底部鉗制同樣不得越過該邊界
+    const header = document.querySelector('.site-header');
+    const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+    const minTop = Math.max(MARGIN, headerBottom + MARGIN);
     let top = rect.top - pr.height - GAP;
-    if (top < MARGIN) top = rect.bottom + GAP;
+    if (top < minTop) top = rect.bottom + GAP;
     if (top + pr.height > window.innerHeight - MARGIN) {
-        top = Math.max(MARGIN, window.innerHeight - pr.height - MARGIN);
+        top = Math.max(minTop, window.innerHeight - pr.height - MARGIN);
     }
     let left = rect.left + rect.width / 2 - pr.width / 2;
     left = Math.max(MARGIN, Math.min(left, window.innerWidth - pr.width - MARGIN));

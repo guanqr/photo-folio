@@ -2,7 +2,6 @@ import { initLightboxDrawer } from './lightbox-drawer.js';
 import { initLightboxSwipe } from './lightbox-swipe.js';
 import { initLightboxMeta } from './lightbox-meta.js';
 import { initLightboxBackdrop } from './lightbox-backdrop.js';
-import { initLightboxGlow } from './lightbox-glow.js';
 import { initLightboxCollection } from './lightbox-collection.js';
 import { initLightboxStrip } from './lightbox-strip.js';
 import { initLightboxAutoplay } from './lightbox-autoplay.js';
@@ -34,7 +33,7 @@ export function initLightbox() {
     let autoplay = null; // 自动播放模块（switch 初始化后创建，钩子经闭包引用）
     let magnify = null; // 主图缩放模块（switch 初始化后创建，onPhotoOpen/onCloseStart 经闭包引用）
     const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-media') : null; // 辉光层插入点（主图之前；lightbox 缺失时保持 null——下方守卫兜底）
+    const lightboxImgArea = lightbox ? lightbox.querySelector('.lightbox-media') : null; // 主图区域（lightbox 缺失时保持 null——下方守卫兜底）
     const lightboxImgLoading = document.getElementById('lightbox-img-loading');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const lightboxSolarTerm = document.getElementById('lightbox-solar-term');
@@ -126,11 +125,10 @@ export function initLightbox() {
     const backdropInsertBefore = lightbox.querySelector('.lightbox-topbar');
 
     // 触屏滑动切图（先于 drawer 创建：方向仲裁直接注入、无需可变引用桥接；
-    // getGlow/onSwitch 经惰性闭包指向 switchModule 方法——事件期才求值）
+    // onSwitch 经惰性闭包指向 switchModule 方法——事件期才求值）
     const swipe = initLightboxSwipe({
         img: lightboxImg,
         area: lightboxImgArea,
-        getGlow: () => switchModule.getActiveGlow(),
         onSwitch: (dir, dx) => {
             if (lightbox.classList.contains('is-zoomed')) return; // 缩放中禁止切图
             // 用户主动滑动切图属于手动导航：即使全屏闲置的首次按下被
@@ -245,14 +243,11 @@ export function initLightbox() {
         exifList
     });
 
-    // 毛玻璃背景层（独立模块见 lightbox-backdrop.js）：层栈/淡入淡出/剪枝
+    // 背景层（独立模块见 lightbox-backdrop.js）：模糊缩略图层栈/淡入淡出/剪枝
     const backdrop = initLightboxBackdrop({
         container: lightbox,
         insertBefore: backdropInsertBefore
     });
-
-    // 辉光层（独立模块见 lightbox-glow.js）：层栈/就绪门控/淡入/剪枝
-    const glow = initLightboxGlow();
 
     // 作品集合与预加载（独立模块见 lightbox-collection.js）：收集/邻居预载/照片 URL 同步
     const collection = initLightboxCollection({ shortLens: meta.shortLens, narrowWidth });
@@ -326,7 +321,7 @@ export function initLightbox() {
     }
 
     // 切换管线（独立模块见 lightbox-switch.js）：open/close/prev/next 状态机、
-    // 滑入滑出动画、辉光编排——分析区开合经钩子由本文件接线（两模块互不引用）
+    // 滑入滑出动画——分析区开合经钩子由本文件接线（两模块互不引用）
     const switchModule = initLightboxSwitch({
         lightbox, lightboxImg, lightboxImgLoading, lightboxImgArea,
         btnPrev, btnNext, revealSynced, narrowLightbox,
@@ -352,7 +347,7 @@ export function initLightbox() {
             if (!analysisTrigger) return;
             photos.forEach((p) => prefetchAnalysisData(p.slug, p.hash));
         },
-        glow, backdrop, swipe, drawer,
+        backdrop, swipe, drawer,
         closeBtn: lightboxClose, pageRoots,
         // 切图前取消窄屏开合锚定：旧锚点/隐藏块不得继续改写新照片的 scrollTop
         onSwitchStart: () => {

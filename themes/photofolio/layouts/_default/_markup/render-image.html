@@ -6,7 +6,7 @@
        /images/... 短路径，也接受同一 imageCDN 的完整 URL——按文件名匹配照片
        数据后经 imageCDN 管道缩放（imageSizes.journal）转 AVIF 并带 ?v= 哈希；
        LQIP 模糊占位 + width/height 预留比例 + data-src 懒加载（lazy-load.js
-       接近视口时赋 src 并打 is-loaded）+ slowFadeIn 显形。外部图片保持普通
+       接近视口时赋 src 并打 is-loaded）+ slowFadeIn（0.6s 去饱和收模糊）显形，与瀑布流照片卡完全一致。外部图片保持普通
        img（不重写 URL/不加占位） */ -}}
 {{- $alt := .Text -}}
 {{- $caption := .Title -}}

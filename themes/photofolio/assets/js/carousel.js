@@ -1,35 +1,7 @@
 /**
- * 首页轮播：最新的精选图，淡入淡出自动播放 + 右下角指示器
- * 窄屏指示器为小圆点（当前项绿色放大），桌面端为横条进度条；自动播放始终由 JS 定时器驱动
+ * 首页轮播：最新的精选图，淡入淡出自动播放 + 右下角横条指示器
+ * 图下同步切换标题/地点/日期图注；自动播放始终由 JS 定时器驱动
  */
-
-import { prefersReducedMotion, easeOutCubic } from './utils.js';
-
-const SLIDE_TRANSITION_MS = 1200;
-
-// 自定义平滑滚动：start fast, end slow（类似返回顶部按钮的弹簧感，但无回弹）
-function smoothScrollTo(targetY, duration = 700) {
-    if (prefersReducedMotion()) {
-        window.scrollTo({ top: targetY });
-        return;
-    }
-
-    const startY = window.scrollY;
-    const diff = targetY - startY;
-    const startTime = performance.now();
-
-    function step(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const ease = easeOutCubic(progress);
-        window.scrollTo(0, startY + diff * ease);
-        if (progress < 1) {
-            requestAnimationFrame(step);
-        }
-    }
-
-    requestAnimationFrame(step);
-}
 
 // 模块级自动播放定时器：SPA 离开首页后轮播 DOM 被替换销毁，但闭包定时器
 // 仍持有一整套 slide img 并每 5s 空转——重新进入非首页时清掉上一轮定时器，
@@ -37,7 +9,7 @@ function smoothScrollTo(targetY, duration = 700) {
 let runningTimer = null;
 
 // 页面可见性监听（模块级、随 initCarousel 拆线重挂）：标签页隐藏时定时器
-// 被节流后仍会触发轮换与 Ken Burns 空转——隐藏即停、可见恢复
+// 被节流后仍会触发轮换——隐藏即停、可见恢复
 //（对照系列页氛围粒子的停帧/续帧先例，2026-10-18）
 let onVisibility = null;
 
@@ -45,6 +17,7 @@ let onVisibility = null;
 // 已脱离文档的 slide img 并发起请求；同页重复导航也不能叠加多个回调
 let neighborIdle = null;
 let neighborTimer = null;
+const SLIDE_TRANSITION_MS = 1200;
 
 function cancelNeighborPrefetch() {
     if (neighborIdle !== null && typeof window.cancelIdleCallback === 'function') {
@@ -81,6 +54,7 @@ export function initCarousel() {
 
     const slides = [...carousel.querySelectorAll('.carousel-slide')];
     const dotsEl = carousel.querySelector('.carousel-dots');
+    const captionItems = [...carousel.querySelectorAll('.carousel-caption')];
 
     if (!slides.length || !dotsEl) return;
 
@@ -144,21 +118,6 @@ export function initCarousel() {
     };
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Ken Burns 微缩放（WAAPI）：激活 slide 在自动播放时长内 1→1.05 极缓推近
-    //（fill forwards 保持末端态）；切换时旧 slide 不做缩回——保持放大态随
-    // 交叉淡化淡出（用户要求：展示期与切换均无缩小过程）；旧图重新激活时
-    // 取消残留动画、从 1 重新缓推（此时它正从透明淡入、无可见跳变）
-    const KENBURNS_SCALE = 1.05;
-    const kenBurnsIn = (slide) => {
-        const img = slide.querySelector('img');
-        if (!img) return;
-        img.getAnimations().forEach((a) => a.cancel()); // 清残留（上一轮缓推）防同属性动画叠加
-        img.animate(
-            [{ transform: 'scale(1)' }, { transform: `scale(${KENBURNS_SCALE})` }],
-            { duration: AUTOPLAY_MS, easing: 'linear', fill: 'forwards' }
-        );
-    };
-
     function goTo(i, force = false) {
         // 点击当前正在播放的项时，不重置、不暂停，保持正常轮播
         if (!force && i === index) return;
@@ -166,11 +125,6 @@ export function initCarousel() {
         // 目标立即加载；左右邻居空闲预取（首屏只发首图请求）
         ensureLoaded(index);
         scheduleNeighborPrefetch(index);
-        // Ken Burns：新激活 slide 重新缓推（旧 slide 保持放大态淡出、不缩回；
-        // 减弱动态与自动播放禁用时跳过）
-        if (!prefersReducedMotion() && AUTOPLAY_MS > 0) {
-            kenBurnsIn(slides[index]);
-        }
         // 当前 slide 语义：非激活图对读屏器隐藏、激活圆点 aria-current 标记
         slides.forEach((s, k) => {
             s.classList.toggle('active', k === index);
@@ -180,6 +134,10 @@ export function initCarousel() {
             d.classList.toggle('active', k === index);
             if (k === index) d.setAttribute('aria-current', 'true');
             else d.removeAttribute('aria-current');
+        });
+        captionItems.forEach((m, k) => {
+            m.classList.toggle('is-active', k === index);
+            m.toggleAttribute('aria-hidden', k !== index);
         });
         resetProgress();
         // 每次切换后重置自动播放计时器，确保每张图都有完整展示时间
@@ -219,17 +177,6 @@ export function initCarousel() {
     });
     const dots = [...dotsEl.children];
     const fills = dots.map(d => d.querySelector('.carousel-dot-fill'));
-
-    // 向下滚动箭头：滚动到轮播图底部刚好被顶部导航栏遮挡的位置
-    const scrollDownBtn = carousel.querySelector('.carousel-scroll-down');
-    if (scrollDownBtn) {
-        scrollDownBtn.addEventListener('click', () => {
-            const header = document.querySelector('.site-header');
-            const headerHeight = header ? header.offsetHeight : 0;
-            const scrollTop = Math.max(0, carousel.offsetHeight - headerHeight);
-            smoothScrollTo(scrollTop);
-        });
-    }
 
     // 延迟一帧初始化，确保 DOM 已完成布局、首屏图片开始加载后再启动动画与自动播放
     requestAnimationFrame(() => goTo(0, true));

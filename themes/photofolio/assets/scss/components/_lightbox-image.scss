@@ -1,19 +1,11 @@
-/* ===== Lightbox 图片区与辉光层 ===== */
+/* ===== Lightbox 图片区 ===== */
 .lightbox-media {
     flex: 1;
     min-height: 0;
-    /* 单网格单元叠放主图与辉光层：同一轨道、同一套 contain 约束——
-       两图天然同框，不依赖绝对定位（替换元素对 inset 拉伸不生效，
-       且桌面端左右内边距不对称会使定位中心与 flex 中心错位） */
     display: grid;
     grid-template: 100% / 100%;
     place-items: center;
-    /* 全宽放开：辉光越过图片区边界后自然衰减；面板透明，且面板内容在 DOM
-       中后置、绘制在辉光之上。切换/首开缩放/放大动画原有的临时放开逻辑不变 */
     overflow: visible;
-    /* 顶部 = --lightbox-topbar-height：普通视图主图不进入顶栏覆盖区（全屏模式在
-       _lightbox-fullscreen.scss 中另行还原为 1em）；底部 --space-3xl：窄屏
-       抽屉升到最高时，辉光的 blur 向外溢出（约 1.5~2em）在到达裁剪边缘前自然衰减 */
     padding: var(--lightbox-topbar-height) var(--space-base) var(--space-3xl);
     user-select: none; /* 长按拖动抽屉时避免选中/拖图 */
     /* 触屏滑动手势由 JS（lightbox-swipe）接管，禁浏览器原生手势
@@ -28,14 +20,12 @@
         min-height: 0;
     }
 
-    img:not(.lightbox-img-glow) {
-        position: relative; /* 必须：辉光的 filter 会创建层叠上下文，静态主图会被盖在模糊层之下 */
+    img {
+        position: relative;
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
         border-radius: var(--radius-sm);
-        /* 无阴影：图片区 overflow:hidden 会裁剪横向阴影，造成上下暗边不对称；
-           主图同样无阴影，靠毛玻璃背景衬出 */
         opacity: 0;
         transition: opacity var(--transition-standard);
         /* 禁用浏览器原生图片拖拽（会吞掉 pointermove，导致抽屉拖动失效） */
@@ -43,36 +33,6 @@
         user-drag: none;
     }
 }
-
-/* 图片辉光层：主图的同框模糊副本——与主图永远同中心绑定、尺寸完全一致，
-   边缘的柔和过渡由 blur 滤镜像外溢出提供。内容经 object-fit: contain 与
-   主图渲染矩形完全重合——辉光大小只随主图渲染大小变化，与窗口尺寸无关。
-   半分辨率栅格化：0.5em 半径经 2× 放大视觉等同原 1em（与背景层同法，
-   淡入阶段光栅化尖峰约降至 1/16）；盒 50%×50% 由网格 place-items:center
-   自动居中。scale 并入 transform 属性（JS 内联 transform 同步带上同一系数）——
-   独立 scale 属性与 transform 的合成顺序会把 transform 的位移也放大 2 倍
-   （辉光滑出速度翻倍、与主图拖尾错位，harness 实测位移 192px vs 主图 96px）。
-   补偿系数 --glow-scale 是 CSS 与 JS 的共同单源：缩放的 JS 内联 transform
-   经 getComputedStyle 读取（lightbox-magnify.js），不再各自硬编码 2×
-   （2026-11-10 审查 #11）。
-   层为动态创建（见 lightbox.js 辉光层模型）：每张作品一层、新层解码后
-   淡入旧层剪枝——消除就地换 src（iOS 过滤图换源闪烁根因） */
-.lightbox {
-    --glow-scale: 2;
-}
-
-.lightbox-img-glow {
-    width: 50%;
-    height: 50%;
-    object-fit: contain;
-    border-radius: var(--radius-sm);
-    filter: blur(0.5em) saturate(1.1);
-    transform: scale(var(--glow-scale));
-    transition: opacity var(--transition-standard);
-    pointer-events: none;
-}
-
-/* 图片加载转圈：与瀑布流加载指示器同款（新图未就绪时显示，加载完成后随图片滑入消失） */
 .lightbox-img-loading {
     display: none;
     position: absolute;
@@ -94,10 +54,8 @@
 
 /* 图片区左侧留白与右侧对称：右侧面板内容到右缘 = 面板内边距 1.25em + 箭头列 4.25em = 5.5em，
    左侧同样留 5.5em（箭头列 4.25em + 内边距 1.25em）——作品不贴左缘、不被左箭头遮挡；
-   右侧留 2em 给辉光溢出余地，避免切入面板区域。
-   顶部沿用基础态的 4em 顶栏留白（主图不进入顶栏覆盖区），底部桌面 1em（无抽屉，
-   辉光溢出被裁切的边缘在屏幕底缘、压在暗色背景上不可见）；主图在顶栏以下的
-   可用区内居中 */
+   顶部沿用基础态的 4em 顶栏留白（主图不进入顶栏覆盖区），底部桌面 1em；
+   主图在顶栏以下的可用区内居中 */
 @media (min-width: 1001px) {
     .lightbox-media {
         padding-left: 5.5em; /* 面板内边距 1.25em + 箭头列 4.25em（几何值，style-lint-ignore） */

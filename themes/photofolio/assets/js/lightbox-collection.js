@@ -110,7 +110,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
                 // 窄屏灯箱主图（≤1000px 用）：宽度由 params.imageSizes.lightboxNarrow
                 // 注入（默认 1280），首次光栅化成本约降 2.3×
                 srcNarrow: replaceImageWidth(src, narrowWidth),
-                // 网格缩略图（w_800）：背景毛玻璃与辉光层共用——已渲染卡片用实际
+                // 网格缩略图（w_800）：背景层使用——已渲染卡片用实际
                 // URL（AVIF 兜底后可能是 webp、且已在缓存中）；未渲染卡片读
                 // data-src，与网格后续加载同 URL 保证命中同一缓存
                 thumb: img.src || img.dataset.src || src,

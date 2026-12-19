@@ -1,4 +1,4 @@
-﻿@use "../base/primitives" as *;
+@use "../base/primitives" as *;
 
 /* ===== Lightbox 分析图表（影調 / 色卡 / 飽和度 / 色相） ===== */
 
@@ -48,7 +48,7 @@
     /* 明度曲线金色：2026-10-18 收编自 JS 字面量（固定暗色分量，图例
        .is-lum 圆点同源） */
     .hist-lum {
-        stroke: var(--dark-lum-curve);
+        stroke: var(--color-lum-curve);
     }
 }
 
@@ -59,7 +59,8 @@
 .lightbox-sat-wrap,
 .lightbox-hue-wrap,
 .lightbox-palette-wrap {
-    margin-top: var(--space-base);
+    /* 模組間距明顯大於模組內行距（--space-2xl ≈27.6px） */
+    margin-top: var(--space-2xl);
     transition: opacity var(--transition-standard); /* 随图片同步淡入 */
 }
 
@@ -118,7 +119,7 @@
 
         /* 明度曲线圆点：与曲线同源的金色分量 */
         &.is-lum {
-            background: var(--dark-lum-curve);
+            background: var(--color-lum-curve);
         }
     }
 }

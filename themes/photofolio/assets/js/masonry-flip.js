@@ -10,7 +10,7 @@
  */
 import { prefersReducedMotion } from './utils.js';
 import { FLIP_TRANSITION, FLIP_DURATION, clearFlipInline } from './flip.js';
-import { DEFAULT_RATIO, rowCellWidth, rowCellAbsorbs } from './masonry-layout.js';
+import { DEFAULT_RATIO, fixedCellWidth } from './masonry-layout.js';
 import { getMasonryState } from './masonry-state.js';
 
 const stateOf = (grid) => getMasonryState(grid);
@@ -28,14 +28,15 @@ export function capturePlanGeometry(grid) {
         gap: stateOf(grid).gap,
         border2: stateOf(grid).border2,
         borderV: stateOf(grid).borderV,
+        captionH: stateOf(grid).captionH || 0,
         gridLeft: rect.left,
         gridTopDoc: rect.top + window.scrollY,
         scrollY: window.scrollY
     };
 }
 
-/* 按旧行计划计算某张作品在重建前的视口矩形（宽度分配与 applyRows 共用
-   rowCellWidth，避免两套取整口径让 FLIP 起点与真实布局错位） */
+/* 按旧行计划计算某张作品在重建前的视口矩形（与 applyRows / computeRowLayout
+   共用 fixedCellWidth 与 imgHeights，避免两套取整口径让 FLIP 起点与真实布局错位） */
 export function itemRectInPlan(geom, item) {
     if (!geom || !geom.plan || !geom.layout) return null;
     const idx = geom.items.indexOf(item);
@@ -52,23 +53,20 @@ export function itemRectInPlan(geom, item) {
     const row = geom.plan[rowIdx];
     const entry = geom.layout[rowIdx];
     if (!entry) return null;
-    const top = geom.gridTopDoc + entry.top - geom.scrollY;
-    let x = geom.gridLeft;
-    let remaining = geom.W;
-    for (let k = 0; k < row.count; k++) {
-        const gi = row.start + k;
-        const ratio = geom.ratios.get(geom.items[gi]) || DEFAULT_RATIO;
-        const imgW = rowCellWidth(row, k, remaining, ratio, entry.h, geom.border2);
-        if (!rowCellAbsorbs(row, k)) {
-            remaining -= (imgW + geom.border2) + geom.gap;
-        }
-        const cardW = imgW + geom.border2;
-        if (gi === idx) {
-            return { left: x, top, width: cardW, height: entry.h + geom.borderV };
-        }
-        x += cardW + geom.gap;
-    }
-    return null;
+    const k = idx - row.start;
+    const cols = row.cols || row.count || 1;
+    const cellW = fixedCellWidth(geom.W, cols, geom.gap);
+    const imgW = Math.max(1, cellW - geom.border2);
+    const ratio = geom.ratios.get(item) || DEFAULT_RATIO;
+    const imgH = entry.imgHeights && entry.imgHeights[k]
+        ? entry.imgHeights[k]
+        : Math.max(1, Math.round(imgW / ratio));
+    return {
+        left: geom.gridLeft + k * (cellW + geom.gap),
+        top: geom.gridTopDoc + entry.top - geom.scrollY,
+        width: cellW,
+        height: imgH + (geom.captionH || 0) + geom.borderV
+    };
 }
 
 /* 记录重排前视口内已渲染作品的旧矩形（减弱动态时返回 null）。

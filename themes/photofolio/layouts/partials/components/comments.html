@@ -42,9 +42,12 @@
             </button>
         </header>
         <div class="comments-body" id="comments-body">
-            <p class="comments-loading" id="comments-loading"
+            <div class="comments-loading" id="comments-loading" role="status" aria-live="polite"
                 data-loading="{{ i18n "load_comments" }}"
-                data-error="{{ i18n "comments_load_failed" }}">{{ i18n "load_comments" }}</p>
+                data-error="{{ i18n "comments_load_failed" }}">
+                <span class="comments-spinner" aria-hidden="true"></span>
+                <span class="comments-loading-text">{{ i18n "load_comments" }}</span>
+            </div>
             <div id="waline" class="comments-waline"></div>
         </div>
     </aside>

@@ -37,6 +37,125 @@
     padding-bottom: var(--space-footer-gap);
 }
 
+/* ===== 首頁「日誌」區塊（2026-12-19）=====
+   左欄指定文章概覽（標題左 + 日期右、摘要、閱讀全文），右欄最新五篇
+   （自動排除左欄該篇避免重複；條目直接復用 /journal/ 歸檔列表樣式與順序——
+   標題在左、YYYY.MM.DD 日期在右）；列表設 5 行最小高度，不足五篇仍保留五篇空間；
+   左右各佔一半寬度；區塊內所有文字字號較原值降一級 modular（÷1.2），
+   最大標題 size-base × φ 仍低於區塊標題「日誌」的 size-lg × φ */
+.home-journal-layout {
+    --home-journal-row-pad-top: var(--space-base);
+    --home-journal-row-pad-bottom: calc(var(--space-base) - var(--space-2xs) / 2); /* 14px：抵消中文字形基线下沉，上下视觉等距 */
+    --home-journal-row-h: calc(var(--home-journal-row-pad-top) + var(--home-journal-row-pad-bottom) + 0.0625em + var(--size-base) * var(--leading-heading));
+    display: grid;
+    grid-template-columns: 5fr 5fr;
+    column-gap: calc(var(--space-2xl) * var(--ratio-golden) * var(--ratio-golden) * var(--ratio-modular));
+    row-gap: calc(var(--space-2xl) * var(--ratio-golden));
+    align-items: stretch;
+}
+
+.home-journal-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.home-journal-feature-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-base);
+    width: 100%;
+}
+
+.home-journal-feature-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: calc(var(--size-base) * var(--ratio-golden));
+    font-weight: 400;
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-heading);
+    color: var(--color-text);
+
+    a {
+        color: inherit;
+        transition: color var(--transition-standard);
+
+        &:hover {
+            color: var(--color-accent);
+        }
+    }
+}
+
+.home-journal-feature-date {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-6);
+    line-height: var(--leading-heading);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+}
+
+.home-journal-feature-summary {
+    margin: var(--space-lg) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--size-sm);
+    line-height: var(--leading-reading);
+    letter-spacing: var(--tracking-base);
+    color: var(--color-text-secondary);
+    text-align: justify;
+    text-justify: inter-ideograph;
+
+    /* 首字下沉：3em 朱砂首字，不按標題字號封頂；行盒與摘要行高同源 */
+    &::first-letter {
+        float: left;
+        font-size: 3em;
+        line-height: calc(var(--leading-reading) * var(--space-base) / 3);
+        margin-top: calc(var(--space-base) / 3);
+        margin-right: calc(var(--space-base) / 3);
+        color: var(--color-accent);
+    }
+}
+
+.home-journal-feature-more {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+    line-height: var(--leading-none);
+}
+
+.home-journal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    min-height: calc(var(--home-journal-row-h) * 5 - var(--home-journal-row-pad-top));
+    margin: 0;
+    padding: 0;
+
+    /* 行內上下留白對稱，虛線到標題的距離一致；首行不加上留白，與左欄標題齊平 */
+    .journal-archive-item {
+        margin-top: 0;
+        padding-top: var(--home-journal-row-pad-top);
+        padding-bottom: var(--home-journal-row-pad-bottom);
+
+        &:first-child { padding-top: 0; }
+    }
+
+    /* 列表標題/日期同步降一級，與左欄內容字號一致 */
+    .journal-archive-title { font-size: var(--size-base); }
+    .journal-archive-date { font-size: var(--size-xs); }
+}
+
+@media (max-width: 768px) {
+    .home-journal-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* 列表頁底部留白沿用站內列表頁 */
 .journal-list-page .journal-layout {
     padding-bottom: var(--space-footer-gap);
@@ -99,8 +218,7 @@
     margin: 0 auto;
 }
 
-/* 日誌頁頭（詳情頁 / 列表類頁面）：居中 + 底部分隔线；
-   与照片页头同一黄金比节奏：底部留白 --space-2xl、分隔线到内容 φ × --space-2xl */
+/* 日誌頁頭（詳情頁 / 列表類頁面）：居中 + 髮絲底線（沿用頁頭黃金比節奏） */
 .journal-head {
     text-align: center;
     padding-bottom: var(--space-2xl);
@@ -108,19 +226,16 @@
     margin-bottom: calc(var(--space-2xl) * var(--ratio-golden));
 }
 
+/* 所有日誌頁 H1 統一用閱讀階梯（畫冊重構：提升至 size-4xl 強化對比） */
 .journal-title {
     @extend %section-heading;
     font-size: var(--size-4xl);
-    margin-bottom: var(--space-xs);
-}
-
-/* 所有日誌頁 H1 統一用閱讀階梯 */
-.journal-shell .journal-title {
-    font-size: var(--size-3xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-base);
     margin-bottom: var(--space-sm);
 }
 
-/* 日誌元信息行：只展示文章的寫作時間 */
+/* 日誌元信息行：居中，文楷日期 */
 .journal-meta {
     display: flex;
     flex-wrap: wrap;
@@ -139,8 +254,7 @@
 /* 「共 N 篇」統計行與照片頁 .photo-count 共用正文 1em / 正文色；
    不再覆蓋為 meta 小字，保持兩類頁面計數行一致（2026-12-06） */
 
-/* 列表頁：年份分組 + 「小圓點 + 標題 + 日期」行（參考博客歸檔頁）；
-   虛線分隔，懸停時圓點與分隔線轉強調色 */
+/* 列表頁：年份分組 + 「標題 + 日期」行；虛線分隔，懸停時分隔線與標題轉強調色 */
 .journal-archive-group + .journal-archive-group {
     margin-top: var(--space-2xl);
 }
@@ -158,34 +272,19 @@
     margin-top: var(--space-base);
     padding-bottom: var(--space-sm);
     border-bottom: 0.0625em dashed var(--color-border);
-    /* 與分類頁「查看全部」同速（0.5s，慢於標準 0.3s 過渡，2026-12-17） */
     transition: border-color var(--duration-500) var(--ease-in-out);
-
-    &::before {
-        content: "";
-        position: absolute;
-        left: calc(var(--size-base) / var(--ratio-golden));
-        top: calc(var(--size-base) / var(--ratio-golden));
-        width: calc(var(--size-base) / 3);
-        height: calc(var(--size-base) / 3);
-        background: var(--color-border);
-        border: 0.0625em solid var(--color-bg);
-        border-radius: 50%;
-        transition: background-color var(--duration-500) var(--ease-in-out);
-    }
 
     &:hover {
         border-bottom-color: var(--color-accent);
-
-        &::before {
-            background: var(--color-accent);
-        }
     }
 }
 
 .journal-archive-title {
     flex: 1;
-    margin: 0 calc(var(--size-base) / var(--ratio-golden)) 0 var(--space-2xl);
+    margin: 0 var(--space-base) 0 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    letter-spacing: var(--tracking-base);
     font-size: var(--size-lg);
     line-height: var(--leading-heading);
     color: var(--color-text);
@@ -229,7 +328,7 @@
 .journal-zodiac {
     display: inline-flex;
     align-items: center;
-    color: inherit;
+    color: var(--color-accent);
 
     svg {
         /* 生肖图形在 1024 视框内的墨迹约为盒子的 0.6 高；1.25em 盒子
@@ -247,16 +346,18 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    font-family: var(--font-meta);
+    font-family: var(--font-mono);
     font-size: var(--size-sm);
+    letter-spacing: var(--tracking-6);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
 
     svg {
         flex: none;
         width: var(--icon-sm);
         height: var(--icon-sm);
-        /* 光学上下居中：与列表日期同口径 */
-        transform: translateY(-0.1em);
+        /* 与日期文字按同一 flex 中心线对齐，不做额外位移 */
+        transform: none;
     }
 }
 
@@ -292,6 +393,7 @@
         line-height: calc(var(--leading-reading) * var(--space-base) / 3);
         margin-top: calc(var(--space-base) / 3);
         margin-right: calc(var(--space-base) / 3);
+        color: var(--color-accent);
     }
 
     @include content-heading-spacing;
@@ -305,7 +407,8 @@
 
         &::after {
             content: "···";
-            letter-spacing: 2em; /* 点间距（参考站 2em） */
+            /* 三点分隔符間距沿用間距標尺（1.2 比例），不再使用任意 2em 字距 */
+            letter-spacing: var(--space-2xl);
             padding-left: var(--space-2xl); /* 抵消末位字距，三点视觉居中 */
         }
     }
@@ -380,9 +483,8 @@
             background-image: var(--photo-blur, none);
             background-size: cover;
             background-position: center;
-            filter: grayscale(1);
             opacity: 1;
-            transition: opacity var(--duration-1000) linear;
+            transition: opacity var(--duration-600) linear;
         }
 
         &:has(img.is-loaded)::before {
@@ -399,7 +501,7 @@
             margin: 0;
             border-radius: inherit;
             opacity: 0;
-            filter: grayscale(1) brightness(0.8) contrast(0.9);
+            filter: saturate(0.6) brightness(0.95);
             transition: none;
 
             &.is-loaded {
@@ -408,7 +510,7 @@
             }
 
             &.is-loaded:not(.is-animated) {
-                animation: slowFadeIn var(--duration-1000) linear both;
+                animation: slowFadeIn var(--duration-600) var(--ease-out-cubic) both;
             }
         }
     }
