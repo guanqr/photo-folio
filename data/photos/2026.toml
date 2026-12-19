@@ -601,6 +601,7 @@ source_hash = "55a600178c684d011fd134ba610cb29a"
 published = "2026-11-30T22:48:13+08:00"
 series = "送王船"
 is_cover = true
+featured = true
 
 [[photo]]
 src = "/images/photos/何厝送王船-7.jpg"
@@ -784,6 +785,7 @@ lens = "VILTROX AF 16/1.8"
 hash = "972a7a5f"
 source_hash = "1772514e58587795d0dc270f1b4984ba"
 published = "2026-11-30T21:43:44+08:00"
+featured = true
 
 [[photo]]
 src = "/images/photos/石城浮光-4.jpg"
@@ -1359,6 +1361,7 @@ hash = "ab6b19cc"
 source_hash = "1731b3ce0de97e671beceb83caa4f5ab"
 published = "2026-09-29T23:54:59+08:00"
 series = "烏蘭布統的秋"
+featured = true
 
 [[photo]]
 src = "/images/photos/坝上秋驰.jpg"
