@@ -90,6 +90,12 @@
     @include defineColorHSL(--color-text-secondary, 39, 12%, 66%);
     @include defineColorHSL(--color-text-muted, 39, 9%, 53%);
     @include defineColorHSL(--color-accent, 9, 54%, 67%);
+    /* 派生色於聲明處求值：本混入作用於後代（如固定暗色的 .lightbox）時
+       必須在此重算，否則會繼承 :root 按亮色算好的結果（2026-12-20） */
+    --color-accent-faint: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-4));
+    --color-accent-subtle: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-3));
+    --color-accent-medium: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-2));
+    --color-accent-strong: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-1));
     @include defineColorHSL(--color-border, 40, 6%, 20%);
     @include defineColorHSL(--color-lum-curve, 40, 55%, 63%);
     @include defineColorHSL(--color-bird-status-lc, 160, 45%, 58%);
@@ -110,6 +116,8 @@
     --color-tonal-shadow-fg: var(--color-text-muted);
     --color-tonal-mid-fg: var(--color-text-secondary);
     --color-tonal-high-fg: var(--color-white);
+    --color-sat-curve: var(--color-text);
+    --color-clipping: var(--color-accent);
     --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
     --color-map-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.1);
     --color-map-region-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.19);

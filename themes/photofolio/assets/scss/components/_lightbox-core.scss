@@ -1,13 +1,14 @@
+@use "../base/tokens-color" as color;
+
 /* ===== Lightbox 核心骨架 ===== */
-/* 燈箱跟隨明暗主題：文字/背景/邊框/圖表配色全部繼承站點語義變量，不再固定暗色 */
+/* 燈箱固定暖墨夜讀暗色主題：不跟隨站點明暗切換，暗色令牌直接作用於 .lightbox
+   （2026-12-20）——亮色站點的語義變量在照片遮罩上對比不足，鎖定暗色後兩主題外觀一致 */
 .lightbox {
+    @include color.dark-theme-tokens;
+    color: var(--color-text);
     /* 顶栏高度：图片区/面板顶部留白须与之恒等，不随间距标尺变化 */
     --lightbox-topbar-height: 4em;
-    /* 背景遮罩中心處主題底色不透明度：淺色紙面遮住較多照片色、深色暖墨遮罩略透 */
-    --lightbox-veil: 68%;
-}
-
-[data-theme="dark"] .lightbox {
+    /* 背景遮罩中心處主題底色不透明度：暗色暖墨遮罩略透 */
     --lightbox-veil: 56%;
 }
 

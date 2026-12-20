@@ -36,10 +36,10 @@
 ### 语义颜色（派生自上方四元组）
 - 透明度阶梯：`--alpha-1 … --alpha-6`（按 1/φ 逐级递推，0.618 / 0.382 / 0.236 / 0.146 / 0.090 / 0.056）；`--color-accent-*` 引用其中四档；純 UI 遮罩、燈箱控件與邊框使用該階梯
 - 弱化文字：紙面 `--color-text-muted` 亮度 40.5%（對紙底 ≥ 4.5:1 WCAG AA）；暗色 `--color-text-muted` 亮度 53%（對暗底/卡片 ≥ 4.5:1）
-- 背景遮罩：`--color-nav-surface`（`--color-bg` 不透明紙面）、`--color-lightbox-bg`（跟隨 `--color-bg`）
+- 背景遮罩：`--color-nav-surface`（`--color-bg` 不透明紙面）、`--color-lightbox-bg`（燈箱固定暗色，取暗色 `--color-bg`）
 - 叠加层：`--color-overlay-subtle`（暗=白 9% / 亮=黑 5.6%，遮罩/叠加用）
 - 足迹地图：`--color-map-fill`（低精度陆地填充）、`--color-map-region-fill`（高精度省/国区块，单层实色）、`--color-map-region-hover`（暖灰悬停色块）、`--color-map-border`（边界/海岸线）
-- 灯箱跟随明暗主题：`.lightbox` 不重映射固定暗色变量，背景 `--color-lightbox-bg` 取 `--color-bg`，文字/邊框/控件/圖表均用主題語義變量；固定 `--dark-*` 组件令牌已随重构移除
+- 灯箱固定暗色主题：`.lightbox` 恒应用 `dark-theme-tokens`（不随站点明暗切换），背景 `--color-lightbox-bg`、文字/边框/控件/图表/保育标签均取暗色语义变量，`color-scheme` 同步为暗色；`--color-accent-*`、`--color-sat-curve`、`--color-clipping` 等派生 token 在暗色混入内重算，保证混入作用于后代时仍取暗色分量；背景遮罩中心不透明度 `--lightbox-veil` 恒为暗色档 56%
 
 ---
 
