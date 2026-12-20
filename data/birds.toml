@@ -165,3 +165,192 @@ url = "https://datazone.birdlife.org/species/factsheet/black-bulbul-hypsipetes-l
 [[bird.source]]
 label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/Black_bulbul"
+
+[[bird]]
+id = "daurian-redstart"
+name = "北紅尾鴝"
+latin = "Phoenicurus auroreus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鶲科"
+family_latin = "Muscicapidae"
+genus = "紅尾鴝屬"
+genus_latin = "Phoenicurus"
+distribution = "繁殖於西伯利亞東部、蒙古、中國東北與華北、朝鮮半島及日本；冬季南遷至中國長江以南、臺灣地區、南亞東北部與東南亞北部。"
+habitat = "棲於中低海拔的林緣灌叢、疏林、河谷、農田邊緣與公園綠地，也常見於居民點附近的樹木，繁殖季偏好灌叢與林緣地帶。"
+habits = "常單獨或成對活動，停棲時尾羽常上下擺動；以昆蟲為主食，也取食少量果實與種子，冬季多在地面或低枝伺機捕食。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/daurian-redstart-phoenicurus-auroreus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Daurian_redstart"
+
+[[bird]]
+id = "red-flanked-bluetail"
+name = "紅脅藍尾鴝"
+latin = "Tarsiger cyanurus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鶲科"
+family_latin = "Muscicapidae"
+genus = "林鴝屬"
+genus_latin = "Tarsiger"
+distribution = "繁殖於北歐東部、西伯利亞、蒙古北部、中國東北、朝鮮半島與日本北部；冬季南遷至中國南部、臺灣地區、日本南部、南亞東北部與東南亞北部。"
+habitat = "繁殖季棲於針葉林、針闊混交林與林緣灌叢；遷徙與越冬期常見於中低海拔的林下灌叢、竹林、公園與園圃。"
+habits = "性機警，多單獨或成對活動，常在地面或低枝間跳躍覓食，主食昆蟲，也取食少量果實與種子；非繁殖期會下移至低海拔越冬。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/red-flanked-bluetail-tarsiger-cyanurus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Red-flanked_bluetail"
+
+[[bird]]
+id = "swinhoes-white-eye"
+name = "暗綠繡眼鳥"
+latin = "Zosterops simplex"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "繡眼鳥科"
+family_latin = "Zosteropidae"
+genus = "繡眼鳥屬"
+genus_latin = "Zosterops"
+distribution = "分布於中國東部與南部、臺灣地區、中南半島、馬來半島及印尼等地；北方族群冬季南遷，南方族群多為留鳥。"
+habitat = "棲於中低海拔的闊葉林、次生林、林緣與灌叢，也常見於公園、校園、農田與城市綠地。"
+habits = "性活潑，常成群在樹冠與花叢間活動，取食昆蟲、花蜜與果實，能短暫懸停吸蜜；冬季常與其他小型鳥類混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/swinhoes-white-eye-zosterops-simplex"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Swinhoe%27s_white-eye"
+
+[[bird]]
+id = "chestnut-bulbul"
+name = "栗背短腳鵯"
+latin = "Hemixos castanonotus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鵯科"
+family_latin = "Pycnonotidae"
+genus = "短足鵯屬"
+genus_latin = "Hemixos"
+distribution = "分布於中國華南與東南部（含海南）及越南北部；多為留鳥，山區族群冬季會下移至低海拔。"
+habitat = "棲於中低海拔的常綠闊葉林、次生林、林緣與灌叢，也常見於公園與村落周邊的林地。"
+habits = "常成小群在樹冠層活動，主食果實與昆蟲，叫聲響亮多變；非繁殖期可與其他鳥類混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/chestnut-bulbul-hemixos-castanonotus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Chestnut_bulbul"
+
+[[bird]]
+id = "mountain-bulbul"
+name = "綠翅短腳鵯"
+latin = "Ixos mcclellandii"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鵯科"
+family_latin = "Pycnonotidae"
+genus = "綠翅短腳鵯屬"
+genus_latin = "Ixos"
+distribution = "分布於喜馬拉雅山脈、印度東北部、緬甸、中南半島至中國南部（含海南）及馬來半島；多為留鳥，山區族群冬季會向低海拔遷移。"
+habitat = "棲於中高海拔的常綠闊葉林、山地森林與林緣，也活動於次生林與灌叢。"
+habits = "常成對或小群在樹冠與中層枝葉間活動，主食果實、花蜜與昆蟲；叫聲響亮多變，常與其他鳥類混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/mountain-bulbul-ixos-mcclellandii"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Mountain_bulbul"
+
+[[bird]]
+id = "grey-treepie"
+name = "灰樹鵲"
+latin = "Dendrocitta formosae"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鴉科"
+family_latin = "Corvidae"
+genus = "樹鵲屬"
+genus_latin = "Dendrocitta"
+distribution = "分布於喜馬拉雅山脈、印度次大陸北部、中國南部（含海南）、臺灣地區及中南半島北部；多為留鳥。"
+habitat = "棲於中低海拔的闊葉林、次生林、林緣與灌叢，也常見於公園、校園與村落周邊的大樹上。"
+habits = "常成對或成小群在樹冠層活動，性機警喧鬧；雜食，取食昆蟲、果實與種子，也捕食小型爬行動物、鳥卵與雛鳥。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/grey-treepie-dendrocitta-formosae"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Grey_treepie"
+
+[[bird]]
+id = "white-rumped-munia"
+name = "白腰文鳥"
+latin = "Lonchura striata"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "梅花雀科"
+family_latin = "Estrildidae"
+genus = "文鳥屬"
+genus_latin = "Lonchura"
+distribution = "分布於南亞、東南亞至中國南部與臺灣地區；多為留鳥，分布區內族群常見。"
+habitat = "棲於低海拔的農田、草地、灌叢、竹林、村莊與公園周邊，常在有禾本科植物的地方活動。"
+habits = "成群活動，主食禾本科種子與草籽，也取食少量昆蟲；多在草叢或地面覓食，冬季常見十餘隻群棲於舊巢中。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/white-rumped-munia-lonchura-striata"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/White-rumped_munia"
