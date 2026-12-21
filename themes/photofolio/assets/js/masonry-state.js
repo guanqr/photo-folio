@@ -33,6 +33,7 @@ function createState() {
         borderV: 0,
         captionH: null,
         gap: 0,
+        planMinRatio: 0,
         tier: null,
         lastW: 0,
         // 渲染 / 渐进加载

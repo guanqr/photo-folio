@@ -26,6 +26,19 @@
 
     {{ if gt (len $photos) 0 }}
     <div class="series-photos">
+        {{/* 系列子頁入口（如觀鳥 → 觀鳥記錄）：front matter statsPage 指定子頁路徑，僅有該頁的系列顯示 */}}
+        {{ with .Params.statsPage }}
+        {{ with site.GetPage . }}
+        <a class="series-data-link" href="{{ .RelPermalink }}">
+            <span class="series-data-label">{{ i18n "section_en_birding" }}</span>
+            <span class="series-data-main">
+                <span class="series-data-title">{{ .Title }}</span>
+                <span class="series-data-desc">{{ i18n "birding_entry_desc" }}</span>
+            </span>
+            <span class="series-data-icon">{{ partial "utils/icon.html" (dict "name" "arrow_up_right") }}</span>
+        </a>
+        {{ end }}
+        {{ end }}
         {{/* 系列组照不再渲染正文描述：页头之后直接是与全部作品页一致的瀑布流 */}}
         <div class="series-masonry">
             {{ partial "components/masonry-grid.html" (dict "photos" $photos "site" $.Site) }}

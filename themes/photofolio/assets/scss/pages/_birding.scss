@@ -1,0 +1,517 @@
+@use "../base/base" as *;
+
+/* ===== 觀鳥記錄（觀鳥系列子頁：/series/birdwatching/stats/）=====
+   畫冊雜誌式靜態統計頁：頁頭 + 編號章節（沿用 home-section-head 標題骨架），
+   扁平紙面、細線分隔、襯線標題 + 等寬數字；資料由 utils/birding-data.html 構建期聚合 */
+.birding-page { margin-top: var(--space-page-top); }
+
+.birding-body {
+    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+}
+
+/* 章節標題不畫頂部橫線（頁頭底線已存在，避免多餘橫線） */
+.birding-section > .home-section-head {
+    padding-top: 0;
+    border-top: none;
+}
+
+/* 首個章節標題不再疊加頂部大留白（頁頭下已有同節奏留白） */
+.birding-section:first-child > .home-section-head { margin-top: 0; }
+
+/* —— 01 總覽 —— */
+.birding-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+    align-items: start;
+    gap: var(--space-2xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 0.0625em solid var(--color-border);
+    transition: border-color var(--transition-standard);
+}
+
+.birding-lead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+}
+
+.birding-lead-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+}
+
+.birding-lead-head .birding-stat-label { line-height: var(--leading-tight); }
+
+/* 統計原則：問號圖標 + 絕對定位說明氣泡（純 CSS details，位於「已記錄鳥種」後方） */
+.birding-rule-help {
+    display: flex;
+    align-items: center;
+}
+
+.birding-rule-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    line-height: var(--leading-none);
+    list-style: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition: color var(--transition-standard);
+
+    &::-webkit-details-marker { display: none; }
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    &:hover { color: var(--color-accent); }
+}
+
+.birding-rule-help[open] .birding-rule-trigger { color: var(--color-accent); }
+
+.birding-rule-pop {
+    position: absolute;
+    top: calc(100% + var(--space-2xs));
+    left: 0;
+    z-index: var(--z-tooltip);
+    padding: var(--space-xs) var(--space-sm);
+    border: 0.0625em solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-secondary);
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    line-height: var(--leading-body);
+    width: min(26em, calc(100vw - 2 * var(--space-base))); /* style-lint-ignore：統計原則說明氣泡寬度 */
+    transition: background-color var(--transition-standard), border-color var(--transition-standard);
+
+    p { margin: 0; }
+}
+
+.birding-lead-value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+}
+
+.birding-lead-num {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: var(--size-4xl);
+    line-height: var(--leading-none);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--transition-standard);
+}
+
+.birding-stat-label {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-8);
+    color: var(--color-text-muted);
+    transition: color var(--transition-standard);
+}
+
+.birding-stat-unit {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    color: var(--color-text-muted);
+    transition: color var(--transition-standard);
+}
+
+.birding-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-base);
+    margin: 0;
+}
+
+.birding-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+}
+
+.birding-stat-value {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+}
+
+.birding-stat-num {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: var(--size-2xl);
+    line-height: var(--leading-none);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--transition-standard);
+}
+
+/* —— 02/04 鳥種名錄與觀鳥地點：編號 + 主體 + 右側數據 —— */
+.birding-checklist,
+.birding-place-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 0.0625em dashed var(--color-border);
+}
+
+.birding-row {
+    display: grid;
+    grid-template-columns: 2.5em minmax(0, 1fr) auto;
+    column-gap: var(--space-lg);
+    align-items: start;
+    padding: var(--space-base) 0;
+    border-bottom: 0.0625em dashed var(--color-border);
+    transition: border-color var(--transition-standard);
+}
+
+.birding-row-index {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-6);
+    line-height: var(--leading-relaxed);
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--transition-standard);
+}
+
+.birding-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+}
+
+.birding-name-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.birding-name {
+    font-family: var(--font-heading);
+    font-size: var(--size-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    transition: color var(--transition-standard);
+}
+
+.birding-latin {
+    font-family: var(--font-body);
+    font-size: var(--size-sm);
+    font-style: italic;
+    letter-spacing: var(--tracking-2);
+    color: var(--color-text-muted);
+}
+
+/* 名錄列：序號 → 名稱/分類/觀測記錄 → 數據；行上下留白形成呼吸感 */
+.birding-species-row {
+    padding: var(--space-lg) 0;
+    align-items: center;
+}
+
+.birding-species-row .birding-row-index {
+    align-self: start;
+    padding-top: var(--space-2xs);
+}
+
+.birding-species-row .birding-row-main,
+.birding-species-row .birding-row-metrics { padding: 0; }
+
+.birding-species-row .birding-row-metrics {
+    grid-template-columns: repeat(2, auto);
+    align-items: center;
+}
+
+/* 鳥種行內觀測記錄：日期 + 地點 */
+.birding-record-date {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+    transition: color var(--transition-standard);
+}
+
+.birding-record-place {
+    font-family: var(--font-meta);
+    color: var(--color-text-muted);
+}
+
+/* 觀測記錄直接常顯（無箭頭、無折疊）：寬屏兩列，多筆時自然排成小網格 */
+.birding-records-list {
+    list-style: none;
+    margin: var(--space-2xs) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    row-gap: var(--space-2xs);
+}
+
+.birding-record {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-size: var(--size-sm);
+    line-height: var(--leading-relaxed);
+}
+
+.birding-row-tax {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+}
+
+.birding-row-note {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+}
+
+.birding-note-label {
+    font-family: var(--font-mono);
+    /* 父级 .birding-row-note 为 --size-sm（13.3px），此处用 --size-base 相对父级解析为 13.3px，
+       不再用 --size-xs（会相对父级再缩一档到 9.26px） */
+    font-size: var(--size-base);
+    letter-spacing: var(--tracking-8);
+    color: var(--color-accent);
+    transition: color var(--transition-standard);
+}
+
+.birding-row-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    column-gap: var(--space-lg);
+    align-items: baseline;
+    margin: 0;
+    padding-top: var(--space-2xs);
+}
+
+.birding-metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+}
+
+.birding-metric dt {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    letter-spacing: var(--tracking-8);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.birding-metric dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--size-sm);
+    line-height: var(--leading-tight);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.birding-metric dd.birding-metric-strong {
+    color: var(--color-accent);
+    transition: color var(--transition-standard);
+}
+
+.birding-place-name { font-size: var(--size-lg); }
+
+.birding-place-province {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-text-muted);
+}
+
+/* —— 03 觀鳥時序：年度走勢 + 月份分佈 —— */
+.birding-year-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+}
+
+.birding-year-row {
+    display: grid;
+    grid-template-columns: 3.5em minmax(0, 1fr) 2.5em 4.2em;
+    column-gap: var(--space-sm);
+    align-items: center;
+}
+
+.birding-year-name {
+    font-family: var(--font-mono);
+    font-size: var(--size-sm);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.birding-year-species {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    color: var(--color-text-muted);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.birding-month-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-2xs);
+    height: 7em; /* style-lint-ignore：月份圖表高度（數據可視化） */
+}
+
+.birding-month-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    height: 100%;
+    min-width: 0;
+}
+
+.birding-month-count {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    /* 固定高度：有/無數據月份佔位一致，軌道高度與柱高比例才不會錯位 */
+    height: var(--size-sm);
+    line-height: var(--size-sm);
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--transition-standard);
+}
+
+.birding-month-count.is-zero {
+    color: var(--color-text-muted);
+    opacity: 0.55;
+}
+
+.birding-month-track {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: var(--color-overlay-subtle);
+}
+
+.birding-month-bar {
+    display: block;
+    width: 60%;
+    height: var(--h, 0%);
+    background: var(--color-accent);
+    transition: height var(--transition-chart), background-color var(--transition-standard);
+}
+
+.birding-month-label {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.birding-empty {
+    padding: var(--space-5xl) 0;
+    text-align: center;
+    font-family: var(--font-meta);
+    font-size: var(--size-base);
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 1000px) {
+    .birding-overview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xl);
+    }
+
+    .birding-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: var(--space-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    .birding-row {
+        grid-template-columns: 2.5em minmax(0, 1fr);
+        row-gap: var(--space-sm);
+    }
+
+    .birding-row-metrics {
+        grid-column: 2 / -1;
+        column-gap: var(--space-xl);
+    }
+
+    /* 窄屏名錄列：序號最左，文字塊在右（名稱→分類→觀測記錄），數據列在下方 */
+    .birding-species-row {
+        grid-template-columns: 2.5em minmax(0, 1fr);
+        row-gap: var(--space-sm);
+        padding: var(--space-base) 0;
+        align-items: start;
+    }
+
+    .birding-species-row .birding-row-index {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .birding-species-row .birding-row-main {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .birding-species-row .birding-records-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .birding-species-row .birding-row-metrics {
+        grid-column: 2;
+        grid-row: 2;
+        justify-content: flex-start;
+    }
+
+    .birding-row-tax,
+    .birding-row-note { line-height: var(--leading-body); }
+}
+
+@media (max-width: 500px) {
+    .birding-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .birding-lead-num { font-size: var(--size-3xl); }
+
+    .birding-month-chart {
+        gap: 0;
+        height: 6.5em; /* style-lint-ignore：月份圖表窄屏高度（數據可視化） */
+    }
+
+    .birding-month-label { font-size: var(--size-xs); }
+}

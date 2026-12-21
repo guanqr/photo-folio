@@ -712,3 +712,114 @@ other = "郵箱*"
 
 [waline_placeholder]
 other = "請填寫正確的暱稱和郵箱，方便接收評論回覆信息。若隨意填寫郵箱地址，發佈包括但不限於廣告、攻擊性、無意義等內容文字，將會作刪除處理。"
+
+[birding_record_count]
+other = "共 {{ .Count }} 筆觀鳥記錄"
+
+[birding_unknown_place]
+other = "未注明"
+
+[birding_rule_note]
+other = "統計原則：同一日期、同一地點、同一鳥種僅計一筆記錄，照片數量另計；僅收錄主體清晰、鳥種可辨識的照片，失焦或距離過遠而無法辨識者不予計入。"
+
+[birding_rule_toggle]
+other = "查看統計原則"
+
+[birding_section_overview]
+other = "總覽"
+
+[section_en_birding_overview]
+other = "Overview"
+
+[birding_stat_species]
+other = "已記錄鳥種"
+
+[birding_stat_records]
+other = "觀鳥記錄"
+
+[birding_stat_days]
+other = "觀鳥日"
+
+[birding_stat_places]
+other = "觀鳥地點"
+
+[birding_stat_taxa]
+other = "目 / 科"
+
+[birding_stat_photos]
+other = "觀鳥照片"
+
+[birding_unit_species]
+other = "種"
+
+[birding_unit_records]
+other = "筆"
+
+[birding_unit_days]
+other = "日"
+
+[birding_unit_places]
+other = "處"
+
+[birding_unit_photos]
+other = "張"
+
+[birding_taxa_value]
+other = "{{ .Orders }} / {{ .Families }}"
+
+[birding_section_species]
+other = "鳥種名錄"
+
+[section_en_birding_species]
+other = "Checklist"
+
+[birding_metric_records]
+other = "記錄"
+
+[birding_metric_photos]
+other = "照片"
+
+[birding_metric_first]
+other = "首見"
+
+[birding_metric_last]
+other = "最近"
+
+[birding_metric_species]
+other = "鳥種"
+
+[birding_taxonomy_format]
+other = "{{ .Order }} · {{ .Family }} · {{ .Genus }}"
+
+[birding_section_activity]
+other = "觀鳥時序"
+
+[section_en_birding_activity]
+other = "Activity"
+
+[birding_chart_years]
+other = "年度記錄走勢"
+
+[birding_chart_months]
+other = "月份分佈"
+
+[birding_year_species]
+other = "{{ .Count }} 種"
+
+[birding_month_format]
+other = "{{ .Month }}月"
+
+[birding_section_places]
+other = "觀鳥地點"
+
+[section_en_birding_places]
+other = "Sites"
+
+[section_en_birding]
+other = "Birding Log"
+
+[birding_entry_desc]
+other = "鳥種名錄、年度時序與觀鳥地點統計"
+
+[birding_empty]
+other = "尚無觀鳥記錄"

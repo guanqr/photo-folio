@@ -9,7 +9,7 @@
     --leading-reading: 2;
 
     /* ═══ 字号标尺（唯一源头；1.2 几何阶梯，base=1em 锚，不开放配置）═══
-       --ratio-modular 1.2：xs 1/1.2² / sm 1/1.2 / base 1 / lg 1.2 /
+       --ratio-modular 1.2：2xs 1/1.2³ / xs 1/1.2² / sm 1/1.2 / base 1 / lg 1.2 /
        xl 1.44 / 2xl 1.728 / 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射
        3xl / 2xl / xl / lg；footer 与 sm 同值。em 随根字号
        --base-font-size（hugo.toml 唯一可配字号）等比缩放；展示级 3em/6em
@@ -18,6 +18,7 @@
     --size-base: 1em;
     --size-sm: calc(var(--size-base) / var(--ratio-modular));
     --size-xs: calc(var(--size-sm) / var(--ratio-modular));
+    --size-2xs: calc(var(--size-xs) / var(--ratio-modular)); /* 0.579em≈9.26px：目录卡片辅助文字流體下限（2026-12-22） */
     --size-lg: calc(var(--size-base) * var(--ratio-modular));
     --size-xl: calc(var(--size-lg) * var(--ratio-modular));
     --size-2xl: calc(var(--size-xl) * var(--ratio-modular));

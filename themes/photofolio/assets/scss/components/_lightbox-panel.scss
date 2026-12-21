@@ -184,7 +184,7 @@
 
     @supports (-moz-appearance: none) {
         scrollbar-width: thin;
-        scrollbar-color: var(--color-border) transparent;
+        scrollbar-color: var(--color-lightbox-line) transparent;
     }
 
     &::-webkit-scrollbar {
@@ -192,7 +192,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-        background: var(--color-border);
+        background: var(--color-lightbox-line);
         border-radius: var(--radius-round);
 
         &:hover {
@@ -228,7 +228,7 @@
     .lightbox-panel-scrollbar {
         position: absolute;
         right: var(--space-base);
-        /* 视觉与桌面原生细滚动条一致：透明轨道、border 色滑块、悬停 muted */
+        /* 视觉与桌面原生细滚动条一致：透明轨道、灯箱细线色滑块、悬停 muted */
         width: 0.375em; /* style-lint-ignore：自定义滚动条宽度 */
         z-index: 2;
         /* 可点击/拖动的自定义滚动条：单独处理指针事件，不触发抽屉拖拽 */
@@ -247,7 +247,7 @@
         left: 0;
         width: 100%;
         border-radius: var(--radius-round);
-        background: var(--color-border);
+        background: var(--color-lightbox-line);
         cursor: grab;
 
         &:hover {
@@ -361,7 +361,7 @@
         position: relative;
 
         /* 竖分隔线：等宽两列下容器中线恰为列间距中心（不贴左列）；
-           线宽/颜色与宽屏灯箱面板左边线一致（1px + var(--color-border)） */
+           线宽/颜色与灯箱内部细线统一（1px + var(--color-lightbox-line)） */
         &::before {
             content: '';
             position: absolute;
@@ -370,7 +370,7 @@
             left: 50%;
             width: 0.0625rem; /* style-lint-ignore：竖分隔线（发丝） */
             transform: translateX(-50%);
-            background: var(--color-border);
+            background: var(--color-lightbox-line);
         }
     }
 

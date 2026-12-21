@@ -100,13 +100,8 @@
 <section class="home-section" id="categories-grid">
     <div class="container">
         {{ $categoriesSection := site.GetPage "categories" }}
-        <div class="home-section-head has-heading-anchor">
-            <div class="journal-heading-wrap journal-heading-wrap--h2">
-                <a class="journal-anchor" href="#categories-grid" aria-label="{{ i18n "journal_heading_anchor" }}">
-                    {{ partial "utils/icon.html" (dict "name" "link") }}
-                </a>
-                <h2 class="home-section-title">{{ i18n "categories_title" }}</h2>
-            </div>
+        <div class="home-section-head">
+            <h2 class="home-section-title">{{ i18n "categories_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_categories" }}</span>
         </div>
         {{/* 分类目录卡片（与 /categories/ 合集页同款；见 categories-cards.html） */}}
@@ -124,13 +119,8 @@
 {{ if gt (len $coverPhotos) 0 }}
 <section class="home-section" id="series-grid">
     <div class="container">
-        <div class="home-section-head has-heading-anchor">
-            <div class="journal-heading-wrap journal-heading-wrap--h2">
-                <a class="journal-anchor" href="#series-grid" aria-label="{{ i18n "journal_heading_anchor" }}">
-                    {{ partial "utils/icon.html" (dict "name" "link") }}
-                </a>
-                <h2 class="home-section-title">{{ i18n "series_title" }}</h2>
-            </div>
+        <div class="home-section-head">
+            <h2 class="home-section-title">{{ i18n "series_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_series" }}</span>
         </div>
         {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos) }}
@@ -165,13 +155,8 @@
 {{ end }}
 <section class="home-section" id="journal">
     <div class="container">
-        <div class="home-section-head has-heading-anchor">
-            <div class="journal-heading-wrap journal-heading-wrap--h2">
-                <a class="journal-anchor" href="#journal" aria-label="{{ i18n "journal_heading_anchor" }}">
-                    {{ partial "utils/icon.html" (dict "name" "link") }}
-                </a>
-                <h2 class="home-section-title">{{ i18n "journal_home_title" }}</h2>
-            </div>
+        <div class="home-section-head">
+            <h2 class="home-section-title">{{ i18n "journal_home_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_journal" }}</span>
         </div>
         <div class="home-journal-layout">

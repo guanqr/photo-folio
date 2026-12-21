@@ -36,25 +36,12 @@
 
     /* 目錄卡片流體行距（2026-12-19）：窄屏兩列卡片圖片縮小，行距下限取 --space-xl
        （約 23px，避免文字區緊貼下一張圖片），斜率（44.735 − 23.04）/ 685.4 ≈ 0.03165，
-       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap */
+       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap；
+       卡片內文字與間距已改由卡片容器寬（cqi）驅動，見 _collection-cards.scss */
     --card-row-gap: clamp(
         var(--space-xl),
         calc(var(--space-xl) + (min(100vw, var(--container-width)) - 31.25em) * 0.03165),
         calc(var(--space-2xl) * var(--ratio-golden))
-    );
-
-    /* 目錄卡片文字尺度（2026-12-19）：500–768px 兩列區間隨視口線性收縮，
-       斜率（1.2 − 1）/（48 − 31.25）= 0.011940 / 0.014925，
-       768px 起恢復寬屏 --size-lg / --space-base 原值 */
-    --card-title-size: clamp(
-        var(--size-base),
-        calc(var(--size-base) + (min(100vw, var(--container-width)) - 31.25em) * 0.01194),
-        var(--size-lg)
-    );
-    --card-info-gap: clamp(
-        var(--space-sm),
-        calc(var(--space-sm) + (min(100vw, var(--container-width)) - 31.25em) * 0.014925),
-        var(--space-base)
     );
 
     /* 画册扁平方向：无阴影、无圆角（圆形控件直接用 50%） */

@@ -26,6 +26,10 @@
     /* 燈箱節氣標識：印泥朱紅（固定色，不隨明暗主題切換；2026-11-23） */
     @include defineColorHSL(--color-seal, 6, 58%, 47%);
     @include defineColorHSL(--color-border, 39, 21%, 81%); /* #d8d1c4 髮絲分隔線 */
+    /* 燈箱內部細線（燈箱固定暗色，不隨站點主題）：比暗色 --color-border（20%）略淺的
+       暖灰，供面板分隔線/圖表括線/進度條軌道/縮略圖邊框/載入轉圈使用，避免在暗面過沉
+       或在亮部照片上呈黑線（2026-12-22） */
+    @include defineColorHSL(--color-lightbox-line, 39, 9%, 34%);
     @include defineColorHSL(--color-lum-curve, 36, 48%, 38%); /* 紙面明度曲線：暖赭色（對紙底可讀） */
     @include defineColorHSL(--color-white, 0, 0%, 100%);
     @include defineColorHSL(--color-black, 0, 0%, 0%);

@@ -1,8 +1,10 @@
 /**
- * 作品网格引擎（固定欄等寬自然高度網格，2026-12-19 畫冊重構）
+ * 作品网格引擎（等高两端对齐行布局，2026-12-21）
  *
- * - 每行固定欄數（xs 1 / sm 2 / md·lg 3），欄寬等分向下取整；照片按自身寬高比
- *   自然高度、同行頂部對齊，不裁切不拉伸；行高 = 本行最高照片 + 圖注 + 邊框
+ * - 每行内图片等高、宽度按各自宽高比分配并铺满容器：基准行高按每行 N 张
+ *   3:2 横构图反推 N=1/2/3（xs 单张独占一行、sm 2 张、md/lg 3 张），贪心拼行
+ *   并在边界取更接近参考行高的方案；不裁切不拉伸；单行标题图注在图下
+ *   （固定高度计入行高）；末行默认左对齐留白（不强行铺满）
  * - 行容器按計劃絕對定位，行內間距 `--grid-gap` 由 CSS 讀取
  * - 整頁容器 + 漸進加載：初始化一次算完整組行計劃並把網格高度設為總高；
  *   首屏只揭示可见窗口内的行，由串行队列一次建立一行，之后滚动按行补载，已渲染行保留
@@ -15,7 +17,8 @@
 import { prefersReducedMotion, markImageLoaded } from './utils.js';
 import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
 import {
-    DEFAULT_RATIO, fixedCellWidth, partitionRows
+    DEFAULT_RATIO, getTargetRowHeight, shouldFillLastRow, planRowHeight,
+    partitionRows, rowCellAbsorbs, rowCellWidth
 } from './masonry-layout.js';
 import {
     capturePlanGeometry, captureFlipRects, itemRectInPlan,
@@ -171,16 +174,26 @@ function watchRatioOnLoad(grid, item, img) {
 }
 
 /* 按当前宽度/档位为整组（筛选后）作品预计算行计划：
-   每行恰 cols 张（末行可不足），start/count/cols 以 planItems 为坐标系 */
+   等高行围绕参考行高 H 贪心拼行（xs 每张独占一行），start/count 以 planItems 为坐标系 */
 function buildPlan(grid) {
+    const W = getGridWidth(grid);
+    const gap = getRowGap(grid);
+    const border2 = getCardBorder(grid);
     updateTier(grid);
+    const H = getTargetRowHeight(W, gap, border2, stateOf(grid).tier);
     const ratios = stateOf(grid).planItems.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
-    const plan = partitionRows(ratios, stateOf(grid).tier);
+    // 当前集合最窄照片的宽高比：末行留白判定用（筛选后集合内「放得下一张照片」的口径）
+    let minRatio = Infinity;
+    ratios.forEach((ratio) => {
+        if (ratio < minRatio) minRatio = ratio;
+    });
+    stateOf(grid).planMinRatio = Number.isFinite(minRatio) ? minRatio : DEFAULT_RATIO;
+    const plan = partitionRows(ratios, W, H, gap, border2, stateOf(grid).tier);
     computeRowLayout(grid, plan);
     return plan;
 }
 
-/* 每行 top/高度与整组总高：行高与「卡片上下边框」之和 + 行距——
+/* 每行 top/高度与整组总高：行高（图片等高）+ 标题图注 + 卡片上下边框 + 行距——
    网格高度设为总高后，滚动条从一开始就覆盖完整作品集合（2026-10-31） */
 function computeRowLayout(grid, plan) {
     const W = getGridWidth(grid);
@@ -188,26 +201,25 @@ function computeRowLayout(grid, plan) {
     const border2 = getCardBorder(grid);
     const borderV = getCardBorderV(grid);
     const captionH = getCaptionHeight(grid);
+    const H = getTargetRowHeight(W, gap, border2, stateOf(grid).tier);
+    // 末行若标记为 ragged：逐宽度重判是否放大铺满（同档位 resize 时余量在变，
+    // 判定必须跟着当前宽度走；基准统一用参考行高 H）
+    const last = plan[plan.length - 1];
+    if (last && last.ragged) {
+        const ratios = stateOf(grid).planItems
+            .slice(last.start, last.start + last.count)
+            .map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
+        last.fill = shouldFillLastRow(last, ratios, W, gap, border2, H,
+            stateOf(grid).planMinRatio || DEFAULT_RATIO);
+    }
     const layout = [];
     let top = 0;
-    /* 固定欄等寬自然高度網格（2026-12-19，參考 photo vogue）：每行固定 cols 張、
-       欄寬一致；每張照片高度按自身寬高比自然計算（不裁切），同行頂部對齊；
-       行高取該行最高照片 + 圖注 + 邊框，下一行從行高下方開始（不交錯） */
+    /* 等高两端对齐行（2026-12-21）：同行图片高度一致，宽度按各自宽高比分配；
+       行高由行宽与宽高比之和反推，所有完整行恰好铺满容器（不裁切不拉伸） */
     for (const row of plan) {
-        const cols = row.cols || row.count || 1;
-        const cellW = fixedCellWidth(W, cols, gap);
-        const imgW = Math.max(1, cellW - border2);
-        const imgHeights = [];
-        let maxH = 1;
-        for (let i = row.start; i < row.start + row.count; i++) {
-            const item = stateOf(grid).planItems[i];
-            const ratio = stateOf(grid).ratios.get(item) || DEFAULT_RATIO;
-            const h = Math.max(1, Math.round(imgW / ratio));
-            imgHeights.push(h);
-            if (h > maxH) maxH = h;
-        }
-        const totalH = maxH + captionH + borderV;
-        layout.push({ top, h: maxH, totalH, cellW, imgW, imgHeights });
+        const h = Math.round(planRowHeight(row, W, gap, border2, H));
+        const totalH = h + captionH + borderV;
+        layout.push({ top, h, totalH });
         top += totalH + gap;
     }
     stateOf(grid).rowLayout = layout;
@@ -441,7 +453,7 @@ function renderRow(grid, rowIndex, instant = false) {
     insertRowSorted(grid, rowEl, rowIndex);
 
     const ratios = items.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
-    applyRows(items, [{ start: 0, count: row.count, cols: row.cols }], ratios,
+    applyRows(items, [{ start: 0, count: row.count, h: layout.h, ragged: row.ragged, fill: row.fill }], ratios,
         stateOf(grid).lastW, stateOf(grid).gap, stateOf(grid).border2);
 
     items.forEach((item) => {
@@ -527,8 +539,8 @@ function getRowGap(grid) {
 }
 
 /* 行基准档位判定（CSS 档位名 → 数值等级 0–3）：
-   xs=超窄屏 ≤500px（每行 1 张）、sm=窄屏 501-768px（每行 2 张）、
-   md=中屏 769-1000px（每行 3 张）、lg=宽屏 >1000px（每行 3 张）
+   xs=超窄屏 ≤500px（每行 1 张独占）、sm=窄屏 501-768px（基准 2 张 3:2）、
+   md=中屏 769-1000px（基准 3 张 3:2）、lg=宽屏 >1000px（基准 3 张 3:2）
    档位信号唯一源在样式表（_base.scss）：--layout-tier 基础档位、--layout-tier-exit
    为已越过的最高出口档位（520/788/1020 对应 sm/md/lg）；读取统一走
    breakpoints.readLayoutTiers(true)（保留 xs 档），JS 只读不持有阈值；
@@ -551,14 +563,13 @@ function updateTier(grid) {
 
 
 
-/* 应用行布局（固定欄，2026-12-19）：每欄等寬、圖片按自身比例自然高度、
-   頂部對齊；卡片寬固定為欄寬（防止圖注把 flex 項撐寬） */
+/* 应用行布局（等高两端对齐，2026-12-21）：每张盒子严格按自身比例（同行等高，
+   自然行宽下恰好铺满，无裁切）；ragged 行（真正的最后一行）默认不吸收余量、
+   按自然宽度排列、右侧留白；判定铺满的 ragged 行（row.fill）与普通行一样由末张
+   吸收取整余量；卡片宽 = 图片宽 + 左右边框（防止图注把 flex 项撑宽） */
 function applyRows(items, rows, ratios, W, gap, border2) {
     rows.forEach((row) => {
-        const cols = row.cols || row.count || 1;
-        const cellW = fixedCellWidth(W, cols, gap);
-        const imgW = Math.max(1, cellW - border2);
-        const heights = row.heights || [];
+        let remaining = W;
         for (let k = 0; k < row.count; k++) {
             const idx = row.start + k;
             const item = items[idx];
@@ -566,11 +577,14 @@ function applyRows(items, rows, ratios, W, gap, border2) {
             const img = itemImage(item);
             if (!img) continue;
             if (item.style.marginRight) item.style.marginRight = '';
-            const ratio = ratios[idx] || DEFAULT_RATIO;
-            const imgH = heights[k] || Math.max(1, Math.round(imgW / ratio));
+            const imgW = rowCellWidth(row, k, remaining, ratios[idx] || DEFAULT_RATIO, row.h, border2);
+            // 非吸收项按「实际渲染宽度」扣减，避免误差累积导致行宽超过容器而换行留白
+            if (!rowCellAbsorbs(row, k)) {
+                remaining -= (imgW + border2) + gap;
+            }
             img.style.width = imgW + 'px';
-            img.style.height = imgH + 'px';
-            item.style.width = cellW + 'px';
+            img.style.height = Math.round(row.h) + 'px';
+            item.style.width = (imgW + border2) + 'px';
             item.style.top = '';
         }
     });
@@ -606,7 +620,7 @@ function getCardBorderV(grid) {
     return stateOf(grid).cardBorderV;
 }
 
-/* 圖版圖注固定高度（2026-12-18）：CSS 變量 --photo-caption-h 可能為 calc/黃金比表達式，
+/* 圖版圖注固定高度（2026-12-18）：CSS 變量 --photo-caption-h 可能為 calc 表達式，
    以臨時探針元素實測解析後高度（px），計入每行總高，避免圖注重疊下一行或行距偏移 */
 function getCaptionHeight(grid) {
     if (stateOf(grid).captionH != null) return stateOf(grid).captionH;
@@ -753,7 +767,7 @@ function applyRenderedRows(grid) {
         rowEl.style.top = layout.top + 'px';
         const items = Array.from(rowEl.children).filter((el) => el.classList.contains('masonry-item'));
         const ratios = items.map((item) => stateOf(grid).ratios.get(item) || DEFAULT_RATIO);
-        applyRows(items, [{ start: 0, count: row.count, cols: row.cols }], ratios,
+        applyRows(items, [{ start: 0, count: row.count, h: layout.h, ragged: row.ragged, fill: row.fill }], ratios,
             stateOf(grid).lastW, stateOf(grid).gap, stateOf(grid).border2);
     });
 }

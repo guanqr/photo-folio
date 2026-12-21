@@ -111,14 +111,14 @@ url = "https://example.com/source"
 ## 页面结构
 
 ### 1. 首页 `/`
-- **畫冊封面（2026-12-19 精修）**：首頁 `.home-cover` 雙欄網格（左 5fr 題記 + 右 7fr 輪播，欄距 φ × --space-2xl）：左側含粗體主標題（寬屏 `3em`）、副標題（正文級小字，與主標題強對比）、四項可點擊統計連結（作品→`/archives/`、分類→`/categories/`、系列→`/series/`、日誌→`/journal/`，數字等寬體、hover 朱砂）；右側 `.carousel` 圖版框 `3:2`、照片 `object-fit: cover` 統一裁切對齊，淡入淡出輪播（無 Ken Burns），圖下小字圖注與瀑布流同款（左側襯線標題、右側拍攝地點與 `YYYY.MM.DD` 日期，`--font-meta` / `--font-mono`，同為 `--size-xs` 淡墨小字，單行隨輪播切換），圓點進度在圖注下方右側
+- **畫冊封面（2026-12-19 精修）**：首頁 `.home-cover` 雙欄網格（左 5fr 題記 + 右 7fr 輪播，欄距 φ × --space-2xl）：左側含粗體主標題（寬屏 `3em`）、副標題（正文級小字，與主標題強對比）、四項可點擊統計連結（作品→`/archives/`、分類→`/categories/`、系列→`/series/`、日誌→`/journal/`，數字等寬體、hover 朱砂）；右側 `.carousel` 圖版框 `3:2`、照片 `object-fit: cover` 統一裁切對齊，淡入淡出輪播（無 Ken Burns），圖下小字圖注（左側襯線標題、右側拍攝地點與 `YYYY.MM.DD` 日期，`--font-meta` / `--font-mono`，同為 `--size-xs` 淡墨小字，單行隨輪播切換），圓點進度在圖注下方右側
 - **轮播响应式图片**：`[params.imageSizes].carouselWidths`（默认 640/960/1280/1920）生成 `srcset` + `sizes="(min-width: 769px) 58vw, 100vw"`；首图为 `<picture>`（AVIF / WebP source）+ img 回退，eager/fetchpriority 与 hero-preload 的 AVIF `imagesrcset` 同候选；其余 `data-src`/`data-srcset` 按需加载，左右邻居在 `requestIdleCallback` 空闲预取（1.5s 兜底），首屏不再同时拉 3 张 1920 图；AVIF 兜底同时改写 `srcset`
 - **編輯式標題系統**：首頁區塊標題 `.home-section-head` 僅保留左標題與右側靠邊等寬大寫英文索引（無序號），「查看全部」移到卡片區下方右對齊（`.home-section-foot`）；其他頁面頁頭 `.photo-page-header` / `.journal-head` 只保留居中標題、描述與計數（照片列表頁頭計數為「共 N 張照片」），不加編號或英文索引；分類/系列卡片顯示等寬朱砂序號與等寬張數（`N 張`）、標題 600 粗體，與詳情頁底部 `.related-cards` 卡片共用同一 partial 與樣式；所有標題字距收緊（主標題 0.03–0.04em、卡片標題 0.04em、圖注 0.02em）
 - **顶部导航栏**：固定纸面实底 + 髮絲底線（無透明漸變/毛玻璃/投影）；页面留白由 `--header-height` 提供
 - **分类卡片网格**（`categories-grid`）位于轮播图下方、下拉后可见：滚动进入视口时交错渐入（60ms/张）
 - 分类卡片直接取 `categories` 分区（`site.GetPage "categories"`）下的四个分类生成，不按顶层目录枚举；每个卡片显示封面图、分类名、照片数量（上圖下文樣式，见下）；封面默认取该分类最新一张横构图作品（`[params].categoryCover = latest-landscape`，可切 `custom`）
 - 卡片按各分类页 front matter 的 `weight` 排序（当前 2–5；注意 Hugo `ByWeight` 将 0 视为无权重、排最后）
-- **分类/系列卡片为上圖下文样式**（2026-12-19 精修）：封面图自然高度在上、标题（衬线 600、字距 `--tracking-4`）与張数/詩句行在下，图与标题间无分隔线；悬停仅标题转朱砂、图片 `scale(1.02)`；`.card-grid` 间距与文字尺度流體化（欄距 `--grid-gap`、行距 `--card-row-gap`，兩列區間標題 `--card-title-size` 與圖文間距 `--card-info-gap` 隨視口收縮），不再使用 `--collection-gap` / `--collection-card-width` 固定公式
+- **分类/系列卡片为上圖下文样式**（2026-12-19 精修；2026-12-22 文字與間距改隨封面寬度流體縮放）：封面图自然高度在上、标题（衬线 600、字距 `--tracking-4`）与張数/詩句行在下，图与标题间无分隔线；悬停仅标题转朱砂、图片 `scale(1.02)`；`.card-grid` 欄距/行距為流體 `--grid-gap` / `--card-row-gap`；`.collection-card` 為 inline-size 容器，以寬屏三列最大卡片寬（約 366px）為基準：標題 `min(--size-lg, 5.246cqi)`、編號/張數/詩句 `clamp(--size-2xs, 3.036cqi, --size-xs)`、圖文間距 `clamp(--space-xs, 4.372cqi, --space-base)`、信息項間距 `clamp(--space-2xs, 3.279cqi, --space-sm)`，跟隨封面寬度連續縮放（詩句上距 `--space-xs` 隨流體字號的 em 縮放）；不再使用 `--collection-gap` / `--collection-card-width` / `--card-title-size` / `--card-info-gap` 固定公式
 - **首页分类/系列区块卡片上限**：三列区间（≥769）只显示前 3 张、两列区间（501–768）前 4 张、单列区间（≤500）前 3 张——超出部分由 CSS `nth-child` 隐藏（卡片仍渲染在 HTML、同时移出 Tab 序与读屏；JS 接管列数后写 `data-cols`，第 4 张显隐跟随实际列数（含升档滞回），无 JS 时由媒体查询降级；选择器作用于 `:is(.home-section, .related-cards)`（分类/系列详情页底部「其他」卡片沿用同一上限，标题行右侧同款「查看全部」文字链跳 `/categories/`、`/series/`），目录页同用 `.card-grid` 但不受影响）；第 4 张卡片跨断点进出带 0.2s 淡出/淡入——`display` 用 `allow-discrete` 过渡（过渡结束才真正 `display:none`）+ `@starting-style` 补入场起始透明度，行数变化本身仍在该淡出结束瞬间完成，减弱动态时由全局兜底归零；区块标题右侧新增文字链入口「查看全部分類」「查看全部系列」（muted 小字 + chevron，hover 强调色）（i18n `home_more_categories` / `home_more_series`），与标题同排（`.home-section-head`）指向 `/categories/`、`/series/`
 - **首頁「日誌」區塊**（2026-12-19，位於系列組照下方）：區塊標題「日誌」+ 右側等寬英文索引 `Journal`；桌面雙欄等分 5fr / 5fr、欄距 φ² × `--space-2xl` × `--ratio-modular`（約 86.9px；窄屏 ≤768 上下堆疊、行距 φ × `--space-2xl` 約 44.7px）；內容字號較原設計整體降一級 modular（÷1.2），全部不超過區塊標題「日誌」的 `--size-lg × φ`（約 31px）——左欄為 `[params].homeJournalFeatured` 指定 slug 的日誌概覽（標題在左、`--size-base × φ` 約 25.9px，`YYYY.MM.DD` 日期在右 `--size-xs`，純文本摘要截斷 220 字、`--size-sm` 行高 `--leading-reading`、首字下沉朱砂 3em、「閱讀全文」保持 `--size-sm`（與「查看全部」一致）），未設定/找不到時回退最新一篇；右欄最新五篇日誌（自動排除左欄該篇避免重複），直接復用 `/journal/` 歸檔列表樣式與順序（標題在左、`--size-base` 16px，`YYYY.MM.DD` 等寬日期在右 `--size-xs`，行距改用行內上下對稱留白（16px / 14px 抵消字形基線下沉，視覺等距）、無額外 gap，首行不加上留白與左欄標題頂部齊平，髮絲線與 hover 朱砂；左欄「閱讀全文」由 flex 推至與右欄最後一篇底部對齊；列表最小高度為 5 行（不足五篇保留五篇空間）；區塊右下角 `.home-section-foot`「查看全部」（`--size-sm`）指向 `/journal/`；「照片分類／系列組照／日誌」區塊標題左側帶錨點連結（沿用日誌正文 `.journal-heading-wrap`/`.journal-anchor` 樣式與平滑滾動，窄屏/左側空間不足切右側，系列區塊 `id="series-grid"`）
 
@@ -142,6 +142,7 @@ url = "https://example.com/source"
 - 列表页展示所有组照封面；卡片排序 = 各系列全部照片（含内页）拍摄时间最大值降序——刚更新过最新照片的系列排最前，同刻按系列名升序（首页「系列」区块与详情页「其他系列」同源同序，共用 `series-cards.html`）
 - 详情页直接按照片数据的 `series` 字段取图（含内页），按展示顺序（分片内条目顺序，手动调序优先）排列，与其他瀑布流一致；无需 front matter `photos` 列表，不支持自定义系列内顺序
 - 构建期校验：每个系列 `is_cover` 恰好 1 张；`series-url.html` 找不到同名内容页时 errorf（不再回退 urlize 死链）
+- **觀鳥記錄子頁 `/series/birdwatching/stats/`**（2026-12-22）：內容頁 `content/series/birdwatching/stats.md`（`layout = "birding"`，模板 `_default/birding.html`），觀鳥系列 front matter 以 `statsPage` 指向該頁，系列頁在瀑布流上方渲染 `.series-data-link` 純文字入口（無框線），不進導航欄。構建期由 `partials/utils/birding-data.html` 聚合全站照片與 `data/birds.toml`：記錄口徑 = 拍攝日期（YYYY-MM-DD）+ `place`（缺失回退 `location`）+ `species` 唯一組合，同一天、同一地點、同一鳥種無論多少張照片只記 1 條，照片數另計；僅統計帶有效 `species` 且主體清晰、可辨識鳥種的照片，失焦或距離過遠而無法辨識者不計入。零 JS，雜誌式章節頁呈現總覽（鳥種/記錄/觀鳥日/地點/目科/照片）、鳥種名錄（按分類排序，行內常顯去重後的觀測記錄（寬屏兩列、窄屏單列））、年度與月份時序、觀鳥地點；樣式 `pages/_birding.scss`，文案全走 i18n
 
 ### 3.5 拍攝日誌 `/journal/` 及 `/journal/{slug}/`
 - **列表頁**：`/journal/` 為按年份分組的歸檔列表（標題「日誌」，參考博客歸檔頁：行首小圓點 + 標題 + 右側 MM.DD 日期（月/日零填充、JetBrains Mono 等寬右對齊），虛線分隔，懸停時圓點、分隔線與標題文字轉強調色；年份標題帶生肖，直接顯示，不做滾動入場），頂欄「日誌」直接進入；不再有總覽、標籤、歸檔子頁，舊 `/journal/archives/` 不保留（本站不做重定向）
@@ -150,7 +151,7 @@ url = "https://example.com/source"
 - **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` / `dropCap` 等）；樣式單源 `pages/_journal.scss`
 
 ### 3.6 評論（Waline）
-- 僅在具體分類頁（`/categories/<key>/`）、具體系列頁（`/series/<slug>/`）、日誌文章頁（`/journal/<slug>/`）、關於本站（`/about/`）、具體地區頁（`/footprint/<slug>/`）、全部照片（`/archives/`）與拍攝檔案（`/exif/`）渲染懸浮評論入口（`components/comments.html`）；首頁、`/categories/`、`/series/`、`/journal/` 目錄頁與足跡總地圖（`/footprint/`）不渲染
+- 僅在具體分類頁（`/categories/<key>/`）、具體系列頁（`/series/<slug>/`）、觀鳥記錄子頁（`/series/birdwatching/stats/`）、日誌文章頁（`/journal/<slug>/`）、關於本站（`/about/`）、具體地區頁（`/footprint/<slug>/`）、全部照片（`/archives/`）與拍攝檔案（`/exif/`）渲染懸浮評論入口（`components/comments.html`）；首頁、`/categories/`、`/series/`、`/journal/` 目錄頁與足跡總地圖（`/footprint/`）不渲染
 - 懸浮按鈕與返回頂部同款圓形、固定右下並位於其上方；點擊打開右側抽屜面板 + 遮罩。`comments.js` 首次打開才動態注入 Waline CSS（等待樣式表 `load` 完成後再 `import @waline/client@3` 初始化，避免首幀未套樣式散亂；失敗時清除緩存並可重試）（惰性加載，不點按鈕不請求 Waline 資源，`path` 取 `location.pathname`）；關閉保留實例，SPA 換頁在 `initPageModules` 中銷毀舊實例與狀態；支援 Esc / 遮罩 / 關閉按鈕，鎖定背景滾動，`role="dialog"` / `inert` 焦點管理
 - 配置 `[params.waline]`：`enable`、`serverURL`、`lang`、`emoji`、`commentSorting`、`meta`、`requiredMeta`、`login`、`pageSize`、`imageUploader`、`highlighter`、`search`、`copyright`；`locale` 暱稱/郵箱/佔位文案走 i18n（`waline_nick` / `waline_mail` / `waline_placeholder`）；Waline `dark: 'html[data-theme="dark"]'`，CSS 變量映射到站點 token（`--waline-color`、字號、底色、邊框、禁用色等）；面板與表單控件統一繼承站點正文字體、代碼用 `--font-mono`，圓角收斂 `--radius-sm`；登入後頭像/登入資訊與評論框間距用 `margin-inline-end: --space-sm` 分隔；評論區圖片關閉全局 `img[loading="lazy"]` 模糊漸清（避免表情面板整片模糊）
 - 層級：按鈕 `--z-back-to-top`（990）；面板/遮罩 `--z-comments`（1010）高於頁頭、低於燈箱（9999），燈箱打開時不會蓋在燈箱之上
@@ -171,7 +172,7 @@ url = "https://example.com/source"
 
 - **SVG 图标统一管理**：所有 SVG 图标必须定义在 `data/svg.toml` 中，模板通过 `{{ $.Site.Data.svg.xxx | safeHTML }}` 引用，**严禁在 HTML 模板中直接硬编码 `<svg>` 标签**
 - 新增图标时先在 `svg.toml` 添加定义（含 `xmlns`、`viewBox` 等完整属性），再在模板中引用
-- **共享数据管线用 partial**：`utils/photo-sorted.html`（展示顺序）、`utils/location-registry.html`（地点注册表）、`utils/camera-name.html`（机身商用名映射）——新模板不得重复实现
+- **共享数据管线用 partial**：`utils/photo-sorted.html`（展示顺序）、`utils/location-registry.html`（地点注册表）、`utils/camera-name.html`（机身商用名映射）、`utils/birding-data.html`（觀鳥記錄去重聚合）——新模板不得重复实现
 - **页面骨架单源**：页面头与空状态骨架用 `components/page-header.html`（全站照片栏目）、`journal/list-head.html`（日誌列表类页面）、`components/empty-state.html`（2026-10-18 自 13 处复制收敛；日誌页头 2026-12-06 收敛），新页面不得复制骨架；`page-header` 的标题/描述/计数居中，标题字号/字重与日志页一致（`--size-4xl` / 600），描述（分类/系列诗句）与计数统一为 LXGW（`--font-meta`）+ `--size-sm` + `--color-text-muted`，底边线按容器内容宽（74.088em 外宽 - 左右各 1em ≈72.088em）；页头纵向节奏与日志页统一：顶部 φ × `--space-2xl`、底部 `--space-2xl`、分隔线到内容 φ × `--space-2xl`，照片页与日志页标题顶部队齐；正文内容底边距为 φ × `--space-2xl`，加页脚 `margin-top` `--space-2xl` 后页尾为 φ² × `--space-2xl`，内容顶 : 页尾 ≈ 1 : φ
 - **灯箱壳分块**：`lightbox-shell.html` 只保留容器骨架（图片区/面板底栏/箭头/缩略图条/气泡容器），顶栏、地点日期+EXIF、图像分析、觀鳥圖鑑拆为 `components/lightbox-{topbar,meta-exif,analysis,bird}.html`；区块开关 `lbCfg` 与鸟种注册表经 dict 传入分块
 - **瀑布流网格单源**：照片网格标记与卡片循环统一由 `components/masonry-grid.html` 渲染；日誌列表统一由 `journal/archive-list.html` 渲染，新列表页不得复制骨架
@@ -192,11 +193,11 @@ url = "https://example.com/source"
 | `lightbox-boot.js` | 灯箱懒启动：首次点击/`?p=` 深链时并行加载灯箱样式、fetch 骨架页、加载灯箱入口并重放点击；鼠标 `pointerover`、触屏/触控笔 `pointerdown` 时预启动；失败重试 |
 | `lightbox-bridge.js` | SPA 导航关闭灯箱的薄桥：经 window 派发 `pf:lightbox-close` CustomEvent，灯箱入口监听；跨 bundle 且不占用全局属性 |
 | `archive-filter-params.js` | 筛选 URL 参数键单源（核心 bundle 与 list 入口共用） |
-| `masonry.js` | 网格引擎：整组行计划与完整页面高度、首屏可见窗口 + 下拉逐行补载（刷新恢复只揭示视口行、所有补行走串行队列一次建立一行、已渲染行保留）、自然行高布局（数学部分见 `masonry-layout.js`）、档位判定（CSS `--layout-tier`/`--layout-tier-exit` 单源 + 高度变化补行）、resize 重排（同档缩放 + 锚点补偿）、`?p=` 深链直接渲染目标行、缺宽高照片 load 后按自然比例自愈；跨档 FLIP 见 `masonry-flip.js`，筛选重启见 `masonry-filter.js`，网格状态单源见 `masonry-state.js` |
+| `masonry.js` | 网格引擎：整组行计划与完整页面高度、首屏可见窗口 + 下拉逐行补载（刷新恢复只揭示视口行、所有补行走串行队列一次建立一行、已渲染行保留）、等高两端对齐行布局（数学部分见 `masonry-layout.js`）、档位判定（CSS `--layout-tier`/`--layout-tier-exit` 单源 + 高度变化补行）、resize 重排（同档缩放 + 锚点补偿）、`?p=` 深链直接渲染目标行、缺宽高照片 load 后按自然比例自愈；跨档 FLIP 见 `masonry-flip.js`，筛选重启见 `masonry-filter.js`，网格状态单源见 `masonry-state.js` |
 | `masonry-flip.js` | 跨档位重排 FLIP：旧行计划几何/视口矩形捕获、Invert/Play、内联样式清理、滑出视口的临时行延迟收回；不反向 import masonry.js |
 | `masonry-filter.js` | 筛选切换/清空重启：120ms 淡出衔接、连点作废旧重启、`restartPromise` 供 `?p=` 深链等待；行计划重建经注入的 `rebuildPlanState` 完成 |
 | `masonry-state.js` | 瀑布流网格状态单源：WeakMap（全局 Symbol 在 list/lightbox 入口间共享）保存行计划、渲染队列、档位与筛选重启等；外部模块经 `getPlanItems` / `getGridGeneration` / `getRestartPromise` / `getOriginalOrder` 读取 |
-| `masonry-layout.js` | 瀑布流排版纯函数（零 DOM）：`getColumnCount` / `fixedCellWidth` / `partitionRows`（固定欄等寬自然高度） |
+| `masonry-layout.js` | 瀑布流排版纯函数（零 DOM）：`rowHeight` / `getTargetRowHeight` / `partitionRows` / `planRowHeight` / `shouldFillLastRow` / `rowCellWidth`（等高两端对齐行） |
 | `archive-filter.js` | 全部作品筛选：左對齊文字索引、URL 同步（pushState）、按窗口重启 |
 | `footprint-map.js` | 足迹世界地图：等距圆柱投影、省/国区块、点迹/弹层/懒加载；三份几何数据并行拉取、失败分别降级 |
 | `footprint-map-data.js` | 地图几何与省/国名数据 fetch/记忆化 |
@@ -234,7 +235,7 @@ url = "https://example.com/source"
 | `collection-reveal.js` | 分类/系列卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
 | `about-stats.js` | 拍攝檔案頁统计条与换列瞬时切换（不做尺寸/缩放/淡入淡出动画；文字按最终布局重排，不变形、不重叠、无回弹；断点内自然重排） |
 | `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位） |
-| `journal-anchor.js` | 日誌/關於本站正文與首頁區塊標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
+| `journal-anchor.js` | 日誌/關於本站正文小標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
 | `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、避開固定頂部導航欄——上方空間不足時翻到連結下方、滾動/縮放收起，觸屏跳過） |
 | `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |

@@ -39,7 +39,7 @@
 - 背景遮罩：`--color-nav-surface`（`--color-bg` 不透明紙面）、`--color-lightbox-bg`（燈箱固定暗色，取暗色 `--color-bg`）
 - 叠加层：`--color-overlay-subtle`（暗=白 9% / 亮=黑 5.6%，遮罩/叠加用）
 - 足迹地图：`--color-map-fill`（低精度陆地填充）、`--color-map-region-fill`（高精度省/国区块，单层实色）、`--color-map-region-hover`（暖灰悬停色块）、`--color-map-border`（边界/海岸线）
-- 灯箱固定暗色主题：`.lightbox` 恒应用 `dark-theme-tokens`（不随站点明暗切换），背景 `--color-lightbox-bg`、文字/边框/控件/图表/保育标签均取暗色语义变量，`color-scheme` 同步为暗色；`--color-accent-*`、`--color-sat-curve`、`--color-clipping` 等派生 token 在暗色混入内重算，保证混入作用于后代时仍取暗色分量；背景遮罩中心不透明度 `--lightbox-veil` 恒为暗色档 56%
+- 灯箱固定暗色主题：`.lightbox` 恒应用 `dark-theme-tokens`（不随站点明暗切换），背景 `--color-lightbox-bg`、文字/边框/控件/图表/保育标签均取暗色语义变量，`color-scheme` 同步为暗色；`--color-accent-*`、`--color-sat-curve`、`--color-clipping` 等派生 token 在暗色混入内重算，保证混入作用于后代时仍取暗色分量；背景遮罩中心不透明度 `--lightbox-veil` 恒为暗色档 56%；燈箱內部細線（面板/EXIF 分隔線、圖表括線、進度條軌道、縮略圖邊框、載入轉圈、圖表說明氣泡邊框、日誌引用虛線、滾動條滑塊）統一用固定暖灰 `--color-lightbox-line`（39, 9%, 34%，比暗色 `--color-border` 略淺）
 
 ---
 
@@ -48,7 +48,7 @@
 - **样式入口拆分**：`scss/main.scss`（全站）与 `scss/lightbox.scss`（灯箱专用，首次启动灯箱才加载）两个入口；不产出 CSS 的占位符/mixin 放 `base/_primitives.scss`（`_base.scss` 通过 `@forward` 转发），两入口共用同一份定义、不得复制
 - 长度以 `em` 为单位（基于 16px）
 - **间距唯一标尺**：`--space-2xs … --space-5xl`（见 `_tokens-space.scss`）是 margin/padding/gap 的唯一来源；`2xs/xs/sm` 保持 4px 基准，`space-base: 1em` 为锚，base 以上按 `--ratio-modular: 1.2` 逐级递推（lg 19.2px / xl 23.04px / 2xl 27.65px / 3xl 33.18px / 4xl 39.81px / 5xl 47.78px，16px 根字号）；新增间距先登记 token，禁止 1.6em/1.7em 这类字号换算沉淀值；页头底部留白统一 `--space-2xl`，页头顶部与页头到内容的留白统一为 φ × `--space-2xl`；正文内容底部为 `--space-footer-gap` = φ × `--space-2xl`，与页脚 `margin-top` `--space-2xl` 合计页尾 φ² × `--space-2xl`。灯箱顶栏高度独立为 `--lightbox-topbar-height: 4em`，图片区/面板顶部留白引用它，不随间距标尺变化
-- **字号唯一标尺**：`--ratio-modular: 1.2`（`_tokens-type.scss` / `_tokens-space.scss`）为唯一几何步进比，以 **base = 1em 为锚**——xs 1/1.2²（≈0.694）/ sm 1/1.2（≈0.833）/ base 1 / lg 1.2 / xl 1.44 / 2xl 1.728（日志 h2 与「其他分類/系列」）/ 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射 4xl / 2xl / xl / lg，footer 与 sm 同值；**倍率固定写在 `:root`，不开放站点配置**——hugo.toml 只暴露 `baseFontSize`，各档位随根字号等比缩放；模板/样式不再写字面量字号，展示级 3em/6em（轮播大屏标题、空状态图标、404 大字）为唯一例外
+- **字号唯一标尺**：`--ratio-modular: 1.2`（`_tokens-type.scss` / `_tokens-space.scss`）为唯一几何步进比，以 **base = 1em 为锚**——2xs 1/1.2³（≈0.579，目錄卡片輔助文字流體下限）/ xs 1/1.2²（≈0.694）/ sm 1/1.2（≈0.833）/ base 1 / lg 1.2 / xl 1.44 / 2xl 1.728（日志 h2 与「其他分類/系列」）/ 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射 4xl / 2xl / xl / lg，footer 与 sm 同值；**倍率固定写在 `:root`，不开放站点配置**——hugo.toml 只暴露 `baseFontSize`，各档位随根字号等比缩放；模板/样式不再写字面量字号，展示级 3em/6em（轮播大屏标题、空状态图标、404 大字）为唯一例外
 - **字距標尺**：`--tracking-base: 0.01em` 為錨，按 `--ratio-modular: 1.2` 幾何級數定義 `--tracking-1…15`（編輯標題多用 `--tracking-4`，英文索引/標籤用 `--tracking-14/15`；日誌三點分隔符間距改用間距標尺 `--space-2xl`）；所有 `letter-spacing` 一律引用 token，不寫字面量（2026-12-19）
 - **行高语义组**：`--leading-none`（1，数字/图标）、`--leading-tight`（1.3，紧凑卡片）、`--leading-heading`（1.5，小标题）、`--leading-body`（= `--ratio-golden` 1.618，正文）、`--leading-relaxed`（1.8，元信息/辅助文本）、`--leading-reading`（2，日誌正文与长篇阅读）；SCSS 不再写行高字面量
 - **字体栈**：`--font-heading/body/footer/meta` 来自 `[params.typography]`；标题与正文栈首位是 Glyph Correction（仅 `·` `—` `•` `…` 四个纠正字形，必须排在 Amstelvar 前，后者同样覆盖这些码位），其后为 Amstelvar 可变字体（轴值按参考实现手调：正文轴写在 `_base.scss` 的 `body`，标题轴 `amstelvar-title` 混入 `%section-heading`，日誌年份轴 `amstelvar-list-year` 在 `_primitives.scss`），中文回落 I.MingCP；页脚与元信息用 LXGW WenKai TC（2026-12-03）；`--font-mono` 固定为自建字体库的 JetBrains Mono（拉丁等宽）+ LXGW WenKai TC 回落，画册版式全站使用，`head.html` 全站以 `media=print onload` 异步加载；代码与数字/技术值（拍摄档案统计数字、日誌归档日期、图注 EXIF、筛选标签）使用（2026-12-09）

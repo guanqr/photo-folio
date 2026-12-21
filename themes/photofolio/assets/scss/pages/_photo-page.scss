@@ -48,12 +48,13 @@
     overflow-x: clip;
 }
 
-/* 作品网格：固定欄等寬圖版；視口窗口渲染下由 JS 給網格加 .is-virtual
-   （行容器絕對定位、網格高度 = 行計劃總高），欄寬/圖片高度由 JS 按寬高比計算 */
+/* 作品网格：等高两端对齐行布局；視口窗口渲染下由 JS 給網格加 .is-virtual
+   （行容器絕對定位、網格高度 = 行計劃總高），圖片等高/寬度由 JS 按寬高比計算 */
 .masonry-grid {
-    /* 固定欄等寬圖版（參考 photo vogue）：每行固定張數、欄寬一致、照片高度按自身比例
-       自然顯示不裁切；圖注僅保留標題一行，JS 讀固定高度計入行高 */
-    --photo-caption-h: calc(var(--space-lg) * var(--ratio-golden));
+    /* 等高两端对齐行（2026-12-21）：同行图片高度一致、宽度按各自宽高比铺满整行；
+       图片下方保留单行标题图注（不再显示地点与日期），固定高度计入行高；
+       2026-12-22 标题单行后由 --space-lg 收紧至 --space-base 反推，减少行间松量 */
+    --photo-caption-h: calc(var(--space-base) * var(--ratio-golden));
     display: flex;
     flex-direction: column;
     gap: var(--grid-gap);
@@ -61,8 +62,8 @@
 
 /* 瀑布流初始化前按两行 3:2 照片高度占位（仅 JS 标记 is-masonry-pending 时生效）：
    避免空网格高度 0 把下方其他系列标题顶进视口；masonry-ready 或 4s 兜底后
-   移除标记。固定栏网格在 md/lg 档位均为 3 列（两行约 9/4，图注另计），
-   sm 2 列两行 3/2、xs 1 列两行 3/4（2026-12-19 随固定栏对齐） */
+   移除标记。按各档位每行基准 N 张 3:2 横构图反推：md/lg 基准 3 张（两行约
+   9/4，图注另计）、sm 基准 2 张两行 3/2、xs 1 张独占两行 3/4（2026-12-21） */
 .masonry-grid.is-masonry-pending {
     aspect-ratio: 9 / 4;
 }
@@ -137,6 +138,9 @@
         &:hover .photo-img {
             transform: scale(1.02);
         }
+        &:hover .photo-caption-title {
+            color: var(--color-accent);
+        }
     }
 }
 
@@ -204,29 +208,23 @@ img.photo-img {
 
 .photo-img {
     display: block;
-    /* 寬度由 JS 按欄寬給定、高度按照片自身比例自然計算（不裁切、不拉伸） */
+    /* 同行等高、寬度由 JS 按自身寬高比分配（不裁切、不拉伸） */
     object-fit: contain;
     max-width: none;
 }
 
-/* 畫冊圖版圖注：圖片下方左側標題、右側拍攝省份與日期；固定高度由 --photo-caption-h 控制（JS 計入行高） */
+/* 畫冊圖版圖注（2026-12-21）：圖片下方單行標題（不再顯示地點與日期，完整資訊見燈箱）；
+   固定高度由 --photo-caption-h 控制（JS 計入行高） */
 .photo-caption {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    box-sizing: border-box;
     height: var(--photo-caption-h);
-    margin-top: 0;
     padding-top: var(--space-xs);
+    box-sizing: border-box;
     overflow: hidden;
     text-align: left;
 }
 
 .photo-caption-title {
-    flex: 1 1 auto;
-    min-width: 0;
+    display: block;
     max-width: 100%;
     font-family: var(--font-heading);
     font-weight: 400;
@@ -234,26 +232,10 @@ img.photo-img {
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);
     color: var(--color-text);
+    transition: color var(--transition-standard);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.photo-caption-meta {
-    flex: none;
-    display: inline-flex;
-    align-items: baseline;
-    font-family: var(--font-meta);
-    font-size: var(--size-xs);
-    letter-spacing: var(--tracking-4);
-    line-height: var(--leading-tight);
-    color: var(--color-text-muted);
-    white-space: nowrap;
-}
-
-.photo-caption-date {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
 }
 
 /* 减弱动态由 _base.scss 全局兜底覆盖（transition-duration 归零），

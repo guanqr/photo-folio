@@ -99,7 +99,7 @@
     width: calc(var(--strip-ratio, 1.5) * var(--lightbox-strip-thumb-height));
     box-sizing: border-box;
     padding: 0;
-    border: 0.0625em solid var(--color-border);
+    border: 0.0625em solid var(--color-lightbox-line);
     border-radius: 0;
     background: none;
     overflow: hidden;

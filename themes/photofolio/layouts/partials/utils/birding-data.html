@@ -1,0 +1,158 @@
+{{/* 觀鳥記錄統計聚合（構建期、零 JS；2026-12-22）：
+     口徑：一條記錄 = 拍攝日期（YYYY-MM-DD）+ 地點（place，缺失回退 location）+ 鳥種 species
+     的唯一組合；同一天、同一地點、同一鳥種無論多少張照片只記一次，照片數另計。
+     只統計帶 species 且存在於 data/birds.toml 的作品；鳥種分類/中文名取自 birds.toml。
+     返回 dict：總數、鳥種名錄（含各鳥種去重記錄）、年度/月份統計、地點統計。 */}}
+{{ $photos := partialCached "utils/photo-sorted.html" . "display" }}
+{{ $birds := slice }}
+{{ with hugo.Data.birds }}{{ with .bird }}{{ $birds = . }}{{ end }}{{ end }}
+{{ $birdById := dict }}
+{{ range $bird := $birds }}{{ $birdById = merge $birdById (dict $bird.id $bird) }}{{ end }}
+
+{{/* —— 照片層：統計照片數並按去重鍵累積記錄 —— */}}
+{{ $photoCount := 0 }}
+{{ $speciesPhotos := dict }}
+{{ $recordMap := dict }}
+{{ range $p := $photos }}
+    {{ $sid := $p.species | default "" }}
+    {{ if and $sid (isset $birdById $sid) }}
+        {{ $photoCount = add $photoCount 1 }}
+        {{ $speciesPhotos = merge $speciesPhotos (dict $sid (add (default 0 (index $speciesPhotos $sid)) 1)) }}
+        {{ $day := $p.time | time.Format "2006-01-02" }}
+        {{ $province := $p.location | default "" }}
+        {{ $place := $p.place | default $p.location | default "" }}
+        {{ if not $place }}{{ $place = i18n "birding_unknown_place" }}{{ end }}
+        {{ $key := printf "%s|%s|%s|%s" $day $province $place $sid }}
+        {{ if isset $recordMap $key }}
+            {{ $rec := index $recordMap $key }}
+            {{ $recordMap = merge $recordMap (dict $key (merge $rec (dict "photos" (add $rec.photos 1)))) }}
+        {{ else }}
+            {{ $recordMap = merge $recordMap (dict $key (dict "key" $key "date" $day "place" $place "province" $province "species" $sid "photos" 1)) }}
+        {{ end }}
+    {{ end }}
+{{ end }}
+
+{{/* 記錄列表（按日期→省份→地點→鳥種升序，首末日期與首見判定皆依此順序） */}}
+{{ $records := slice }}
+{{ range $key, $rec := $recordMap }}{{ $records = $records | append $rec }}{{ end }}
+{{ $records = sort $records "key" "asc" }}
+{{/* —— 集合計數：鳥日、地點、鳥種、目、科 —— */}}
+{{ $daySet := dict }}
+{{ $placeSet := dict }}
+{{ $speciesSet := dict }}
+{{ $orderSet := dict }}
+{{ $familySet := dict }}
+{{ range $rec := $records }}
+    {{ $daySet = merge $daySet (dict $rec.date true) }}
+    {{ $placeSet = merge $placeSet (dict (printf "%s||%s" $rec.province $rec.place) true) }}
+    {{ $speciesSet = merge $speciesSet (dict $rec.species true) }}
+    {{ $b := index $birdById $rec.species }}
+    {{ $orderSet = merge $orderSet (dict $b.order true) }}
+    {{ $familySet = merge $familySet (dict $b.family true) }}
+{{ end }}
+
+{{/* —— 鳥種名錄（按分類拉丁名排序；每種附去重觀測記錄，日期倒序）—— */}}
+{{ $speciesList := slice }}
+{{ range $bird := $birds }}
+    {{ if isset $speciesSet $bird.id }}
+        {{ $sRecordList := slice }}
+        {{ range $rec := $records }}
+            {{ if eq $rec.species $bird.id }}
+                {{ $sRecordList = $sRecordList | append (dict "dateText" ($rec.date | time.Format "2006.01.02") "place" $rec.place "province" $rec.province) }}
+            {{ end }}
+        {{ end }}
+        {{ $sRecordList = collections.Reverse $sRecordList }}
+        {{ $speciesList = $speciesList | append (dict
+            "id" $bird.id
+            "name" $bird.name
+            "latin" $bird.latin
+            "order" $bird.order
+            "family" $bird.family
+            "genus" $bird.genus
+            "records" (len $sRecordList)
+            "recordList" $sRecordList
+            "photos" (default 0 (index $speciesPhotos $bird.id))
+            "sortKey" (printf "%s|%s|%s|%s" $bird.order_latin $bird.family_latin $bird.genus_latin $bird.latin)) }}
+    {{ end }}
+{{ end }}
+{{ $speciesList = sort $speciesList "sortKey" "asc" }}
+
+{{/* —— 年度與月份（按唯一記錄計數；年度另計該年鳥種數）—— */}}
+{{ $yearCounts := dict }}
+{{ $yearSpeciesPairs := dict }}
+{{ $monthCounts := dict }}
+{{ range $rec := $records }}
+    {{ $year := substr $rec.date 0 4 }}
+    {{ $month := substr $rec.date 5 2 }}
+    {{ $yearCounts = merge $yearCounts (dict $year (add (default 0 (index $yearCounts $year)) 1)) }}
+    {{ $yearSpeciesPairs = merge $yearSpeciesPairs (dict (printf "%s|%s" $year $rec.species) true) }}
+    {{ $monthCounts = merge $monthCounts (dict $month (add (default 0 (index $monthCounts $month)) 1)) }}
+{{ end }}
+{{ $yearSpeciesCounts := dict }}
+{{ range $key, $v := $yearSpeciesPairs }}
+    {{ $year := substr $key 0 4 }}
+    {{ $yearSpeciesCounts = merge $yearSpeciesCounts (dict $year (add (default 0 (index $yearSpeciesCounts $year)) 1)) }}
+{{ end }}
+{{ $years := slice }}
+{{ range $year, $c := $yearCounts }}{{ $years = $years | append $year }}{{ end }}
+{{ $years = sort $years "value" "asc" }}
+{{ $yearRows := slice }}
+{{ $yearMax := 0 }}
+{{ range $years }}
+    {{ $count := index $yearCounts . }}
+    {{ if gt $count $yearMax }}{{ $yearMax = $count }}{{ end }}
+    {{ $yearRows = $yearRows | append (dict "name" . "count" $count "species" (default 0 (index $yearSpeciesCounts .))) }}
+{{ end }}
+{{ $monthRows := slice }}
+{{ $monthMax := 0 }}
+{{ range $m := slice 1 2 3 4 5 6 7 8 9 10 11 12 }}
+    {{ $count := default 0 (index $monthCounts (printf "%02d" $m)) }}
+    {{ if gt $count $monthMax }}{{ $monthMax = $count }}{{ end }}
+    {{ $monthRows = $monthRows | append (dict "month" $m "name" (i18n "birding_month_format" (dict "Month" $m)) "count" $count) }}
+{{ end }}
+
+{{/* —— 觀鳥地點（按鳥種數 desc、記錄數 desc、地名 asc 排序）—— */}}
+{{ $placeKeys := slice }}
+{{ range $key, $flag := $placeSet }}{{ $placeKeys = $placeKeys | append $key }}{{ end }}
+{{ $placeRows := slice }}
+{{ range $key := $placeKeys }}
+    {{ $parts := split $key "||" }}
+    {{ $province := index $parts 0 }}
+    {{ $place := index $parts 1 }}
+    {{ $pRecords := 0 }}
+    {{ $pSpecies := dict }}
+    {{ $pFirst := "" }}
+    {{ $pLast := "" }}
+    {{ range $rec := $records }}
+        {{ if eq (printf "%s||%s" $rec.province $rec.place) $key }}
+            {{ $pRecords = add $pRecords 1 }}
+            {{ $pSpecies = merge $pSpecies (dict $rec.species true) }}
+            {{ if not $pFirst }}{{ $pFirst = $rec.date }}{{ end }}
+            {{ $pLast = $rec.date }}
+        {{ end }}
+    {{ end }}
+    {{ $placeRows = $placeRows | append (dict
+        "place" $place
+        "province" $province
+        "records" $pRecords
+        "species" (len $pSpecies)
+        "firstDateText" ($pFirst | time.Format "2006.01.02")
+        "lastDateText" ($pLast | time.Format "2006.01.02")
+        "sortKey" (printf "%04d|%04d|%s" (sub 9999 (len $pSpecies)) (sub 9999 $pRecords) $place)) }}
+{{ end }}
+{{ $placeRows = sort $placeRows "sortKey" "asc" }}
+
+{{ return (dict
+    "photoCount" $photoCount
+    "recordCount" (len $records)
+    "dayCount" (len $daySet)
+    "placeCount" (len $placeSet)
+    "orderCount" (len $orderSet)
+    "familyCount" (len $familySet)
+    "speciesCount" (len $speciesSet)
+    "species" $speciesList
+    "years" $yearRows
+    "yearMax" $yearMax
+    "months" $monthRows
+    "monthMax" $monthMax
+    "places" $placeRows) }}

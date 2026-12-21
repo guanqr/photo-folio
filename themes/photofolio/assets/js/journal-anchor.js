@@ -21,14 +21,6 @@ export function syncJournalAnchorSide() {
             content.classList.toggle('is-anchor-right', anchorLeft <= navLeft + 0.5);
         }
     }
-
-    // 首页区块标题：容器贴边（锚点会越出视口左缘）时切到标题右侧，宽屏保留标题前
-    document.querySelectorAll('.home-section-head.has-heading-anchor').forEach((head) => {
-        const anchor = head.querySelector('.journal-anchor');
-        if (!anchor) return;
-        head.classList.remove('is-anchor-right');
-        head.classList.toggle('is-anchor-right', anchor.getBoundingClientRect().left < 8);
-    });
 }
 
 let resizeRaf = 0;

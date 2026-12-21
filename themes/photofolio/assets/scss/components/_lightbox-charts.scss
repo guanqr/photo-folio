@@ -296,7 +296,7 @@
         /* 列间距（4.5em）的一半再左移半个线宽：竖线恰居两列正中 */
         left: calc(-2.25em - 0.03125em); /* style-lint-ignore：灰阶括号定位（几何） */
         width: 0.0625em; /* style-lint-ignore：发丝分隔线 */
-        background: var(--color-border);
+        background: var(--color-lightbox-line);
     }
 
     .lightbox-tonal-wrap,

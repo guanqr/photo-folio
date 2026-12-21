@@ -143,11 +143,13 @@
     right: auto;
 }
 
-/* 灯箱控件按钮基类（关闭/左右箭头共用）：3em 圆形 + 半透底色 + hover 反馈 */
+/* 灯箱控件按钮基类（关闭/左右箭头共用）：3em 圆形 + hover 反馈 */
 %lightbox-ctrl {
     position: absolute;
     background: transparent;
-    border: 0.0625em solid var(--color-border);
+    /* 常态圆环取暖灰 --color-text-muted：灯箱固定暗色后 --color-border 过深，叠在
+       亮部照片上呈细黑线（2026-12-22）；悬停态仍切朱砂强调色 */
+    border: 0.0625em solid var(--color-text-muted);
     color: var(--color-text-secondary);
     cursor: pointer;
     width: var(--control-md);
@@ -156,7 +158,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background var(--transition-micro), color var(--transition-micro);
+    transition: background var(--transition-micro), border-color var(--transition-micro), color var(--transition-micro);
     -webkit-tap-highlight-color: transparent;
 
     svg {
@@ -337,7 +339,7 @@
     right: 0;
     height: 0.125em; /* style-lint-ignore：自动播放进度条发丝高度 */
     z-index: 5;
-    background: var(--color-border);
+    background: var(--color-lightbox-line);
     opacity: 0;
     transition: opacity var(--transition-micro);
     pointer-events: none;

@@ -1,0 +1,180 @@
+{{ define "main" }}
+{{ $d := partial "utils/birding-data.html" . }}
+<section class="birding-page">
+    {{ partial "components/page-header.html" (dict "title" .Title "countKey" "birding_record_count" "count" $d.recordCount) }}
+    <div class="container birding-body">
+    {{ if gt $d.recordCount 0 }}
+        {{/* 01 總覽 */}}
+        <section class="birding-section" aria-labelledby="birding-overview-title">
+            <div class="home-section-head">
+                <h2 class="home-section-title" id="birding-overview-title">{{ i18n "birding_section_overview" }}</h2>
+                <span class="section-en">{{ i18n "section_en_birding_overview" }}</span>
+            </div>
+            <div class="birding-overview">
+                <div class="birding-lead">
+                    <div class="birding-lead-head">
+                        <span class="birding-stat-label">{{ i18n "birding_stat_species" }}</span>
+                        <details class="birding-rule-help">
+                            <summary class="birding-rule-trigger" aria-label="{{ i18n "birding_rule_toggle" }}">
+                                {{ partial "utils/icon.html" (dict "name" "help_circle") }}
+                            </summary>
+                            <div class="birding-rule-pop">
+                                <p>{{ i18n "birding_rule_note" }}</p>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="birding-lead-value">
+                        <span class="birding-lead-num">{{ $d.speciesCount }}</span>
+                        <span class="birding-stat-unit">{{ i18n "birding_unit_species" }}</span>
+                    </div>
+                </div>
+                <dl class="birding-stats-grid">
+                    <div class="birding-stat">
+                        <dt class="birding-stat-label">{{ i18n "birding_stat_records" }}</dt>
+                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ $d.recordCount }}</span><span class="birding-stat-unit">{{ i18n "birding_unit_records" }}</span></dd>
+                    </div>
+                    <div class="birding-stat">
+                        <dt class="birding-stat-label">{{ i18n "birding_stat_days" }}</dt>
+                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ $d.dayCount }}</span><span class="birding-stat-unit">{{ i18n "birding_unit_days" }}</span></dd>
+                    </div>
+                    <div class="birding-stat">
+                        <dt class="birding-stat-label">{{ i18n "birding_stat_places" }}</dt>
+                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ $d.placeCount }}</span><span class="birding-stat-unit">{{ i18n "birding_unit_places" }}</span></dd>
+                    </div>
+                    <div class="birding-stat">
+                        <dt class="birding-stat-label">{{ i18n "birding_stat_taxa" }}</dt>
+                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ i18n "birding_taxa_value" (dict "Orders" $d.orderCount "Families" $d.familyCount) }}</span></dd>
+                    </div>
+                    <div class="birding-stat">
+                        <dt class="birding-stat-label">{{ i18n "birding_stat_photos" }}</dt>
+                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ $d.photoCount }}</span><span class="birding-stat-unit">{{ i18n "birding_unit_photos" }}</span></dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        {{/* 02 鳥種名錄 */}}
+        <section class="birding-section" aria-labelledby="birding-species-title">
+            <div class="home-section-head">
+                <h2 class="home-section-title" id="birding-species-title">{{ i18n "birding_section_species" }}</h2>
+                <span class="section-en">{{ i18n "section_en_birding_species" }}</span>
+            </div>
+            <ol class="birding-checklist">
+                {{ range $i, $s := $d.species }}
+                <li class="birding-row birding-species-row">
+                    <span class="birding-row-index" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+                    <div class="birding-row-main">
+                        <div class="birding-name-line">
+                            <span class="birding-name">{{ $s.name }}</span>
+                            <span class="birding-latin">{{ $s.latin }}</span>
+                        </div>
+                        <div class="birding-row-tax">{{ i18n "birding_taxonomy_format" (dict "Order" $s.order "Family" $s.family "Genus" $s.genus) }}</div>
+                        <ul class="birding-records-list">
+                            {{ range $r := $s.recordList }}
+                            <li class="birding-record">
+                                <span class="birding-record-date">{{ $r.dateText }}</span>
+                                <span class="birding-record-place">{{ $r.place }}</span>
+                            </li>
+                            {{ end }}
+                        </ul>
+                    </div>
+                    <dl class="birding-row-metrics">
+                        <div class="birding-metric">
+                            <dt>{{ i18n "birding_metric_records" }}</dt>
+                            <dd class="birding-metric-strong">{{ $s.records }}</dd>
+                        </div>
+                        <div class="birding-metric">
+                            <dt>{{ i18n "birding_metric_photos" }}</dt>
+                            <dd>{{ $s.photos }}</dd>
+                        </div>
+                    </dl>
+                </li>
+                {{ end }}
+            </ol>
+        </section>
+
+        {{/* 03 觀鳥時序 */}}
+        <section class="birding-section" aria-labelledby="birding-activity-title">
+            <div class="home-section-head">
+                <h2 class="home-section-title" id="birding-activity-title">{{ i18n "birding_section_activity" }}</h2>
+                <span class="section-en">{{ i18n "section_en_birding_activity" }}</span>
+            </div>
+            <div class="about-stats birding-charts">
+                <div class="stats-panel">
+                    <h3 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" "trend_up") }}</span>{{ i18n "birding_chart_years" }}</h3>
+                    <ul class="birding-year-list">
+                        {{ range $i, $row := $d.years }}
+                        {{ $w := 0 }}
+                        {{ if gt $d.yearMax 0 }}{{ $w = math.Round (mul (div (float $row.count) (float $d.yearMax)) 100) }}{{ end }}
+                        <li class="birding-year-row">
+                            <span class="birding-year-name">{{ $row.name }}</span>
+                            <span class="stats-bar-wrap"><span class="stats-bar" style="--w: {{ $w }}%; --d: {{ mul $i 70 }}ms"></span></span>
+                            <span class="stats-num">{{ $row.count }}</span>
+                            <span class="birding-year-species">{{ i18n "birding_year_species" (dict "Count" $row.species) }}</span>
+                        </li>
+                        {{ end }}
+                    </ul>
+                </div>
+                <div class="stats-panel">
+                    <h3 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" "calendar") }}</span>{{ i18n "birding_chart_months" }}</h3>
+                    <div class="birding-month-chart" role="img" aria-label="{{ i18n "birding_chart_months" }}">
+                        {{ range $m := $d.months }}
+                        {{ $h := 0 }}
+                        {{ if gt $d.monthMax 0 }}{{ $h = math.Round (mul (div (float $m.count) (float $d.monthMax)) 100) }}{{ end }}
+                        <div class="birding-month-col">
+                            <span class="birding-month-count{{ if eq $m.count 0 }} is-zero{{ end }}">{{ $m.count }}</span>
+                            <span class="birding-month-track"><span class="birding-month-bar" style="--h: {{ $h }}%"></span></span>
+                            <span class="birding-month-label">{{ $m.name }}</span>
+                        </div>
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{/* 04 觀鳥地點 */}}
+        <section class="birding-section" aria-labelledby="birding-places-title">
+            <div class="home-section-head">
+                <h2 class="home-section-title" id="birding-places-title">{{ i18n "birding_section_places" }}</h2>
+                <span class="section-en">{{ i18n "section_en_birding_places" }}</span>
+            </div>
+            <ol class="birding-place-list">
+                {{ range $i, $p := $d.places }}
+                <li class="birding-row">
+                    <span class="birding-row-index" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+                    <div class="birding-row-main">
+                        <div class="birding-name-line">
+                            <span class="birding-name birding-place-name">{{ $p.place }}</span>
+                            {{ with $p.province }}<span class="birding-place-province">{{ . }}</span>{{ end }}
+                        </div>
+                        <div class="birding-row-note">
+                            <span class="birding-note-label">{{ i18n "birding_metric_first" }}</span>
+                            <span>{{ $p.firstDateText }}</span>
+                        </div>
+                    </div>
+                    <dl class="birding-row-metrics">
+                        <div class="birding-metric">
+                            <dt>{{ i18n "birding_metric_species" }}</dt>
+                            <dd class="birding-metric-strong">{{ $p.species }}</dd>
+                        </div>
+                        <div class="birding-metric">
+                            <dt>{{ i18n "birding_metric_records" }}</dt>
+                            <dd>{{ $p.records }}</dd>
+                        </div>
+                        <div class="birding-metric">
+                            <dt>{{ i18n "birding_metric_last" }}</dt>
+                            <dd>{{ $p.lastDateText }}</dd>
+                        </div>
+                    </dl>
+                </li>
+                {{ end }}
+            </ol>
+        </section>
+
+    {{ else }}
+        <p class="birding-empty">{{ i18n "birding_empty" }}</p>
+    {{ end }}
+    </div>
+</section>
+{{ partial "components/comments.html" . }}
+{{ end }}
