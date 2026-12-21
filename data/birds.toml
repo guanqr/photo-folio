@@ -248,6 +248,33 @@ label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/Swinhoe%27s_white-eye"
 
 [[bird]]
+id = "chestnut-flanked-white-eye"
+name = "紅脅繡眼鳥"
+latin = "Zosterops erythropleurus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "繡眼鳥科"
+family_latin = "Zosteropidae"
+genus = "繡眼鳥屬"
+genus_latin = "Zosterops"
+distribution = "繁殖於中國東北、俄羅斯遠東地區與西伯利亞東南部；冬季南遷至中國華南、華東、西南及中南半島，遷徙期經停朝鮮半島與日本。"
+habitat = "繁殖期棲於低山丘陵的闊葉林、針闊混交林、次生林與河谷柳叢；遷徙與越冬期常見於中低海拔的次生林、林緣、灌叢與公園綠地。"
+habits = "常單獨、成對或成小群在樹冠與花叢間活動，主食昆蟲，也取食漿果、花蜜與種子；為繡眼鳥屬中遷徙性最強的物種，遷徙期可結成數十隻的群體。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/chestnut-flanked-white-eye-zosterops-erythropleurus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Chestnut-flanked_white-eye"
+
+[[bird]]
 id = "chestnut-bulbul"
 name = "栗背短腳鵯"
 latin = "Hemixos castanonotus"
@@ -354,3 +381,30 @@ url = "https://datazone.birdlife.org/species/factsheet/white-rumped-munia-lonchu
 [[bird.source]]
 label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/White-rumped_munia"
+
+[[bird]]
+id = "oriental-magpie-robin"
+name = "鵲鴝"
+latin = "Copsychus saularis"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "鶲科"
+family_latin = "Muscicapidae"
+genus = "鵲鴝屬"
+genus_latin = "Copsychus"
+distribution = "分布於南亞、東南亞至中國南方（含海南）及臺灣地區；多為留鳥，部分地區為常見的城市與村落鳥種。"
+habitat = "棲於中低海拔的開闊林地、林緣、灌叢、農田、公園與村落周邊，常在近地面的枝頭或地面上活動。"
+habits = "常單獨或成對活動，停棲時尾羽常上翹；主食昆蟲、蚯蚓等小型無脊椎動物，也取食少量果實；鳴聲婉轉多變，繁殖期領域性強。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/oriental-magpie-robin-copsychus-saularis"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Oriental_magpie-robin"
