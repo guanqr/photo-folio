@@ -10,9 +10,9 @@
     <div class="container section-grid">
         {{ if gt (len $coverPhotos) 0 }}
             {{/* 系列目录：与首页系列区块同款卡片（封面图 + 系列名 + 总张数） */}}
-            {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos "priority" true) }}
+            {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos "priority" true "headingLevel" 2) }}
         {{ else }}
-        {{ partial "components/empty-state.html" (dict "titleKey" "no_series" "hintKey" "no_series_hint") }}
+        {{ partial "components/empty-state.html" (dict "headingLevel" 2 "titleKey" "no_series" "hintKey" "no_series_hint") }}
         {{ end }}
     </div>
 

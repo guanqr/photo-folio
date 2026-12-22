@@ -70,7 +70,7 @@
 
 /* 移动优先：≤500 单列 → 501–768 两列 → ≥769 三列（与瀑布流对齐）；
    流體留白：欄距 = --grid-gap（隨視口寬由 8px 流體增至 ~27.65px），
-   行距 = --card-row-gap（窄屏下限 --space-xl 約 23px，寬屏 φ × --space-2xl
+   行距 = --card-row-gap（窄屏下限 φ × --space-sm 約 19.4px，寬屏 φ × --space-2xl
    約 44.7px；兩列時避免文字區與下一張圖片擁擠） */
 .card-grid {
     display: grid;

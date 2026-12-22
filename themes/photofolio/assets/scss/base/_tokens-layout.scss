@@ -18,7 +18,7 @@
     --journal-gutter: calc(var(--journal-column) / var(--ratio-golden) / var(--ratio-golden));
     --container-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
     /* 正文底部留白单源：φ × --space-4xl（約 64.4px，2026-12-22 放大）；與頁腳 margin-top
-       --space-3xl 合計約 97.6px，頁尾留白更舒展 */
+       --space-4xl（約 39.8px）保持 φ:1，合計約 104.2px */
     --space-footer-gap: calc(var(--space-4xl) * var(--ratio-golden));
     /* 导航栏高度：页面上边距与日誌锚点滚动预留共用（rem 保持跨字号恒等） */
     --header-height: 4.5rem;
@@ -34,12 +34,12 @@
         var(--space-2xl)
     );
 
-    /* 目錄卡片流體行距（2026-12-19）：窄屏兩列卡片圖片縮小，行距下限取 --space-xl
-       （約 23px，避免文字區緊貼下一張圖片），斜率（44.735 − 23.04）/ 685.4 ≈ 0.03165，
-       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap */
+    /* 目錄卡片流體行距（2026-12-19；2026-12-22 下限改為 φ × --space-sm ≈19.4px，斜率隨之
+       重算（44.735 − 19.416）/ 685.4 ≈ 0.03694），於寬屏容器上限增至 φ × --space-2xl
+       （約 44.7px）；列距仍用 --grid-gap */
     --card-row-gap: clamp(
-        var(--space-xl),
-        calc(var(--space-xl) + (min(100vw, var(--container-width)) - 31.25em) * 0.03165),
+        calc(var(--space-sm) * var(--ratio-golden)),
+        calc(calc(var(--space-sm) * var(--ratio-golden)) + (min(100vw, var(--container-width)) - 31.25em) * 0.03694),
         calc(var(--space-2xl) * var(--ratio-golden))
     );
 

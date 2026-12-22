@@ -11,7 +11,7 @@
             {{ if $entries }}
                 {{ partial "journal/archive-list.html" (dict "pages" $entries) }}
             {{ else }}
-                {{ partial "components/empty-state.html" (dict "icon" "calendar" "titleKey" "no_journal_entries") }}
+                {{ partial "components/empty-state.html" (dict "headingLevel" 2 "icon" "calendar" "titleKey" "no_journal_entries") }}
             {{ end }}
         </div>
     </div>

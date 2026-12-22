@@ -5,8 +5,8 @@
 
 .photo-page-header {
     position: relative;
-    /* 頁頭留白：上 φ × --space-3xl（約 53.7px）、標題下 --space-4xl（約 39.8px） */
-    padding: calc(var(--space-3xl) * var(--ratio-golden)) 0 var(--space-4xl);
+    /* 頁頭留白黃金比：上 φ × --space-4xl（約 64.4px）、標題下 --space-4xl（約 39.8px），上:下 = φ:1 */
+    padding: calc(var(--space-4xl) * var(--ratio-golden)) 0 var(--space-4xl);
     text-align: center;
 }
 

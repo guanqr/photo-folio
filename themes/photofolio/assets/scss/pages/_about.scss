@@ -6,8 +6,8 @@
 .about-container {
     max-width: var(--container-width); /* 与全站其他页面同宽（不再限 40em 窄栏） */
     margin: 0 auto;
-    /* 顶部与全站内容顶统一 φ × --space-3xl；页尾由页脚 margin-top --space-3xl 承担 */
-    padding: calc(var(--space-3xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+    /* 顶部与全站页头顶部统一 φ × --space-4xl；页尾由页脚 margin-top 承担 */
+    padding: calc(var(--space-4xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
 }
 
 /* ===== 關於本站：頭像/名字/簡介居中 ===== */
@@ -16,7 +16,8 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-xs);
-    margin-bottom: calc(var(--space-2xl) * var(--ratio-golden));
+    /* 與頁頂 φ × --space-4xl 留白構成 φ:1 */
+    margin-bottom: var(--space-4xl);
     text-align: center;
     animation: fadeIn var(--transition-reveal) both;
 }

@@ -800,6 +800,12 @@ other = "月份分佈"
 [birding_month_format]
 other = "{{ .Month }}月"
 
+[birding_month_value]
+other = "{{ .Month }} {{ .Count }} 筆"
+
+[birding_chart_months_label]
+other = "{{ .Title }}：{{ .Values }}"
+
 [birding_section_places]
 other = "觀鳥地點"
 

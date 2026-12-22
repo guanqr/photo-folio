@@ -3,11 +3,17 @@
     hidden 属性、图标名各异）
     参数：icon（图标名，默认 camera）、titleKey、titleCtx（dict，可选）、
     hintKey（可选）、hintCtx（可选）、id（可选）、hidden（可选 bool）、
-    class（可选附加类，如 lightbox-analysis-error） */}}
+    class（可选附加类，如 lightbox-analysis-error）、headingLevel（默认 3，
+    页面级空状态传 2 以保持 h1→h2 层级） */}}
 {{ $ctx := . }}
 {{ $icon := $ctx.icon | default "camera" }}
+{{ $headingLevel := $ctx.headingLevel | default 3 }}
 <div class="empty-state{{ with $ctx.class }} {{ . }}{{ end }}"{{ with $ctx.id }} id="{{ . }}"{{ end }}{{ if $ctx.hidden }} hidden{{ end }}>
     <div class="empty-icon">{{ partial "utils/icon.html" (dict "name" $icon) }}</div>
+    {{- if eq $headingLevel 2 }}
+    <h2>{{ i18n $ctx.titleKey (default dict $ctx.titleCtx) }}</h2>
+    {{- else }}
     <h3>{{ i18n $ctx.titleKey (default dict $ctx.titleCtx) }}</h3>
+    {{- end }}
     {{ with $ctx.hintKey }}<p class="empty-hint">{{ i18n . (default dict $ctx.hintCtx) }}</p>{{ end }}
 </div>

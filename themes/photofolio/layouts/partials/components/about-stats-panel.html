@@ -7,7 +7,7 @@
 {{ $visible := first 8 .rows }}
 {{ $rest := after 8 .rows }}
 <div class="stats-panel">
-    <h3 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" .icon) }}</span>{{ .title }}</h3>
+    <h2 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" .icon) }}</span>{{ .title }}</h2>
     {{ partial "components/about-stats-rows.html" (dict "rows" $visible "max" $max) }}
     {{ if $rest }}
     <div class="stats-fold">

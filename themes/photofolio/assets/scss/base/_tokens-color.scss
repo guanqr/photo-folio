@@ -73,7 +73,9 @@
     /* 足跡地圖區塊配色（紙面暖灰階） */
     --color-map-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.08);
     --color-map-region-fill: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.16);
-    @include defineColorHSL(--color-map-region-hover, 39, 20%, 81%);
+    /* 與填充同源的中性叠加：填充 16% 黑，懸停減為 12% 黑（比填充亮一檔，與暗色
+       19%→26% 白的比例對稱）；不另設高飽和暖色，避免紙面上也偏黃（2026-12-22） */
+    --color-map-region-hover: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), 0.12);
     @include defineColorHSL(--color-map-border, 39, 14%, 65%);
 
 }
@@ -125,6 +127,9 @@
     --color-overlay-subtle: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), var(--alpha-5));
     --color-map-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.1);
     --color-map-region-fill: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.19);
-    --color-map-region-hover: var(--color-bg-card);
+    /* 與亮色共用 --color-map-region-hover：沿同一白色叠加层级比区块填充
+       （19% 白）再提高一档，維持低饱和中性暖灰；不可另設高飽和暖色（低明度下發黃），
+       也不可沿用 --color-bg-card（與地圖底色相同且比填充暗，懸停呈挖空發黑，2026-12-22） */
+    --color-map-region-hover: hsla(var(--color-white-h), var(--color-white-s), var(--color-white-l), 0.26);
     --color-map-border: var(--color-border);
 }

@@ -72,21 +72,14 @@
 {{ end }}
 {{ $speciesList = sort $speciesList "sortKey" "asc" }}
 
-{{/* —— 年度與月份（按唯一記錄計數；年度另計該年鳥種數）—— */}}
+{{/* —— 年度與月份（按唯一記錄計數）—— */}}
 {{ $yearCounts := dict }}
-{{ $yearSpeciesPairs := dict }}
 {{ $monthCounts := dict }}
 {{ range $rec := $records }}
     {{ $year := substr $rec.date 0 4 }}
     {{ $month := substr $rec.date 5 2 }}
     {{ $yearCounts = merge $yearCounts (dict $year (add (default 0 (index $yearCounts $year)) 1)) }}
-    {{ $yearSpeciesPairs = merge $yearSpeciesPairs (dict (printf "%s|%s" $year $rec.species) true) }}
     {{ $monthCounts = merge $monthCounts (dict $month (add (default 0 (index $monthCounts $month)) 1)) }}
-{{ end }}
-{{ $yearSpeciesCounts := dict }}
-{{ range $key, $v := $yearSpeciesPairs }}
-    {{ $year := substr $key 0 4 }}
-    {{ $yearSpeciesCounts = merge $yearSpeciesCounts (dict $year (add (default 0 (index $yearSpeciesCounts $year)) 1)) }}
 {{ end }}
 {{ $years := slice }}
 {{ range $year, $c := $yearCounts }}{{ $years = $years | append $year }}{{ end }}
@@ -96,7 +89,7 @@
 {{ range $years }}
     {{ $count := index $yearCounts . }}
     {{ if gt $count $yearMax }}{{ $yearMax = $count }}{{ end }}
-    {{ $yearRows = $yearRows | append (dict "name" . "count" $count "species" (default 0 (index $yearSpeciesCounts .))) }}
+    {{ $yearRows = $yearRows | append (dict "name" . "count" $count) }}
 {{ end }}
 {{ $monthRows := slice }}
 {{ $monthMax := 0 }}

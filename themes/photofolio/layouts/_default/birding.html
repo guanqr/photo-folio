@@ -95,7 +95,7 @@
                 <h2 class="home-section-title" id="birding-activity-title">{{ i18n "birding_section_activity" }}</h2>
                 <span class="section-en">{{ i18n "section_en_birding_activity" }}</span>
             </div>
-            <div class="about-stats birding-charts">
+            <div class="birding-charts">
                 <div class="stats-panel">
                     <h3 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" "trend_up") }}</span>{{ i18n "birding_chart_years" }}</h3>
                     <ul class="birding-year-list">
@@ -112,7 +112,11 @@
                 </div>
                 <div class="stats-panel">
                     <h3 class="stats-panel-title"><span class="stats-panel-icon">{{ partial "utils/icon.html" (dict "name" "calendar") }}</span>{{ i18n "birding_chart_months" }}</h3>
-                    <div class="birding-month-chart" role="img" aria-label="{{ i18n "birding_chart_months" }}">
+                    {{ $monthParts := slice }}
+                    {{ range $m := $d.months }}
+                        {{ $monthParts = $monthParts | append (i18n "birding_month_value" (dict "Month" $m.name "Count" $m.count)) }}
+                    {{ end }}
+                    <div class="birding-month-chart" role="img" aria-label="{{ i18n "birding_chart_months_label" (dict "Title" (i18n "birding_chart_months") "Values" (delimit $monthParts (i18n "list_separator"))) }}">
                         {{ range $m := $d.months }}
                         {{ $h := 0 }}
                         {{ if gt $d.monthMax 0 }}{{ $h = math.Round (mul (div (float $m.count) (float $d.monthMax)) 100) }}{{ end }}

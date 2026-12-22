@@ -353,6 +353,17 @@
 }
 
 /* —— 03 觀鳥時序：年度走勢 + 月份分佈 —— */
+/* 獨立於 .about-stats：避免 main.js 依 .about-stats 載入拍攝檔案頁 JS 並寫入內聯列樣式 */
+.birding-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-base);
+
+    @media (max-width: 768px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .birding-year-list {
     list-style: none;
     display: flex;
@@ -407,7 +418,6 @@
 
 .birding-month-count.is-zero {
     color: var(--color-text-muted);
-    opacity: 0.55;
 }
 
 .birding-month-track {

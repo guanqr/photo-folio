@@ -5,7 +5,7 @@
    正文欄 42em，左右留白 = 正文 / φ² ≈16.044em（欄寬 : 單側留白 = 2.618 : 1） */
 .journal-shell {
     margin-top: var(--space-page-top);
-    /* 列表頁與詳情頁共用頁 H1 = 3xl（2.0736em）；正文 H2 = 2xl（1.728em） */
+    /* 列表頁與詳情頁共用頁 H1 = 4xl（2.48832em）；正文 H2 = 2xl（1.728em） */
     /* 錨點跳轉預留固定導航高度（歸檔年份錨點與正文小標題共用） */
     --journal-scroll-margin: var(--header-height);
 }
@@ -21,18 +21,18 @@
 }
 
 /* 日誌頁容器：正文 42em + 左右 φ² 留白；内容在主欄窄欄内居中。
-   頂部留白与照片页头一致：φ × --space-2xl */
+   頂部留白与照片页头一致：φ × --space-4xl */
 .journal-layout {
     margin: 0 auto;
     max-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
-    padding-top: calc(var(--space-3xl) * var(--ratio-golden));
+    padding-top: calc(var(--space-4xl) * var(--ratio-golden));
     padding-bottom: 0;
     /* 可用宽度不足时留白收缩到 1em，避免挤压正文；达到布局宽度后锁定
        φ² 留白（正文 : 单侧留白 = 2.618 : 1） */
     padding-inline: clamp(var(--space-base), calc((100% - var(--journal-column)) / 2), var(--journal-gutter));
 }
 
-/* 詳情頁正文尾部留白与其他页面统一：φ × --space-2xl（页尾 φ² × --space-2xl） */
+/* 詳情頁正文尾部留白与其他页面统一：φ × --space-4xl；页脚 margin-top --space-4xl，合计约 104.2px */
 .journal-page .journal-layout {
     padding-bottom: var(--space-footer-gap);
 }
@@ -161,7 +161,7 @@
     padding-bottom: var(--space-footer-gap);
 }
 
-/* 文章主欄：標題/日期/分隔線在卡片外，正文 42em 居中；無目錄/側欄 */
+/* 文章主欄：標題/日期在卡片外，正文 42em 居中；無目錄/側欄 */
 .journal-article-column {
     min-width: 0;
     max-width: var(--journal-column);
@@ -300,14 +300,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* 整行悬停：圆点、分隔线与标题文字一起转强调色 */
+/* 整行悬停：分隔线与标题文字一起转强调色 */
 .journal-archive-item:hover .journal-archive-title {
     color: var(--color-accent);
 }
 
 
 /* 列表頁（/journal/）：頁頭由 journal/list-head.html 輸出
-   （標題 + 描述 + 篇數 + 分隔線），直接落在頁面背景；年份標題 + 右側生肖圖標 */
+   （標題 + 描述 + 篇數），直接落在頁面背景；年份標題 + 右側生肖圖標 */
 
 .journal-year {
     @extend %section-heading;

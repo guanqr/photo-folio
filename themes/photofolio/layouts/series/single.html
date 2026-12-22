@@ -46,7 +46,7 @@
     </div>
     {{ else }}
     <div class="masonry-container">
-        {{ partial "components/empty-state.html" (dict "titleKey" "no_photos_in_series" "titleCtx" (dict "Title" $seriesName) "hintKey" "no_series_match_hint") }}
+        {{ partial "components/empty-state.html" (dict "headingLevel" 2 "titleKey" "no_photos_in_series" "titleCtx" (dict "Title" $seriesName) "hintKey" "no_series_match_hint") }}
     </div>
     {{ end }}
 
