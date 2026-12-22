@@ -36,19 +36,14 @@
 {{ $records := slice }}
 {{ range $key, $rec := $recordMap }}{{ $records = $records | append $rec }}{{ end }}
 {{ $records = sort $records "key" "asc" }}
-{{/* —— 集合計數：鳥日、地點、鳥種、目、科 —— */}}
+{{/* —— 集合計數：鳥日、地點、鳥種 —— */}}
 {{ $daySet := dict }}
 {{ $placeSet := dict }}
 {{ $speciesSet := dict }}
-{{ $orderSet := dict }}
-{{ $familySet := dict }}
 {{ range $rec := $records }}
     {{ $daySet = merge $daySet (dict $rec.date true) }}
     {{ $placeSet = merge $placeSet (dict (printf "%s||%s" $rec.province $rec.place) true) }}
     {{ $speciesSet = merge $speciesSet (dict $rec.species true) }}
-    {{ $b := index $birdById $rec.species }}
-    {{ $orderSet = merge $orderSet (dict $b.order true) }}
-    {{ $familySet = merge $familySet (dict $b.family true) }}
 {{ end }}
 
 {{/* —— 鳥種名錄（按分類拉丁名排序；每種附去重觀測記錄，日期倒序）—— */}}
@@ -147,8 +142,6 @@
     "recordCount" (len $records)
     "dayCount" (len $daySet)
     "placeCount" (len $placeSet)
-    "orderCount" (len $orderSet)
-    "familyCount" (len $familySet)
     "speciesCount" (len $speciesSet)
     "species" $speciesList
     "years" $yearRows

@@ -6,8 +6,8 @@
 .series-photos {
     max-width: var(--container-width); /* 与全部作品页同宽 */
     margin: 0 auto;
-    /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一（--space-footer-gap） */
-    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+    /* 标题下留白由页头 padding-bottom 提供（不叠加顶部留白）；底部与页脚间距统一（--space-footer-gap） */
+    padding: 0 var(--space-base) var(--space-footer-gap);
 }
 
 /* 作品栏：复用 masonry 引擎（等高两端对齐行布局），全宽 */
@@ -85,8 +85,8 @@
    底部留白与页脚间距统一（--space-footer-gap）；
    系列/分类详情页「其他系列/分類」区块复用本类、一并对齐 */
 .section-grid {
-    /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一 */
-    padding-top: calc(var(--space-2xl) * var(--ratio-golden));
+    /* 标题下留白由页头 padding-bottom 提供（不叠加顶部留白）；底部与页脚间距统一 */
+    padding-top: 0;
     padding-bottom: var(--space-footer-gap);
 }
 

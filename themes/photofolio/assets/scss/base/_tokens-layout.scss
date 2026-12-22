@@ -17,9 +17,9 @@
     --journal-column: 42em;
     --journal-gutter: calc(var(--journal-column) / var(--ratio-golden) / var(--ratio-golden));
     --container-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
-    /* 正文底部留白单源：φ × --space-2xl；与页脚 margin-top --space-2xl 合计 φ² × --space-2xl，
-       形成页尾比页首更大的 1 : φ 节奏（2026-12-06） */
-    --space-footer-gap: calc(var(--space-2xl) * var(--ratio-golden));
+    /* 正文底部留白单源：φ × --space-4xl（約 64.4px，2026-12-22 放大）；與頁腳 margin-top
+       --space-3xl 合計約 97.6px，頁尾留白更舒展 */
+    --space-footer-gap: calc(var(--space-4xl) * var(--ratio-golden));
     /* 导航栏高度：页面上边距与日誌锚点滚动预留共用（rem 保持跨字号恒等） */
     --header-height: 4.5rem;
     /* 页面头与固定导航栏的间距（画廊/关于/足迹等页面统一） */
@@ -36,13 +36,82 @@
 
     /* 目錄卡片流體行距（2026-12-19）：窄屏兩列卡片圖片縮小，行距下限取 --space-xl
        （約 23px，避免文字區緊貼下一張圖片），斜率（44.735 − 23.04）/ 685.4 ≈ 0.03165，
-       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap；
-       卡片內文字與間距已改由卡片容器寬（cqi）驅動，見 _collection-cards.scss */
+       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap */
     --card-row-gap: clamp(
         var(--space-xl),
         calc(var(--space-xl) + (min(100vw, var(--container-width)) - 31.25em) * 0.03165),
         calc(var(--space-2xl) * var(--ratio-golden))
     );
+
+    /* 目錄卡片流體尺度（2026-12-22）：不用 cqi/container queries（移動端兼容性不穩），
+       改按視口/容器寬的線性公式，隨封面寬度縮放；基準為寬屏三列最大卡片寬（約 366px）：
+       標題 19.2px、輔助文字 11.1px、圖文間距 16px、信息項間距 12px。三個列數區間分別給斜率 */
+    --card-title-size: clamp(
+        var(--size-xs),
+        calc(min(100vw, var(--container-width)) * 0.05246 - 0.1049em),
+        var(--size-lg)
+    );
+    --card-meta-size: clamp(
+        var(--size-2xs),
+        calc(min(100vw, var(--container-width)) * 0.030355 - 0.0607em),
+        var(--size-xs)
+    );
+    --card-info-gap: clamp(
+        var(--space-xs),
+        calc(min(100vw, var(--container-width)) * 0.043714 - 0.0874em),
+        var(--space-base)
+    );
+    --card-info-row-gap: clamp(
+        var(--space-2xs),
+        calc(min(100vw, var(--container-width)) * 0.032786 - 0.0656em),
+        var(--space-sm)
+    );
+
+    @media (min-width: 501px) and (max-width: 768px) {
+        --card-title-size: clamp(
+            var(--size-xs),
+            calc(min(100vw, var(--container-width)) * 0.02548 - 0.0421em),
+            var(--size-lg)
+        );
+        --card-meta-size: clamp(
+            var(--size-2xs),
+            calc(min(100vw, var(--container-width)) * 0.014742 - 0.02434em),
+            var(--size-xs)
+        );
+        --card-info-gap: clamp(
+            var(--space-xs),
+            calc(min(100vw, var(--container-width)) * 0.02123 - 0.03506em),
+            var(--space-base)
+        );
+        --card-info-row-gap: clamp(
+            var(--space-2xs),
+            calc(min(100vw, var(--container-width)) * 0.015923 - 0.02629em),
+            var(--space-sm)
+        );
+    }
+
+    @media (min-width: 769px) {
+        --card-title-size: clamp(
+            var(--size-xs),
+            calc(min(100vw, var(--container-width)) * 0.016484 - 0.02112em),
+            var(--size-lg)
+        );
+        --card-meta-size: clamp(
+            var(--size-2xs),
+            calc(min(100vw, var(--container-width)) * 0.009538 - 0.01222em),
+            var(--size-xs)
+        );
+        --card-info-gap: clamp(
+            var(--space-xs),
+            calc(min(100vw, var(--container-width)) * 0.013737 - 0.01761em),
+            var(--space-base)
+        );
+        --card-info-row-gap: clamp(
+            var(--space-2xs),
+            calc(min(100vw, var(--container-width)) * 0.010302 - 0.0132em),
+            var(--space-sm)
+        );
+    }
 
     /* 画册扁平方向：无阴影、无圆角（圆形控件直接用 50%） */
     --radius-xs: 0;

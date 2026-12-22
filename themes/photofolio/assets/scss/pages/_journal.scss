@@ -25,7 +25,7 @@
 .journal-layout {
     margin: 0 auto;
     max-width: calc(var(--journal-column) + 2 * var(--journal-gutter));
-    padding-top: calc(var(--space-2xl) * var(--ratio-golden));
+    padding-top: calc(var(--space-3xl) * var(--ratio-golden));
     padding-bottom: 0;
     /* 可用宽度不足时留白收缩到 1em，避免挤压正文；达到布局宽度后锁定
        φ² 留白（正文 : 单侧留白 = 2.618 : 1） */
@@ -218,12 +218,11 @@
     margin: 0 auto;
 }
 
-/* 日誌頁頭（詳情頁 / 列表類頁面）：居中 + 髮絲底線（沿用頁頭黃金比節奏） */
+/* 日誌頁頭（詳情頁 / 列表類頁面）：居中；標題下留白即底部內邊距（不再疊加 margin，避免無橫線後空白過大） */
 .journal-head {
     text-align: center;
-    padding-bottom: var(--space-2xl);
-    border-bottom: 0.0625em solid var(--color-border);
-    margin-bottom: calc(var(--space-2xl) * var(--ratio-golden));
+    padding-bottom: var(--space-4xl);
+    margin-bottom: 0;
 }
 
 /* 所有日誌頁 H1 統一用閱讀階梯（畫冊重構：提升至 size-4xl 強化對比） */

@@ -6,6 +6,7 @@ import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
 import { initCollectionGridFlip } from './collection-grid-flip.js';
 import { initPhotoLinkPreview } from './photo-link-preview.js';
+import { initBirdingRuleHelp } from './birding-rule-help.js';
 import { initComments } from './comments.js';
 import { initJournalAnchors, syncJournalAnchorSide } from './journal-anchor.js';
 import { initCollectionReveal } from './collection-reveal.js';
@@ -128,6 +129,7 @@ function initGlobalModules() {
     initNavDropdown();
     initThemeToggle();
     initJournalAnchors(); // 日志小标题锚点平滑滚动（全局委托一次）
+    initBirdingRuleHelp(); // 觀鳥記錄統計原則浮窗：點擊空白/Esc 收合
     initLightboxBoot(); // 首次点击作品时再拉取灯箱骨架与 JS
 }
 

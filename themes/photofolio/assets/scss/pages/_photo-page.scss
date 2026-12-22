@@ -5,22 +5,9 @@
 
 .photo-page-header {
     position: relative;
-    /* 頁頭通用黃金比節奏：上留白 = 下留白（--space-2xl）× φ；分隔線到內容 φ × --space-2xl */
-    padding: calc(var(--space-2xl) * var(--ratio-golden)) 0 var(--space-2xl);
+    /* 頁頭留白：上 φ × --space-3xl（約 53.7px）、標題下 --space-4xl（約 39.8px） */
+    padding: calc(var(--space-3xl) * var(--ratio-golden)) 0 var(--space-4xl);
     text-align: center;
-}
-
-/* 页头底边线：髮絲線橫貫容器內容寬（畫冊章節標題樣式） */
-.photo-page-header::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: min(calc(var(--container-width) - 2 * var(--space-base)), calc(100% - 2 * var(--space-base)));
-    height: 0;
-    border-top: 0.0625em solid var(--color-border);
-    transform: translateX(-50%);
-    transition: border-color var(--transition-standard);
 }
 
 .page-title {
@@ -33,8 +20,8 @@
 }
 
 .masonry-container {
-    /* 顶部留白 = 页头下内边距 × 1.618（--space-2xl ≈27.6 → ≈44.7px）；底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
-    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+    /* 页头已由 padding-bottom 提供标题下留白（不再叠加顶部留白，避免合并成过大空白）；底部与页脚间距统一（--space-footer-gap）；横向最小边距与窄屏一致 */
+    padding: 0 var(--space-base) var(--space-footer-gap);
     max-width: var(--container-width);
     margin: 0 auto;
     /* 关键：卡片图片的内联像素宽度（JS 按当前视口布局写入）会把页面最小内容

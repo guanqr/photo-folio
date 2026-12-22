@@ -15,7 +15,7 @@
                     <div class="birding-lead-head">
                         <span class="birding-stat-label">{{ i18n "birding_stat_species" }}</span>
                         <details class="birding-rule-help">
-                            <summary class="birding-rule-trigger" aria-label="{{ i18n "birding_rule_toggle" }}">
+                            <summary class="birding-rule-trigger" aria-label="{{ i18n "birding_rule_toggle" }}" aria-expanded="false">
                                 {{ partial "utils/icon.html" (dict "name" "help_circle") }}
                             </summary>
                             <div class="birding-rule-pop">
@@ -40,10 +40,6 @@
                     <div class="birding-stat">
                         <dt class="birding-stat-label">{{ i18n "birding_stat_places" }}</dt>
                         <dd class="birding-stat-value"><span class="birding-stat-num">{{ $d.placeCount }}</span><span class="birding-stat-unit">{{ i18n "birding_unit_places" }}</span></dd>
-                    </div>
-                    <div class="birding-stat">
-                        <dt class="birding-stat-label">{{ i18n "birding_stat_taxa" }}</dt>
-                        <dd class="birding-stat-value"><span class="birding-stat-num">{{ i18n "birding_taxa_value" (dict "Orders" $d.orderCount "Families" $d.familyCount) }}</span></dd>
                     </div>
                     <div class="birding-stat">
                         <dt class="birding-stat-label">{{ i18n "birding_stat_photos" }}</dt>
@@ -110,7 +106,6 @@
                             <span class="birding-year-name">{{ $row.name }}</span>
                             <span class="stats-bar-wrap"><span class="stats-bar" style="--w: {{ $w }}%; --d: {{ mul $i 70 }}ms"></span></span>
                             <span class="stats-num">{{ $row.count }}</span>
-                            <span class="birding-year-species">{{ i18n "birding_year_species" (dict "Count" $row.species) }}</span>
                         </li>
                         {{ end }}
                     </ul>
@@ -149,7 +144,7 @@
                         </div>
                         <div class="birding-row-note">
                             <span class="birding-note-label">{{ i18n "birding_metric_first" }}</span>
-                            <span>{{ $p.firstDateText }}</span>
+                            <span class="birding-record-date">{{ $p.firstDateText }}</span>
                         </div>
                     </div>
                     <dl class="birding-row-metrics">

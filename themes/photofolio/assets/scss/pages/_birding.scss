@@ -6,13 +6,14 @@
 .birding-page { margin-top: var(--space-page-top); }
 
 .birding-body {
-    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+    padding: 0 var(--space-base) var(--space-footer-gap);
 }
 
-/* 章節標題不畫頂部橫線（頁頭底線已存在，避免多餘橫線） */
+/* 章節標題沿用首頁區塊標題樣式：頂部細橫線 + 上內邊距 */
 .birding-section > .home-section-head {
-    padding-top: 0;
-    border-top: none;
+    padding-top: var(--space-sm);
+    border-top: 0.0625em solid var(--color-border);
+    transition: border-color var(--transition-standard);
 }
 
 /* 首個章節標題不再疊加頂部大留白（頁頭下已有同節奏留白） */
@@ -24,9 +25,6 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
     align-items: start;
     gap: var(--space-2xl);
-    padding-bottom: var(--space-xl);
-    border-bottom: 0.0625em solid var(--color-border);
-    transition: border-color var(--transition-standard);
 }
 
 .birding-lead {
@@ -88,10 +86,13 @@
     font-size: var(--size-sm);
     line-height: var(--leading-body);
     width: min(26em, calc(100vw - 2 * var(--space-base))); /* style-lint-ignore：統計原則說明氣泡寬度 */
-    transition: background-color var(--transition-standard), border-color var(--transition-standard);
+    opacity: 0;
+    transition: opacity var(--transition-micro), background-color var(--transition-standard), border-color var(--transition-standard);
 
     p { margin: 0; }
 }
+
+.birding-rule-help.is-open .birding-rule-pop { opacity: 1; }
 
 .birding-lead-value {
     display: flex;
@@ -100,11 +101,11 @@
 }
 
 .birding-lead-num {
-    font-family: var(--font-heading);
+    font-family: var(--font-mono);
     font-weight: 600;
     font-size: var(--size-4xl);
     line-height: var(--leading-none);
-    letter-spacing: var(--tracking-4);
+    letter-spacing: var(--tracking-2);
     color: var(--color-accent);
     font-variant-numeric: tabular-nums;
     transition: color var(--transition-standard);
@@ -127,7 +128,7 @@
 
 .birding-stats-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-base);
     margin: 0;
 }
@@ -148,10 +149,11 @@
 }
 
 .birding-stat-num {
-    font-family: var(--font-heading);
+    font-family: var(--font-mono);
     font-weight: 600;
     font-size: var(--size-2xl);
     line-height: var(--leading-none);
+    letter-spacing: var(--tracking-2);
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
     transition: color var(--transition-standard);
@@ -163,7 +165,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 0.0625em dashed var(--color-border);
 }
 
 .birding-row {
@@ -244,6 +245,9 @@
     color: var(--color-accent);
     transition: color var(--transition-standard);
 }
+
+/* 觀鳥地點「首見」後面的日期不用強調色 */
+.birding-row-note .birding-record-date { color: var(--color-text-secondary); }
 
 .birding-record-place {
     font-family: var(--font-meta);
@@ -360,24 +364,18 @@
 
 .birding-year-row {
     display: grid;
-    grid-template-columns: 3.5em minmax(0, 1fr) 2.5em 4.2em;
+    grid-template-columns: 3.5em minmax(0, 1fr) 2.5em;
     column-gap: var(--space-sm);
     align-items: center;
 }
 
+/* 年度標籤與拍攝檔案頁 .stats-label 同款：LXGW 字體、靠右對齊 */
 .birding-year-name {
-    font-family: var(--font-mono);
-    font-size: var(--size-sm);
-    color: var(--color-text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.birding-year-species {
     font-family: var(--font-meta);
     font-size: var(--size-sm);
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     text-align: right;
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .birding-month-chart {
@@ -431,7 +429,7 @@
 }
 
 .birding-month-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: var(--size-xs);
     color: var(--color-text-muted);
     white-space: nowrap;
@@ -452,7 +450,7 @@
     }
 
     .birding-stats-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: var(--space-lg);
     }
 }

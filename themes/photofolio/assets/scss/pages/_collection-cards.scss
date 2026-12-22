@@ -144,13 +144,11 @@
     :is(.home-section, .related-cards) .card-grid > .collection-card:nth-child(4) { opacity: 0; }
 }
 
-/* 分类卡片基础：上圖下文結構（紙面畫冊式）；inline-size 容器供卡内文字用 cqi
-   随封面宽度连续缩放（2026-12-22：跨列数切换时图片宽度骤变，文字不再固定） */
+/* 分类卡片基础：上圖下文結構（紙面畫冊式） */
 .collection-card {
     @extend %reveal-entry;
     display: flex;
     flex-direction: column;
-    container-type: inline-size;
     background: transparent;
     border: none;
     border-radius: 0;
@@ -196,25 +194,22 @@
     filter: saturate(0.96) contrast(0.98) brightness(1.01);
 }
 
-/* 底部信息区域：標題 + 等寬編號/張數；間距同樣以寬屏三列最大卡寬（約 366px）基準
-   用 cqi 流體縮放（圖文 16px→4.372cqi、項間 12px→3.279cqi，2026-12-22） */
+/* 底部信息区域：標題 + 等寬編號/張數；間距與字號以 --card-* token 隨封面寬度流體縮放 */
 .collection-info {
     padding: 0;
-    margin-top: clamp(var(--space-xs), 4.372cqi, var(--space-base));
+    margin-top: var(--card-info-gap);
     display: flex;
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
-    gap: clamp(var(--space-2xs), 3.279cqi, var(--space-sm));
+    gap: var(--card-info-row-gap);
     flex: 1;
 }
 
 .collection-no {
     flex: none;
     font-family: var(--font-mono);
-    /* 辅助文字：基准（宽屏三列最大卡宽约 366px）--size-xs≈11.1px → 3.036cqi，
-       下限 --size-2xs 防止三列窄屏缩到不可读 */
-    font-size: clamp(var(--size-2xs), 3.036cqi, var(--size-xs));
+    font-size: var(--card-meta-size);
     letter-spacing: var(--tracking-8);
     color: var(--color-accent);
     font-variant-numeric: tabular-nums;
@@ -224,9 +219,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-heading);
-    /* 标题：基准（366px 卡宽）--size-lg 19.2px → 5.246cqi，按封面宽度连续缩放；
-       以 --size-lg 封顶，单列手机卡片更宽时不超出宽屏基准 */
-    font-size: min(var(--size-lg), 5.246cqi);
+    font-size: var(--card-title-size);
     font-weight: 600;
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-4);
@@ -242,7 +235,7 @@
     flex: none;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: clamp(var(--size-2xs), 3.036cqi, var(--size-xs));
+    font-size: var(--card-meta-size);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);
     white-space: nowrap;
@@ -251,11 +244,11 @@
     transition: color var(--transition-standard);
 }
 
-/* 標題下詩句（畫冊目錄卡，2026-12-18）；margin-top 的 em 隨下方流體字號縮放（≈5.56→4.63px） */
+/* 標題下詩句（畫冊目錄卡，2026-12-18）；margin-top 的 em 隨下方流體字號縮放 */
 .collection-poem {
     margin-top: var(--space-xs);
     font-family: var(--font-meta);
-    font-size: clamp(var(--size-2xs), 3.036cqi, var(--size-xs));
+    font-size: var(--card-meta-size);
     line-height: var(--leading-relaxed);
     letter-spacing: var(--tracking-8);
     color: var(--color-text-muted);

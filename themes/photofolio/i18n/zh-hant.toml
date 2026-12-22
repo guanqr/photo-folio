@@ -743,9 +743,6 @@ other = "觀鳥日"
 [birding_stat_places]
 other = "觀鳥地點"
 
-[birding_stat_taxa]
-other = "目 / 科"
-
 [birding_stat_photos]
 other = "觀鳥照片"
 
@@ -763,9 +760,6 @@ other = "處"
 
 [birding_unit_photos]
 other = "張"
-
-[birding_taxa_value]
-other = "{{ .Orders }} / {{ .Families }}"
 
 [birding_section_species]
 other = "鳥種名錄"
@@ -789,7 +783,7 @@ other = "最近"
 other = "鳥種"
 
 [birding_taxonomy_format]
-other = "{{ .Order }} · {{ .Family }} · {{ .Genus }}"
+other = "{{ .Order }}·{{ .Family }}·{{ .Genus }}"
 
 [birding_section_activity]
 other = "觀鳥時序"
@@ -802,9 +796,6 @@ other = "年度記錄走勢"
 
 [birding_chart_months]
 other = "月份分佈"
-
-[birding_year_species]
-other = "{{ .Count }} 種"
 
 [birding_month_format]
 other = "{{ .Month }}月"

@@ -8,8 +8,8 @@
 .footprint-layout {
     max-width: var(--container-width);
     margin: 0 auto;
-    /* 顶部与全站页头统一：φ × --space-2xl；底部与页脚间距统一；横向与窄屏一致 */
-    padding: calc(var(--space-2xl) * var(--ratio-golden)) var(--space-base) var(--space-footer-gap);
+    /* 标题下留白由页头 padding-bottom 提供（不叠加顶部留白）；底部与页脚间距统一；横向与窄屏一致 */
+    padding: 0 var(--space-base) var(--space-footer-gap);
 
     .footprint-map-section {
         padding: 0;
