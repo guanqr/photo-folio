@@ -27,12 +27,11 @@
     margin-top: var(--space-2xs);
 }
 
-/* ===== Empty State & Placeholder（紙面留白，無底色圓角框） ===== */
+/* ===== Empty State & Placeholder（紙面留白，無底色框） ===== */
 .empty-state {
     text-align: center;
     padding: var(--space-5xl) var(--space-2xl);
     background: transparent;
-    border-radius: 0;
     border-top: 0.0625em solid var(--color-border);
     border-bottom: 0.0625em solid var(--color-border);
     margin: var(--space-2xl) 0;
@@ -62,7 +61,6 @@
         font-family: var(--font-meta);
         background: var(--color-bg-card);
         padding: var(--space-2xs) var(--space-xs);
-        border-radius: var(--radius-sm);
         color: var(--color-accent);
         font-size: var(--size-sm);
     }

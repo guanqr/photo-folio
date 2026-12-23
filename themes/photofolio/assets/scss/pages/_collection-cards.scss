@@ -93,7 +93,7 @@
     .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* 展覽畫冊目錄卡（2026-12-18 視覺重構）：上圖下文、無疊字、無漸變遮罩、無陰影圓角；
+/* 展覽畫冊目錄卡（2026-12-18 視覺重構）：上圖下文、無疊字、無漸變遮罩、無陰影與圓角；
    圖片下方直接排標題/編號/張數，詩句另起行，懸停僅標題轉朱砂與圖片極輕微放大 */
 .card-grid > .collection-card {
     position: relative;
@@ -151,7 +151,6 @@
     flex-direction: column;
     background: transparent;
     border: none;
-    border-radius: 0;
     overflow: visible;
     transition: opacity var(--transition-reveal);
 

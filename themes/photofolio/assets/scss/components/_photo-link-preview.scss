@@ -14,7 +14,6 @@
     padding: var(--space-2xs);
     background: var(--color-bg-card);
     border: 0.0625em solid var(--color-border);
-    border-radius: var(--radius-sm);
     box-shadow: none;
     pointer-events: none;
     opacity: 0;
@@ -30,7 +29,6 @@
         display: block;
         width: 100%;
         height: auto;
-        border-radius: var(--radius-xs);
         opacity: 0;
         transition: opacity var(--transition-micro);
 

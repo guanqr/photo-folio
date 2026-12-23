@@ -441,12 +441,11 @@
         max-width: 100%;
         height: auto;
         margin: var(--journal-media-gap) auto;
-        border-radius: var(--radius-sm);
     }
 
     figure {
         margin: var(--journal-media-gap) 0;
-        /* 隔离图片 figure 的布局/样式；不含 paint，避免裁掉图注或圆角 */
+        /* 隔离图片 figure 的布局/样式；不含 paint，避免裁掉图注 */
         contain: layout style;
     }
 
@@ -471,7 +470,6 @@
         position: relative;
         isolation: isolate; /* 為 LQIP 偽元素建立層疊上下文 */
         overflow: hidden;
-        border-radius: var(--radius-sm);
         background-color: var(--color-bg-secondary);
 
         &::before {

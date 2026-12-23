@@ -210,10 +210,10 @@ html.comments-open {
 }
 
 /* 佈局細節跟隨站點 token：面板不留外邊距（由 .comments-body 統一留白），
-   圓角收斂到站點 radius token */
+   圓角明確壓平為直角——Waline 外部樣式自帶圓角，不能直接刪除 */
 [data-waline] .wl-panel {
     margin: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 0;
 }
 
 /* 登入後的頭像/登入資訊與評論框（.wl-panel）為 flex 兄弟節點：原本靠 .wl-panel
@@ -225,13 +225,13 @@ html.comments-open {
 }
 
 [data-waline] .wl-header {
-    border-top-left-radius: var(--radius-sm);
-    border-top-right-radius: var(--radius-sm);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
 }
 
 [data-waline] .wl-emoji-popup,
 [data-waline] .wl-btn {
-    border-radius: var(--radius-sm);
+    border-radius: 0;
 }
 
 [data-waline] .wl-btn {

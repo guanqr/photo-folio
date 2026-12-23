@@ -193,7 +193,6 @@
 
     &::-webkit-scrollbar-thumb {
         background: var(--color-lightbox-line);
-        border-radius: var(--radius-round);
 
         &:hover {
             background: var(--color-text-muted);
@@ -246,7 +245,6 @@
         top: 0;
         left: 0;
         width: 100%;
-        border-radius: var(--radius-round);
         background: var(--color-lightbox-line);
         cursor: grab;
 

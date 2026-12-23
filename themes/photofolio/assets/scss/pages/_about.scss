@@ -79,7 +79,6 @@
 .stats-panel {
     background: var(--color-bg-card);
     border: 0.0625em solid var(--color-border);
-    border-radius: 0;
     box-shadow: none;
     padding: var(--space-xl);
     min-width: 0;
@@ -142,7 +141,6 @@
 
 .stats-bar-wrap {
     height: 0.45em; /* style-lint-ignore：统计条高度（数据可视化） */
-    border-radius: var(--radius-sm);
     background: var(--color-overlay-subtle);
     overflow: hidden;
     transition: background-color var(--transition-standard);
@@ -250,23 +248,6 @@
     .stats-bar { animation: none; }
 }
 
-/* 版权声明 */
-.about-copyright {
-    margin-top: var(--space-4xl);
-    padding-top: var(--space-xl);
-    border-top: 0.0625em solid var(--color-border);
-    transition: border-color var(--transition-standard);
-
-    p {
-        font-size: var(--size-sm);
-        color: var(--color-text-muted);
-        line-height: var(--leading-relaxed);
-        transition: color var(--transition-standard);
-
-        b { color: var(--color-text-secondary); }
-    }
-}
-
 /* 404 错误页 */
 .error-page .about-container {
     text-align: center;
@@ -302,7 +283,6 @@
     background: transparent;
     color: var(--color-text);
     border: 0.0625em solid var(--color-text-secondary);
-    border-radius: 0;
     font-family: var(--font-meta);
     font-size: var(--size-sm);
     letter-spacing: var(--tracking-14);

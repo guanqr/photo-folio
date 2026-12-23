@@ -113,11 +113,6 @@
         );
     }
 
-    /* 画册扁平方向：无阴影、无圆角（圆形控件直接用 50%） */
-    --radius-xs: 0;
-    --radius-sm: 0;
-    --radius-md: 0;
-    --radius-round: 0;
 }
 
 @mixin layout-tier-signals {

@@ -74,7 +74,6 @@ body {
     background: var(--color-accent);
     color: var(--color-bg-card);
     font-weight: 600;
-    border-radius: var(--radius-md);
     transition: top var(--transition-micro);
 
     &:focus {
@@ -86,7 +85,7 @@ body {
 :focus-visible {
     outline: 0.125em solid var(--color-accent);
     outline-offset: 0.125em;
-    border-radius: var(--radius-xs);
+    border-radius: 0; /* 焦點輪廓維持直角，抵銷原生控件 UA 圓角 */
 }
 
 .main-content {

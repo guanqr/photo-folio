@@ -22,7 +22,7 @@
     padding: 0;
 }
 
-/* 地图框：边框 + 圆角约束为一个长方形区域；
+/* 地图框：边框约束为一个长方形区域；
    svg 保持默认 overflow:hidden（内容裁剪到 viewBox，视图外的世界几何不外溢） */
 .footprint-map {
     position: relative;
@@ -30,7 +30,6 @@
     aspect-ratio: 5 / 3; /* JS 构建后内联覆盖为实际视图比；兜底防 CLS */
     background: var(--color-bg-card);
     border: 0.0625em solid var(--color-border);
-    border-radius: 0;
     box-shadow: none;
     transition: background-color var(--transition-standard), border-color var(--transition-standard);
 
@@ -180,7 +179,6 @@
     padding: var(--space-xs) var(--space-base);
     background: var(--color-bg-card);
     border: 0.0625em solid var(--color-border);
-    border-radius: 0;
     box-shadow: none;
     pointer-events: none;
     white-space: nowrap;

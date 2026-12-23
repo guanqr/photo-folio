@@ -100,7 +100,7 @@
     box-sizing: border-box;
     padding: 0;
     border: 0.0625em solid var(--color-lightbox-line);
-    border-radius: 0;
+    border-radius: 0; /* 原生 button 抵銷 UA 預設圓角 */
     background: none;
     overflow: hidden;
     opacity: 0.42;

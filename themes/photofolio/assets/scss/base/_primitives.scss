@@ -10,7 +10,6 @@
 %chip {
     border-style: solid;
     border-width: 0.0625em;
-    border-radius: var(--radius-round);
 }
 
 /* 幽灵胶囊基类：透明底 + 边框/文字基色；hover 强调描边（文字色由使用方覆盖） */
@@ -263,7 +262,6 @@
 @mixin content-code {
     code {
         padding: var(--space-2xs) var(--space-xs);
-        border-radius: var(--radius-sm);
         background: var(--color-bg-secondary);
         color: var(--color-text);
         font-family: var(--font-mono);
@@ -275,14 +273,12 @@
         margin: var(--space-lg) 0;
         padding: var(--space-base);
         overflow-x: auto;
-        border-radius: var(--radius-sm);
         background: var(--color-bg-secondary);
         transition: background-color var(--transition-standard);
     }
 
     pre code {
         padding: 0;
-        border-radius: 0;
         background: none;
         color: var(--color-text);
         line-height: var(--leading-body);

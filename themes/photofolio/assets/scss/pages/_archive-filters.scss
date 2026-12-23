@@ -51,7 +51,7 @@
             align-items: center;
             background: transparent;
             border: none;
-            border-radius: 0;
+            border-radius: 0; /* 原生 button 抵銷 UA 預設圓角 */
             padding: var(--space-2xs) 0 var(--space-2xs) var(--space-sm);
             font-family: var(--font-heading);
             font-size: var(--size-sm);
