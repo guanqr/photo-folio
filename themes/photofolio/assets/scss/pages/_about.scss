@@ -151,7 +151,6 @@
     display: block;
     height: 100%;
     width: var(--w, 0%);
-    border-radius: inherit;
     background: var(--color-accent);
     transform-origin: left center;
     animation: statsGrow 0.8s ease-out both;

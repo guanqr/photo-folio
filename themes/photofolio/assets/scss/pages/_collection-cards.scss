@@ -168,10 +168,11 @@
     }
 }
 
-/* 图片容器：自然高度，不覆盖文字；模板输出 width/height 属性预留比例 */
+/* 图片容器：统一 3:2 比例，封面按 cover 裁切；模板输出 width/height 属性预留比例 */
 .collection-media {
     position: relative;
     width: 100%;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     background: transparent;
 
@@ -179,9 +180,8 @@
 
     img {
         width: 100%;
-        height: auto;
-        aspect-ratio: auto;
-        object-fit: contain;
+        height: 100%;
+        object-fit: cover;
         display: block;
         filter: saturate(0.86) contrast(0.95) brightness(1.02);
         transition:

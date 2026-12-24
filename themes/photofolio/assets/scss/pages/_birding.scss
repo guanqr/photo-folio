@@ -53,6 +53,7 @@
 }
 
 .birding-rule-trigger {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
@@ -72,6 +73,17 @@
 
     &::marker { content: ""; display: none; }
     &::-webkit-details-marker { display: none; }
+
+    /* 透明擴充點擊區至 24px 正方形，圖標視覺尺寸不變 */
+    &::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(var(--space-sm) * 2);
+        height: calc(var(--space-sm) * 2);
+        transform: translate(-50%, -50%);
+    }
 
     svg {
         display: block;

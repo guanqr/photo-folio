@@ -210,6 +210,7 @@
 }
 
 .carousel-dot {
+    position: relative;
     /* 清除 iOS Safari 原生 button 外觀與內部佈局干擾（進度條會出現分層/錯位） */
     appearance: none;
     -webkit-appearance: none;
@@ -220,6 +221,17 @@
     background: none;
     padding: var(--space-2xs) 0;
     cursor: pointer;
+
+    /* 透明擴充點擊區至 24px 高，不改變細線外觀與行內高度 */
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: calc(var(--space-sm) * 2);
+        transform: translateY(-50%);
+    }
 }
 
 .carousel-dot-title {

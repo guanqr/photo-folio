@@ -109,6 +109,7 @@
     color: var(--color-text-secondary);
     text-align: justify;
     text-justify: inter-ideograph;
+    text-wrap: pretty;
 
     /* 首字下沉：3em 朱砂首字，不按標題字號封頂；行盒與摘要行高同源 */
     &::first-letter {
@@ -364,6 +365,7 @@
     font-size: var(--size-base);
     line-height: var(--journal-line-height);
     color: var(--color-text);
+    text-wrap: pretty;
     transition: color var(--transition-standard);
     @include content-code;
 
@@ -496,7 +498,6 @@
             width: 100%;
             height: auto;
             margin: 0;
-            border-radius: inherit;
             opacity: 0;
             filter: saturate(0.6) brightness(0.95);
             transition: none;
@@ -525,6 +526,15 @@
 
     a {
         color: var(--color-accent);
-        transition: color var(--transition-standard);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent-subtle);
+        text-decoration-thickness: 0.0625em;
+        text-underline-offset: 0.18em;
+        transition: color var(--transition-standard), text-decoration-color var(--transition-standard);
+
+        &:hover,
+        &:focus-visible {
+            text-decoration-color: var(--color-accent);
+        }
     }
 }

@@ -1,7 +1,7 @@
 {{- /* 分类目录卡片网格（首页、/categories/ 目录页与页面底部「其他分類」入口共用）：
        输入：.sections（分类 Section 集合，按 weight 排序）、.allPhotos（全站展示顺序作品集）、
        .coverMode（custom / latest-landscape，见 hugo.toml [params].categoryCover，互斥）
-       卡片为上圖下文畫冊樣式：封面自然比例（輸出寬高屬性預留空間）、下方標題/編號/張數/詩句；
+       卡片为上圖下文畫冊樣式：封面統一 3:2 比例（輸出寬高屬性預留空間）、下方標題/編號/張數/詩句；
        列数由 collection-grid-flip 按 1/2/3/3 列接管；headingLevel 預設 3（首頁/詳情頁區塊內），
        獨立目錄頁傳 2 以維持 h1→h2 層級 */ -}}
 {{- $cfg := site.Params.imageSizes | default dict -}}

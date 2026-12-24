@@ -38,7 +38,6 @@
         width: 100%;
         height: 100%;
         overflow: hidden; /* 显式裁剪到 viewBox（不依赖 UA 默认值），视图外几何绝不外溢 */
-        border-radius: inherit; /* 贴齐圆角，避免方角溢出框架 */
     }
 
     /* 地图加载指示：几何数据 fetch 期间居中转圈（与灯箱转圈同款），
