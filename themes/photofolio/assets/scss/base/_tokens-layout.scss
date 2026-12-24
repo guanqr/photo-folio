@@ -34,40 +34,44 @@
         var(--space-2xl)
     );
 
-    /* 目錄卡片流體行距（2026-12-19；2026-12-22 下限改為 φ × --space-sm ≈19.4px，斜率隨之
-       重算（44.735 − 19.416）/ 685.4 ≈ 0.03694），於寬屏容器上限增至 φ × --space-2xl
-       （約 44.7px）；列距仍用 --grid-gap */
+    /* 目錄卡片流體行距（2026-12-19；2026-12-24 窄屏下限改為 --space-2xl ≈27.65px，
+       避免卡片文字與下一張圖片過近；斜率（44.735 − 27.648）/ 685.4 ≈ 0.02494），
+       於寬屏容器上限增至 φ × --space-2xl（約 44.7px）；列距仍用 --grid-gap */
     --card-row-gap: clamp(
-        calc(var(--space-sm) * var(--ratio-golden)),
-        calc(calc(var(--space-sm) * var(--ratio-golden)) + (min(100vw, var(--container-width)) - 31.25em) * 0.03694),
+        var(--space-2xl),
+        calc(var(--space-2xl) + (min(100vw, var(--container-width)) - 31.25em) * 0.02494),
         calc(var(--space-2xl) * var(--ratio-golden))
     );
+}
 
-    /* 目錄卡片流體尺度（2026-12-22）：不用 cqi/container queries（移動端兼容性不穩），
-       改按視口/容器寬的線性公式，隨封面寬度縮放；基準為寬屏三列最大卡片寬（約 366px）：
-       標題 19.2px、輔助文字 11.1px、圖文間距 16px、信息項間距 12px。三個列數區間分別給斜率 */
-    --card-title-size: clamp(
-        var(--size-xs),
-        calc(min(100vw, var(--container-width)) * 0.05246 - 0.1049em),
-        var(--size-lg)
-    );
-    --card-meta-size: clamp(
-        var(--size-2xs),
-        calc(min(100vw, var(--container-width)) * 0.030355 - 0.0607em),
-        var(--size-xs)
-    );
-    --card-info-gap: clamp(
-        var(--space-xs),
-        calc(min(100vw, var(--container-width)) * 0.043714 - 0.0874em),
-        var(--space-base)
-    );
-    --card-info-row-gap: clamp(
-        var(--space-2xs),
-        calc(min(100vw, var(--container-width)) * 0.032786 - 0.0656em),
-        var(--space-sm)
-    );
-
-    @media (min-width: 501px) and (max-width: 768px) {
+/* 目錄卡片流體尺度（2026-12-22；2026-12-24 移至 .card-grid 並跟隨實際欄數）：
+   不用 cqi/container queries（移動端兼容性不穩），改按視口/容器寬的線性公式，隨封面寬度
+   縮放；基準為寬屏三列最大卡片寬（約 366px）：標題 19.2px、輔助文字 11.1px、
+   圖文間距 16px、信息項間距 12px。三個列數區間分別給斜率；由 collection-cards
+   按 .card-grid[data-cols] 與 CSS 媒體查詢降級分別呼叫 */
+@mixin card-fluid-tokens($cols: 1) {
+    @if $cols == 1 {
+        --card-title-size: clamp(
+            var(--size-xs),
+            calc(min(100vw, var(--container-width)) * 0.05246 - 0.1049em),
+            var(--size-lg)
+        );
+        --card-meta-size: clamp(
+            var(--size-2xs),
+            calc(min(100vw, var(--container-width)) * 0.030355 - 0.0607em),
+            var(--size-xs)
+        );
+        --card-info-gap: clamp(
+            var(--space-xs),
+            calc(min(100vw, var(--container-width)) * 0.043714 - 0.0874em),
+            var(--space-base)
+        );
+        --card-info-row-gap: clamp(
+            var(--space-2xs),
+            calc(min(100vw, var(--container-width)) * 0.032786 - 0.0656em),
+            var(--space-sm)
+        );
+    } @else if $cols == 2 {
         --card-title-size: clamp(
             var(--size-xs),
             calc(min(100vw, var(--container-width)) * 0.02548 - 0.0421em),
@@ -88,9 +92,7 @@
             calc(min(100vw, var(--container-width)) * 0.015923 - 0.02629em),
             var(--space-sm)
         );
-    }
-
-    @media (min-width: 769px) {
+    } @else {
         --card-title-size: clamp(
             var(--size-xs),
             calc(min(100vw, var(--container-width)) * 0.016484 - 0.02112em),
@@ -112,7 +114,6 @@
             var(--space-sm)
         );
     }
-
 }
 
 @mixin layout-tier-signals {

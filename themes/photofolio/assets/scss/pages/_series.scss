@@ -15,18 +15,22 @@
     width: 100%;
 }
 
-/* 系列子頁入口（觀鳥 → 觀鳥記錄，2026-12-22）：純文字導覽列（無框線），位於瀑布流上方 */
+/* 系列子頁入口（觀鳥 → 觀鳥記錄，2026-12-22）：可點擊導覽列，位於瀑布流上方；
+   底部虛線 + hover/focus 強調色作為點擊提示（不加上／下雙線） */
 .series-data-link {
     display: flex;
     align-items: center;
     gap: var(--space-base);
     margin-bottom: var(--space-2xl);
+    padding-bottom: var(--space-sm);
+    border-bottom: 0.0625em dashed var(--color-border);
     color: var(--color-text);
-    transition: color var(--transition-standard);
+    transition: color var(--transition-standard), border-color var(--transition-standard);
 
     &:hover,
     &:focus-visible {
         color: var(--color-accent);
+        border-bottom-color: var(--color-accent);
     }
 }
 

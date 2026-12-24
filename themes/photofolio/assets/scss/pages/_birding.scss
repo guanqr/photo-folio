@@ -42,24 +42,35 @@
 
 .birding-lead-head .birding-stat-label { line-height: var(--leading-tight); }
 
-/* 統計原則：問號圖標 + 絕對定位說明氣泡（純 CSS details，位於「已記錄鳥種」後方） */
+/* 統計原則：問號圖標 + 絕對定位說明氣泡（純 CSS details，位於「已記錄鳥種」後方）；
+   固定正方形尺寸 + line-height:0，避免 summary 基線/預設標記令圖標在行盒內偏移 */
 .birding-rule-help {
-    display: flex;
-    align-items: center;
+    flex: none;
+    display: block;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    line-height: 0;
 }
 
 .birding-rule-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-sm);
-    height: var(--icon-sm);
-    line-height: var(--leading-none);
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: none;
+    line-height: 0;
     list-style: none;
     cursor: pointer;
     color: var(--color-text-muted);
-    transition: color var(--transition-standard);
+    /* 光學微調：幾何居中仍略低於文字視覺中心約 1px，上移對齊 */
+    transform: translateY(-0.08em);
+    transition: color var(--transition-standard), transform var(--transition-standard);
 
+    &::marker { content: ""; display: none; }
     &::-webkit-details-marker { display: none; }
 
     svg {

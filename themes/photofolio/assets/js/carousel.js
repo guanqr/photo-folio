@@ -147,13 +147,13 @@ export function initCarousel() {
     function next() { goTo(index + 1); }
 
     function resetProgress() {
+        const activeFill = fills[index];
         fills.forEach(f => {
             f.style.animation = 'none';
         });
-        // 强制浏览器同步重排，确保 animation:none 生效后再恢复动画
-        void dotsEl.offsetWidth;
-        const activeFill = fills[index];
+        // 强制同步样式中和（读 activeFill 自身而非祖先，Safari 才可靠地刷新后代动画状态）
         if (activeFill) {
+            void activeFill.offsetWidth;
             activeFill.style.animation = '';
         }
     }

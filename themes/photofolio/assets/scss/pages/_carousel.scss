@@ -210,6 +210,12 @@
 }
 
 .carousel-dot {
+    /* 清除 iOS Safari 原生 button 外觀與內部佈局干擾（進度條會出現分層/錯位） */
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     border: none;
     background: none;
     padding: var(--space-2xs) 0;
@@ -235,9 +241,11 @@
 
 .carousel-dot-fill {
     display: block;
-    width: 0;
+    width: 100%;
     height: 100%;
     background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
 }
 
 .carousel-dot.active .carousel-dot-fill {
@@ -249,8 +257,8 @@
 }
 
 @keyframes carousel-progress {
-    from { width: 0%; }
-    to { width: 100%; }
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
 }
 
 @media (max-width: 768px) {
