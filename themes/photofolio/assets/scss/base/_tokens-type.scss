@@ -8,6 +8,10 @@
     --leading-relaxed: 1.8;
     --leading-reading: 2;
 
+    /* 字重语义组：正文/辅助 400、标题/强调 600（@font-face 描述符除外） */
+    --weight-regular: 400;
+    --weight-semibold: 600;
+
     /* ═══ 字号标尺（唯一源头；1.2 几何阶梯，base=1em 锚，不开放配置）═══
        --ratio-modular 1.2：2xs 1/1.2³ / xs 1/1.2² / sm 1/1.2 / base 1 / lg 1.2 /
        xl 1.44 / 2xl 1.728 / 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射
@@ -47,8 +51,8 @@
     /* ═══ 组件尺寸标尺（图标/控件）═══
        图标按 --ratio-modular: 1.2 五档、icon-md=1em 锚：xs 1/1.2² / sm 1/1.2 /
        md 1 / lg 1.2 / xl 1.44；控件 2.5 / 3em 两档（3em = 2.5em × 1.2；
-       返回顶部、主题切换、汉堡、灯箱圆形按钮统一 3em；缩略图高、图表高、
-       色卡、头像、统计列宽等媒体/数据尺寸不在此列，例外须加 style-lint-ignore） */
+       返回顶部、主题切换、汉堡、灯箱圆形按钮统一 3em；头像另有 --avatar-sm/lg；
+       缩略图高、图表高、色卡、统计列宽等媒体/数据尺寸不在此列，例外须加 style-lint-ignore） */
     --icon-xs: calc(var(--size-base) / var(--ratio-modular) / var(--ratio-modular));
     --icon-sm: calc(var(--size-base) / var(--ratio-modular));
     --icon-md: 1em;
@@ -56,5 +60,9 @@
     --icon-xl: calc(var(--size-base) * var(--ratio-modular) * var(--ratio-modular));
     --control-sm: 2.5em;
     --control-md: calc(var(--control-sm) * var(--ratio-modular));
+
+    /* 頭像尺寸：友鏈卡片 4em（64px）、關於頁 6em（96px） */
+    --avatar-sm: 4em;
+    --avatar-lg: 6em;
 
 }

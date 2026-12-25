@@ -125,7 +125,7 @@
 
 .birding-lead-num {
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     font-size: var(--size-4xl);
     line-height: var(--leading-none);
     letter-spacing: var(--tracking-2);
@@ -173,7 +173,7 @@
 
 .birding-stat-num {
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     font-size: var(--size-2xl);
     line-height: var(--leading-none);
     letter-spacing: var(--tracking-2);
@@ -227,7 +227,7 @@
 .birding-name {
     font-family: var(--font-heading);
     font-size: var(--size-xl);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);
     color: var(--color-text);

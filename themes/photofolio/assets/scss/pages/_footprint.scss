@@ -188,7 +188,7 @@
 
     strong {
         font-size: var(--size-sm);
-        font-weight: 400;
+        font-weight: var(--weight-regular);
         letter-spacing: var(--tracking-11);
         color: var(--color-text);
         transition: color var(--transition-standard);

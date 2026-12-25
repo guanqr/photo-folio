@@ -75,7 +75,7 @@
     margin: 0;
     font-family: var(--font-heading);
     font-size: calc(var(--size-base) * var(--ratio-golden));
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-heading);
     color: var(--color-text);
@@ -230,7 +230,7 @@
 .journal-title {
     @extend %section-heading;
     font-size: var(--size-4xl);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-base);
     margin-bottom: var(--space-sm);
 }
@@ -283,7 +283,7 @@
     flex: 1;
     margin: 0 var(--space-base) 0 0;
     font-family: var(--font-heading);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-base);
     font-size: var(--size-lg);
     line-height: var(--leading-heading);

@@ -1,6 +1,6 @@
 /**
  * 移动端导航菜单面板（<768px 全屏面板）
- * - 汉堡按钮开合、点击空白处收起；跨断点进入宽屏时自动收起
+ * - 汉堡按钮开合、点击空白处收起；跨断点进入宽屏时自动收起；展开期间页面滚动自动收起
  * - 宽→窄/窄→宽切换的文字滑出/滑入动画
  * - 子导航手风琴与桌面悬停门控见 nav-dropdown.js
  */
@@ -26,53 +26,47 @@ export function initMobileNav() {
 
     if (!btn || !nav) return;
 
-    // 开合过渡公共前缀：位移/淡入/可见性（两变体共用，避免逐字重复）
-    const TRANSITION_BASE =
-        'transform var(--transition-layout), opacity var(--transition-standard), visibility var(--transition-standard), ';
-
+    // 开合过渡：效仿評論抽屜——面板 transform + visibility，遮罩由 CSS 过渡 opacity
     const TRANSITION_STYLE =
-        TRANSITION_BASE + 'background var(--transition-standard), backdrop-filter var(--transition-standard), -webkit-backdrop-filter var(--transition-standard), box-shadow var(--transition-standard)';
-
-    // 仅位移/淡入的过渡（页面已滚动时用：面板直接不透明打开，不做背景渐变；
-    // 底部阴影仍随开合渐入渐出，与未滚动态一致）
-    const TRANSITION_STYLE_NO_BG =
-        TRANSITION_BASE + 'box-shadow var(--transition-standard)';
+        'transform var(--transition-layout), visibility var(--transition-layout)';
 
     let pendingEnd = null; // 在途 transitionend 收尾槽位（开合前作废旧监听，防幽灵收尾）
+    let endTimer = null;
+
+    function clearPendingTransition() {
+        if (pendingEnd) {
+            nav.removeEventListener('transitionend', pendingEnd);
+            pendingEnd = null;
+        }
+        if (endTimer) {
+            clearTimeout(endTimer);
+            endTimer = null;
+        }
+        nav.style.transition = '';
+    }
+
+    function finishTransition() {
+        clearPendingTransition();
+        if (!nav.classList.contains('active')) resetSubMenus(nav);
+    }
 
     function toggleMenu() {
         // 先作废旧收尾：主题切换窗口内全站过渡被压制（transitionend 不触发）、
         // 上次开合的收尾监听残留，若不清除会在本次开合的首个 transitionend
         // 拦腰清掉在途过渡（菜单中途瞬移）；残留的内联过渡一并清掉（2026-10-18）
-        if (pendingEnd) {
-            nav.removeEventListener('transitionend', pendingEnd);
-            pendingEnd = null;
-            nav.style.transition = '';
-        }
+        clearPendingTransition();
 
-        // 页面未滚动时面板从透明渐变到不透明；已滚动时直接以实底打开，不做背景渐变
-        const scrolled = window.scrollY > 10;
-
-        // 仅在用户主动切换时启用过渡，断点跨越不触发
-        nav.style.transition = scrolled ? TRANSITION_STYLE_NO_BG : TRANSITION_STYLE;
-
-        nav.addEventListener('transitionend', pendingEnd = () => {
-            nav.style.transition = '';
-            nav.removeEventListener('transitionend', pendingEnd);
-            pendingEnd = null;
-        });
-
-        const closing = nav.classList.contains('active');
+        nav.style.transition = TRANSITION_STYLE;
         nav.classList.toggle('active');
         btn.classList.toggle('active');
 
-        // 收起菜单时同步重置子导航展开态：下次打开菜单时子导航保持收起
-        if (closing) {
-            resetSubMenus(nav);
-        }
+        nav.addEventListener('transitionend', pendingEnd = () => {
+            finishTransition();
+        });
+        // 过渡被全局压制/取消时兜底收尾，避免子選單重設漏掉
+        endTimer = setTimeout(() => finishTransition(), 450);
 
-        // 菜单开合时同步切换导航栏的 menu-open 状态（滚动时打开菜单需隐藏底边线，
-        // 让导航栏与面板合为一体）；背景整块由菜单面板统一渐变填充，导航栏自身不再渐变
+        // 菜单开合时同步切换导航栏的 menu-open 状态（控制遮罩淡入淡出）
         if (siteHeader) {
             siteHeader.classList.toggle('menu-open', nav.classList.contains('active'));
         }
@@ -102,6 +96,11 @@ export function initMobileNav() {
             toggleMenu();
         }
     });
+
+    // 3. 窄屏菜单展开期间滚动页面（触摸、滚轮或键盘滚动）自动收起
+    window.addEventListener('scroll', () => {
+        if (nav.classList.contains('active')) toggleMenu();
+    }, { passive: true });
 
     // 3. 跨断点导航切换动画（抽屉式，与主题按钮同步）：
     //    宽→窄：文字整块向右滑出，在内容右缘（= 汉堡右缘）被裁掉；

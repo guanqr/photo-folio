@@ -1,0 +1,47 @@
+{{ define "main" }}
+<article class="friends-page journal-shell journal-page">
+    <div class="container journal-layout">
+        <div class="journal-article-column">
+            <header class="journal-head">
+                <h1 class="page-title">{{ .Title }}</h1>
+                {{ with .Params.description }}<p class="page-description">{{ . }}</p>{{ end }}
+            </header>
+
+            <div class="friends-list">
+                {{- $avatarWidths := site.Params.imageSizes.friendAvatar | default (slice 64 128 192) -}}
+                {{- $avatarFallback := index $avatarWidths (sub (len $avatarWidths) 1) -}}
+                {{- range hugo.Data.friends.items -}}
+                <a class="friend-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+                    {{- if strings.HasPrefix .avatar "http" -}}
+                    <img class="friend-avatar" src="{{ .avatar }}" alt="" width="64" height="64" loading="lazy" decoding="async">
+                    {{- else -}}
+                    {{ partial "utils/picture.html" (dict
+                        "src" .avatar
+                        "hash" (.hash | default "")
+                        "site" site
+                        "widths" $avatarWidths
+                        "fallbackWidth" $avatarFallback
+                        "sizes" "4em"
+                        "quality" 80
+                        "alt" ""
+                        "class" "friend-avatar"
+                        "imgWidth" 64
+                        "imgHeight" 64
+                        "loading" "lazy") }}
+                    {{- end -}}
+                    <span class="friend-body">
+                        <span class="friend-name">{{ .name }}</span>
+                        <span class="friend-desc">{{ .description }}</span>
+                    </span>
+                </a>
+                {{- end -}}
+            </div>
+
+            {{ with .Content }}
+            <div class="journal-content friends-content">{{ . }}</div>
+            {{ end }}
+        </div>
+    </div>
+</article>
+{{ partial "components/comments.html" . }}
+{{ end }}

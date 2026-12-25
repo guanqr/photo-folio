@@ -54,6 +54,26 @@
     &.menu-open {
         border-bottom-color: transparent;
     }
+
+    /* 导航栏区域遮罩：固定覆盖标题/图标区，窄屏菜单收起上滑时内容在此线以上被遮住，
+       不穿透/干扰站名与按钮（与 nav 同处负 z-index 层，DOM 顺序在 nav 之后故压住 nav，
+       标题/图标位于正常流之上；同纸面色，常态无视觉影响） */
+    &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--header-height);
+        background: var(--color-bg);
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+
+/* 窄屏菜单遮罩（仅移动端显示，见 _responsive.scss） */
+.nav-backdrop {
+    display: none;
 }
 
 .header-inner {
@@ -78,7 +98,7 @@
 .logo-text {
     font-family: var(--font-heading);
     font-size: var(--size-3xl);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: normal;
     line-height: var(--leading-tight);
     color: var(--color-text);

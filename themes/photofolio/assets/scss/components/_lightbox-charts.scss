@@ -258,7 +258,7 @@
     gap: var(--space-xs);
     font-family: var(--font-meta);
     font-size: var(--size-sm);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     color: var(--color-text);
     margin-bottom: var(--space-xs);
     transition: color var(--transition-standard);

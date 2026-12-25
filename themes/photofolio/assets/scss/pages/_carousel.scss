@@ -29,7 +29,7 @@
 .carousel-hero-title {
     font-family: var(--font-heading);
     font-size: var(--size-4xl);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);
     color: var(--color-text);
@@ -44,7 +44,7 @@
     font-family: var(--font-meta);
     /* 小字副標題：拉開與大標題的字號反差 */
     font-size: var(--size-base);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-10);
     line-height: var(--leading-heading);
     color: var(--color-text-secondary);
@@ -76,7 +76,7 @@
     b {
         font-family: var(--font-mono);
         font-size: var(--size-xl);
-        font-weight: 400;
+        font-weight: var(--weight-regular);
         line-height: var(--leading-none);
         color: var(--color-text);
         font-variant-numeric: tabular-nums;
@@ -176,7 +176,7 @@
     max-width: 100%;
     font-family: var(--font-heading);
     font-size: var(--size-xs);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);
     color: var(--color-text);

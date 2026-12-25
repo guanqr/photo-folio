@@ -92,6 +92,7 @@ defaultContentLanguage = "zh-hant"
         carouselWidths = [640, 960, 1280, 1920]  # 轮播 srcset 候选宽度
         carouselQuality = 85   # 轮播画质（与社交预览 ogQuality 解耦）
         category = 1000        # 分类卡片封面
+        friendAvatar = [64, 128, 192]  # 友鏈頭像 srcset 寬度（4em 顯示的 1×/2×/3×）
         lightbox = 1920        # 灯箱大图
         lightboxNarrow = 1280  # 窄屏（≤1000px）灯箱主图宽度
         journal = 1344         # 日誌正文圖片（42em 欄寬的 2×）
@@ -217,7 +218,7 @@ defaultContentLanguage = "zh-hant"
         url = "/journal/"
         weight = 3
         [menu.main.params]
-        icon = "calendar"
+        icon = "book_open"
 
     [[menu.main]]
         name = "足跡"
@@ -227,11 +228,18 @@ defaultContentLanguage = "zh-hant"
         icon = "footprints"
 
     [[menu.main]]
+        name = "友鏈"
+        url = "/friends/"
+        weight = 5
+        [menu.main.params]
+        icon = "link"
+
+    [[menu.main]]
         name = "關於"
         url = "/about/"
         weight = 7
         [menu.main.params]
-        icon = "book_open"
+        icon = "user_circle"
     # [[menu.main]]
     #     name = "博客"
     #     url = "https://guanqr.com/"

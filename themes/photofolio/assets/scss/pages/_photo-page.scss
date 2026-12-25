@@ -13,7 +13,7 @@
 .page-title {
     @extend %section-heading;
     font-family: var(--font-heading);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-8);
     font-size: var(--size-4xl);
     margin-bottom: var(--space-sm);
@@ -213,7 +213,7 @@ img.photo-img {
     display: block;
     max-width: 100%;
     font-family: var(--font-heading);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     font-size: var(--size-xs);
     letter-spacing: var(--tracking-4);
     line-height: var(--leading-tight);

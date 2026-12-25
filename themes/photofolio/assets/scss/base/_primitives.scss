@@ -59,7 +59,7 @@
 %section-heading {
     font-family: var(--font-heading);
     @include amstelvar-title;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-4);
     color: var(--color-text);
     transition: color var(--transition-standard);
@@ -274,6 +274,9 @@
         padding: var(--space-base);
         overflow-x: auto;
         background: var(--color-bg-secondary);
+        /* 行高須設在 block 容器 pre 上：否則 pre 繼承正文 2 倍行高的 strut
+           會撐高每個 line box，code 上設再小也無效；依 code 字號（size-sm）換算 */
+        line-height: calc(var(--leading-heading) * var(--size-sm));
         transition: background-color var(--transition-standard);
     }
 
@@ -281,7 +284,7 @@
         padding: 0;
         background: none;
         color: var(--color-text);
-        line-height: var(--leading-body);
+        line-height: inherit;
         white-space: pre;
     }
 
@@ -290,7 +293,7 @@
         .ln {
             display: inline-block;
             min-width: 3ch;
-            padding-right: var(--space-sm);
+            padding-right: var(--space-base);
             color: var(--color-text-muted);
             text-align: right;
             user-select: none;

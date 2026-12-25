@@ -227,7 +227,7 @@
     min-width: 0;
     font-family: var(--font-heading);
     font-size: var(--card-title-size);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-4);
     color: var(--color-text);
@@ -247,7 +247,7 @@
     line-height: var(--leading-tight);
     white-space: nowrap;
     color: var(--color-text-muted);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     transition: color var(--transition-standard);
 }
 

@@ -16,23 +16,40 @@
         animation: fadeIn var(--transition-layout) both;
     }
 
+    /* 窄屏菜单遮罩：效仿評論抽屜 backdrop，展开淡入、收起淡出；位于导航栏下缘以下 */
+    .nav-backdrop {
+        display: block;
+        position: fixed;
+        top: var(--header-height);
+        left: 0; right: 0; bottom: 0;
+        z-index: -2;
+        background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-2));
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity var(--transition-standard), visibility var(--transition-standard);
+    }
+
+    .site-header.menu-open .nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
     .site-nav {
         position: fixed;
-        /* 面板从视口顶部开始：背景延伸覆盖导航栏主体区域，
-           开合时由面板统一渐变整块背景，避免与导航栏各自渐变在交界处颜色堆叠 */
+        /* 面板从视口顶部开始：实底覆盖导航栏主体区域，效仿評論抽屜：整块上下滑入/滑出 */
         top: 0;
         left: 0; right: 0;
-        /* 默认透明，菜单展开时由透明逐渐转为不透明（0.5s，与滚动时导航栏背景渐变一致） */
-        background: transparent;
+        background: var(--color-nav-surface);
+        border-bottom: 0.0625em solid var(--color-border);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         /* 内容下移避开顶部导航栏（--space-page-top）+ 2em 间距；左右 1em 页边距与窄屏 header-inner 一致 */
         padding: calc(var(--space-page-top) + var(--space-2xl)) var(--space-base) var(--space-2xl);
 
-        /* 面板背景由 .active 统一给实底，不再按滚动状态分渐变 */
-        opacity: 0;
         visibility: hidden;
-        transform: translateY(-1em);
+        transform: translateY(-100%);
         pointer-events: none;
         /* 负 z-index：垫在导航栏内容（站名等）之下、导航栏背景之上，
            面板背景从 top:0 统一填充整块区域时不遮挡站名 */
@@ -43,10 +60,7 @@
            防止跨越 768px 断点时从桌面可见态过渡到移动隐藏态造成闪烁 */
 
         &.active {
-            background: var(--color-nav-surface);
             box-shadow: none;
-            border-bottom: 0.0625em solid var(--color-border);
-            opacity: 1 !important;
             visibility: visible !important;
             transform: translateY(0) !important;
             pointer-events: all !important;
@@ -62,7 +76,7 @@
         a, .nav-parent {
             position: relative;
             font-size: var(--size-base);
-            font-weight: 400;
+            font-weight: var(--weight-regular);
             display: flex;
             align-items: center;
             justify-content: flex-start; /* 文字固定在最左，不缩进 */
@@ -137,7 +151,7 @@
 
         .nav-dropdown a {
             font-size: var(--size-sm);
-            font-weight: 400;
+            font-weight: var(--weight-regular);
             padding: var(--space-2xs) 0;
         }
 

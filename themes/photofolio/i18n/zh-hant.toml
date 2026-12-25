@@ -7,7 +7,7 @@ other = "{{ .Count }} 張照片"
 other = "{{ .Count }} 張"
 
 [hero_stat_photos]
-other = "作品"
+other = "照片"
 
 [hero_stat_categories]
 other = "分類"
@@ -817,3 +817,9 @@ other = "鳥種名錄、年度時序與觀鳥地點統計"
 
 [birding_empty]
 other = "尚無觀鳥記錄"
+
+[copy_code]
+other = "複製"
+
+[code_copied]
+other = "已複製"

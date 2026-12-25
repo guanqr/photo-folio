@@ -24,12 +24,14 @@
 @use "pages/about";
 @use "pages/birding";
 @use "pages/journal";
+@use "pages/friends";
 
 // 4. 交互与工具
 // （灯箱组件已拆到 scss/lightbox.scss 单独打包：首次启动灯箱时才由
 //   lightbox-boot.js 注入，首访不再携带约 30KB 灯箱样式；占位符与
 //   mixin 两个入口共用 base/primitives，2026-11-15）
 @use "components/photo-link-preview";
+@use "components/code-copy";
 @use "components/comments";
 @use "components/utils";
 

@@ -6,6 +6,7 @@ import { initBackToTop } from './back-to-top.js';
 import { initThemeToggle } from './theme-toggle.js';
 import { initCollectionGridFlip } from './collection-grid-flip.js';
 import { initPhotoLinkPreview } from './photo-link-preview.js';
+import { initCodeCopy } from './code-copy.js';
 import { initBirdingRuleHelp } from './birding-rule-help.js';
 import { initComments } from './comments.js';
 import { initJournalAnchors, syncJournalAnchorSide } from './journal-anchor.js';
@@ -67,6 +68,7 @@ async function initPageModules(isSpa = false) {
     initBackToTop();
     initCollectionGridFlip();
     initPhotoLinkPreview();
+    initCodeCopy();
     initComments();
     // 分类/系列卡片共用 .collection-card：首页、分类目录、系列列表与详情页
     // 「其他」区块都需要滚动揭示，不能只在首页轮播页初始化（2026-11-01）。

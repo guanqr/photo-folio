@@ -26,8 +26,8 @@
    （淺色紙面墨色、深色暖墨淺色），不再顯示白底與外框 */
 .about-avatar {
     display: block;
-    width: 6em; /* style-lint-ignore：头像尺寸 */
-    height: 6em; /* style-lint-ignore：头像尺寸 */
+    width: var(--avatar-lg);
+    height: var(--avatar-lg);
     flex-shrink: 0;
     background-color: var(--color-text);
     -webkit-mask: var(--about-avatar) center / contain no-repeat;
@@ -38,7 +38,7 @@
 .about-name {
     @extend %section-heading;
     font-size: var(--size-4xl);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-8);
     margin: 0;
 }
@@ -93,7 +93,7 @@
     font-size: var(--size-sm);
     letter-spacing: var(--tracking-8);
     color: var(--color-text);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     margin-bottom: var(--space-sm);
     transition: color var(--transition-standard);
 }
@@ -255,7 +255,7 @@
 .error-code {
     font-family: var(--font-heading);
     font-size: 6em;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     letter-spacing: var(--tracking-11);
     color: var(--color-accent);
     line-height: var(--leading-none);

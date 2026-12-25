@@ -151,13 +151,17 @@ url = "https://example.com/source"
 - **內容結構**：`content/journal/_index.md`（列表頁，`title = "日誌"`、`layout = "archive"`）+ 每篇 `<slug>.md`（`title`、`date`、可選 `description` / `dropCap` 等）；樣式單源 `pages/_journal.scss`
 
 ### 3.6 評論（Waline）
-- 僅在具體分類頁（`/categories/<key>/`）、具體系列頁（`/series/<slug>/`）、觀鳥記錄子頁（`/series/birdwatching/stats/`）、日誌文章頁（`/journal/<slug>/`）、關於本站（`/about/`）、具體地區頁（`/footprint/<slug>/`）、全部照片（`/archives/`）與拍攝檔案（`/exif/`）渲染懸浮評論入口（`components/comments.html`）；首頁、`/categories/`、`/series/`、`/journal/` 目錄頁與足跡總地圖（`/footprint/`）不渲染
+- 僅在具體分類頁（`/categories/<key>/`）、具體系列頁（`/series/<slug>/`）、觀鳥記錄子頁（`/series/birdwatching/stats/`）、日誌文章頁（`/journal/<slug>/`）、關於本站（`/about/`）、友鏈（`/friends/`）、具體地區頁（`/footprint/<slug>/`）、全部照片（`/archives/`）與拍攝檔案（`/exif/`）渲染懸浮評論入口（`components/comments.html`）；首頁、`/categories/`、`/series/`、`/journal/` 目錄頁與足跡總地圖（`/footprint/`）不渲染
 - 懸浮按鈕與返回頂部同款圓形、固定右下並位於其上方；點擊打開右側抽屜面板 + 遮罩。`comments.js` 首次打開才動態注入 Waline CSS（等待樣式表 `load` 完成後再 `import @waline/client@3` 初始化，避免首幀未套樣式散亂；失敗時清除緩存並可重試）（惰性加載，不點按鈕不請求 Waline 資源，`path` 取 `location.pathname`）；關閉保留實例，SPA 換頁在 `initPageModules` 中銷毀舊實例與狀態；支援 Esc / 遮罩 / 關閉按鈕，鎖定背景滾動，`role="dialog"` / `inert` 焦點管理
 - 配置 `[params.waline]`：`enable`、`serverURL`、`lang`、`emoji`、`commentSorting`、`meta`、`requiredMeta`、`login`、`pageSize`、`imageUploader`、`highlighter`、`search`、`copyright`；`locale` 暱稱/郵箱/佔位文案走 i18n（`waline_nick` / `waline_mail` / `waline_placeholder`）；Waline `dark: 'html[data-theme="dark"]'`，CSS 變量映射到站點 token（`--waline-color`、字號、底色、邊框、禁用色等）；面板與表單控件統一繼承站點正文字體、代碼用 `--font-mono`，圓角壓平為直角（顯式 `border-radius: 0` 覆寫 Waline 自帶圓角）；登入後頭像/登入資訊與評論框間距用 `margin-inline-end: --space-sm` 分隔；評論區圖片關閉全局 `img[loading="lazy"]` 模糊漸清（避免表情面板整片模糊）
 - 層級：按鈕 `--z-back-to-top`（990）；面板/遮罩 `--z-comments`（1010）高於頁頭、低於燈箱（9999），燈箱打開時不會蓋在燈箱之上
 
 ### 3.7 關於本站 `/about/`
 - 頭像使用透明底 `icons/avatar.svg`（`[params.author].avatar`，區別於保留白底的瀏覽器 `favicon.svg`），關於頁以 CSS mask 取圖案輪廓、`background-color: var(--color-text)` 著色，隨明暗主題切換墨色/淺色，無白底與外框；作者名 `.about-name` 為頁面唯一 h1；正文複用日誌渲染
+
+### 3.8 友鏈 `/friends/`
+- 導航欄「友鏈」入口；頁面沿用文章頁 `.journal-shell` / `.journal-layout` / `.journal-article-column`（內容欄寬 42em）與 `.journal-head`；資料由 `data/friends.toml`（`[[items]]`，`name / url / avatar / description`）提供；頭像存於 OSS `images/friends/`，`avatar` 只寫相對路徑 `/images/friends/<stem>.png`、另存 PNG 內容哈希 `hash`，模板經 `utils/picture.html` 按 `imageCDN` 拼接 AVIF/WebP srcset 並以 `?v=` 失效快取；本機來源頭像放 `tools/friends/avatars/`（已 gitignore），由 `tools/friends/upload-avatars.py` 轉為保留透明底的 PNG 並上傳／回寫 avatar 與 hash
+- 友鏈卡片 `.friends-list`：寬屏 2 欄、≤768px 單欄；每列方形頭像（`object-fit: cover`，經 `utils/picture.html` 按 `imageSizes.friendAvatar`（64/128/192）輸出 AVIF/WebP srcset，`sizes="4em"`）+ 襯線站名 + 霞鶩文楷描述（省略號截斷）+ 底部虛線，hover/focus 站名與虛線轉朱砂；外鏈新視窗打開（`noopener noreferrer`）；正文申請方式複用 `.journal-content`，樣式 `pages/_friends.scss`
 
 ### 4. 足迹 `/footprint/` 及地区页 `/footprint/{slug}/`
 - **足迹世界地图**：自绘 SVG 等距圆柱投影（零外部库/瓦片），视图 = 照片点迹 ∪ **有照片省份的完整包围盒**（省份完整可见；海外国家不并入包围盒）；**省份/国家为独立填充区块**（高精度省/国填充 + 描边；高精度区块用单层深色实色，边缘即高精度轮廓；低精度陆地填充与描边在省/国区域内由 mask 挖掉、区域外保留低精度海岸线，两套线在边界处直接衔接，无缺口；海外国家主岛（跨度 >2° 且落在国界 bbox 内）的低精度填充与描边整条隐藏，由高精度国界提供轮廓；实心小岛保留填充和描边，长条/退化 sliver 整条不绘制（保留小岛轮廓、消除东海的细直线闭合轮廓）；悬停/聚焦提亮、点击跳转地点详情页；无照片地区 pointer-events none）；全部照片坐标形成**点迹**（光环为 `--color-accent` 径向渐变辉光 + 核心两层、纯展示）；鼠标/触控笔悬停与键盘聚焦显示弹层（地名/张数/年份跨度），**触屏不显示弹层、点按直接跳转地点详情页**（footprint-tooltip.js 按 pointerType 判定）；区块须声明 `cursor: pointer`（iOS 只向可交互或 cursor:pointer 元素派发 click）；陆地/省界/国家几何静态数据 + 同源 fetch 记忆化（失败降级为网格+点迹）；IntersectionObserver 懒加载（rootMargin 600px）；`prefers-reduced-motion` 完整降级；纸面直角边框框架（内容裁剪到 viewBox，区块宽度与导航栏一致）
@@ -238,6 +242,7 @@ url = "https://example.com/source"
 | `journal-anchor.js` | 日誌/關於本站正文小標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
 | `birding-rule-help.js` | 觀鳥記錄頁「統計原則」浮窗：全局委托點擊問號開合、點擊空白或按 Esc 收合；開合 opacity 淡入淡出（與燈箱圖表說明同款，減弱動態直切） |
 | `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、避開固定頂部導航欄——上方空間不足時翻到連結下方、滾動/縮放收起，觸屏跳過） |
+| `code-copy.js` | 正文程式碼複製按鈕：每次頁面初始化為 `.journal-content pre` 包裹 `.code-block` 並注入右上角按鈕（文案讀 `#js-entry-urls` 的 i18n data 屬性），複製時剔除 Chroma `.ln` 行號、成功顯示「已複製」1.6 秒 |
 | `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
 | `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS（等宽字体样式表已全站装载，无需换页补注入） |

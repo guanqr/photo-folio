@@ -113,7 +113,7 @@
         {{ $entryUrls = merge $entryUrls (dict $entry.name $r.RelPermalink) }}
     {{ end }}
     {{ $lightboxCss := partialCached "lightbox-style.html" . "lightbox-style" }}
-    <script type="application/json" id="js-entry-urls" data-lightbox-shell="{{ "/lightbox-shell/" | relURL }}" data-lightbox-css="{{ $lightboxCss }}">{{ $entryUrls | jsonify | safeJS }}</script>
+    <script type="application/json" id="js-entry-urls" data-lightbox-shell="{{ "/lightbox-shell/" | relURL }}" data-lightbox-css="{{ $lightboxCss }}" data-copy-label="{{ i18n "copy_code" }}" data-copied-label="{{ i18n "code_copied" }}">{{ $entryUrls | jsonify | safeJS }}</script>
 
     {{/* defer 确保在 DOM 解析完成后执行，不会阻塞渲染 */}}
     <script src="{{ $js.RelPermalink }}" {{ with $js.Data.Integrity }}integrity="{{ . }}"{{ end }} defer></script>

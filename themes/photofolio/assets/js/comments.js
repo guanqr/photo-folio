@@ -1,6 +1,6 @@
 /**
  * Waline 懸浮評論面板（2026-12-17）：
- * 只在具體分類頁 / 具體系列頁 / 日誌文章頁渲染 .comments-root（partial
+ * 只在具體分類頁 / 具體系列頁 / 日誌文章頁 / 友鏈頁等渲染 .comments-root（partial
  * components/comments.html）；點擊懸浮按鈕打開右側抽屜，首次打開才動態注入
  * Waline CSS 並 import @waline/client@3 初始化（惰性加載，無評論頁零請求；
  * 先等 CSS load 再初始化內容，避免未套樣式的首幀散亂）。

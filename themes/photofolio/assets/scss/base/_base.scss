@@ -73,7 +73,7 @@ body {
     padding: var(--space-sm) var(--space-xl);
     background: var(--color-accent);
     color: var(--color-bg-card);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     transition: top var(--transition-micro);
 
     &:focus {

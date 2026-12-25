@@ -1,0 +1,106 @@
+@use "../base/base" as *;
+
+/* ===== 友鏈頁（/friends/：文章頁寬度內的雙欄友鏈卡片 + 申請說明） ===== */
+.friends-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    margin-bottom: var(--space-4xl);
+}
+
+.friend-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: var(--space-base) 0;
+    border-bottom: 0.0625em dashed var(--color-border);
+    color: var(--color-text);
+    transition: color var(--transition-standard), border-color var(--transition-standard);
+
+    picture { display: contents; }
+
+    &:hover,
+    &:focus-visible {
+        border-bottom-color: var(--color-accent);
+
+        .friend-name {
+            color: var(--color-accent);
+        }
+    }
+}
+
+.friend-avatar {
+    flex: none;
+    width: var(--avatar-sm);
+    height: var(--avatar-sm);
+    object-fit: cover;
+    display: block;
+    background: var(--color-bg-secondary);
+    border: 0.0625em solid var(--color-border);
+    transition: border-color var(--transition-standard);
+}
+
+.friend-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+}
+
+.friend-name {
+    font-family: var(--font-heading);
+    font-size: var(--size-base);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-4);
+    line-height: var(--leading-heading);
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--transition-standard);
+}
+
+.friend-desc {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 友鏈申請說明內的表格沿用畫冊細線表格 */
+.friends-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-xl) 0;
+    font-size: var(--size-sm);
+}
+
+.friends-content th,
+.friends-content td {
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 0.0625em solid var(--color-border);
+    text-align: center;
+}
+
+.friends-content th {
+    font-family: var(--font-meta);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-text-muted);
+}
+
+.friends-content td {
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+    .friends-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
