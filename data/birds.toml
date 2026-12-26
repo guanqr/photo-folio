@@ -408,3 +408,138 @@ url = "https://datazone.birdlife.org/species/factsheet/oriental-magpie-robin-cop
 [[bird.source]]
 label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/Oriental_magpie-robin"
+
+[[bird]]
+id = "little-egret"
+name = "小白鷺"
+latin = "Egretta garzetta"
+order = "鵜形目"
+order_latin = "Pelecaniformes"
+family = "鷺科"
+family_latin = "Ardeidae"
+genus = "白鷺屬"
+genus_latin = "Egretta"
+distribution = "廣布於歐洲南部、非洲、亞洲南部與東部、澳洲等地；在中國南方多為留鳥，北方部分族群冬季南遷。"
+habitat = "棲於河流、湖泊、池塘、水田、沼澤、河口與海岸等淺水濕地，也常見於公園水域與城市河道。"
+habits = "以魚類、蝦蟹、兩棲類與水生昆蟲為食，常在水邊緩步覓食或以腳攪動淺水驅趕獵物；繁殖期枕部有兩根細長飾羽，胸背有長蓑羽。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/little-egret-egretta-garzetta"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Little_egret"
+
+[[bird]]
+id = "long-tailed-shrike"
+name = "棕背伯勞"
+latin = "Lanius schach"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "伯勞科"
+family_latin = "Laniidae"
+genus = "伯勞屬"
+genus_latin = "Lanius"
+distribution = "分布於中亞、南亞、東南亞至東亞；在中國南方多為留鳥，常見於開闊田野、鄉村與城市綠地。"
+habitat = "棲於開闊灌叢、次生林緣、農田、荒草地、公園與電線桿等突出處。"
+habits = "肉食性，以昆蟲、蜥蜴、小型鳥類與鼠類為食，常停棲高處俯視，捕獲獵物後可能串掛於樹刺上；領域性強，鳴聲多變。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/long-tailed-shrike-lanius-schach"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Long-tailed_shrike"
+
+[[bird]]
+id = "plain-prinia"
+name = "純色山鷦鶯"
+latin = "Prinia inornata"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "扇尾鶯科"
+family_latin = "Cisticolidae"
+genus = "鷦鶯屬"
+genus_latin = "Prinia"
+distribution = "分布於南亞與東南亞北部，包括中國南方（含浙江）、臺灣地區等；多為留鳥。"
+habitat = "棲於低海拔草叢、蘆葦濕地、農田、茶園與灌叢邊緣。"
+habits = "性活潑，常在草莖頂端停棲鳴唱，以昆蟲與小型無脊椎動物為食；巢呈縫合狀，藏於草叢中。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/plain-prinia-prinia-inornata"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Plain_prinia"
+
+[[bird]]
+id = "white-breasted-waterhen"
+name = "白胸苦惡鳥"
+latin = "Amaurornis phoenicurus"
+order = "鶴形目"
+order_latin = "Gruiformes"
+family = "秧雞科"
+family_latin = "Rallidae"
+genus = "苦惡鳥屬"
+genus_latin = "Amaurornis"
+distribution = "分布於南亞、東南亞至中國南方與臺灣地區；多為留鳥，常見於低地濕地與鄉村周邊。"
+habitat = "棲於沼澤、水田、池塘、河岸灌叢與草叢，常在水生植物間活動。"
+habits = "雜食性，取食水生昆蟲、軟體動物、小型魚類與植物種子；性隱蔽但晨昏鳴聲響亮，繁殖期領域性強。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/white-breasted-waterhen-amaurornis-phoenicurus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/White-breasted_waterhen"
+
+[[bird]]
+id = "pallass-leaf-warbler"
+name = "黃腰柳鶯"
+latin = "Phylloscopus proregulus"
+order = "雀形目"
+order_latin = "Passeriformes"
+family = "柳鶯科"
+family_latin = "Phylloscopidae"
+genus = "柳鶯屬"
+genus_latin = "Phylloscopus"
+distribution = "繁殖於西伯利亞南部、蒙古北部、中國東北與朝鮮半島北部；冬季南遷至中國南方、東南亞北部與南亞東北部。"
+habitat = "繁殖季棲於針葉林與針闊混交林；遷徙與越冬期常見於林緣、公園與開闊林地的樹冠層。"
+habits = "性活潑好動，常在樹冠層不停跳躍覓食，以小型昆蟲與蜘蛛為食；冬季常與其他柳鶯混群。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/pallass-leaf-warbler-phylloscopus-proregulus"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Pallas%27s_leaf_warbler"

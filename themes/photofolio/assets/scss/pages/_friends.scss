@@ -11,14 +11,19 @@
 .friend-card {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: var(--space-base);
     min-width: 0;
     padding: var(--space-base) 0;
     border-bottom: 0.0625em dashed var(--color-border);
     color: var(--color-text);
     transition: color var(--transition-standard), border-color var(--transition-standard);
 
-    picture { display: contents; }
+    /* picture 保持盒模型：display:contents 會令內部兩個 <source> 成為 flex 子項，
+       flex gap 在頭像左側多出兩段間距（2026-12-26） */
+    picture {
+        flex: none;
+        display: block;
+    }
 
     &:hover,
     &:focus-visible {
