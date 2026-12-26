@@ -37,136 +37,21 @@
     padding-bottom: var(--space-footer-gap);
 }
 
-/* ===== 首頁「日誌」區塊（2026-12-19）=====
-   左欄指定文章概覽（標題左 + 日期右、摘要、閱讀全文），右欄最新五篇
-   （自動排除左欄該篇避免重複；條目直接復用 /journal/ 歸檔列表樣式與順序——
-   標題在左、YYYY.MM.DD 日期在右）；列表設 5 行最小高度，不足五篇仍保留五篇空間；
-   左右各佔一半寬度；區塊內所有文字字號較原值降一級 modular（÷1.2），
-   最大標題 size-base × φ 仍低於區塊標題「日誌」的 size-lg × φ */
-.home-journal-layout {
-    --home-journal-row-pad-top: var(--space-base);
-    --home-journal-row-pad-bottom: calc(var(--space-base) - var(--space-2xs) / 2); /* 14px：抵消中文字形基线下沉，上下视觉等距 */
-    --home-journal-row-h: calc(var(--home-journal-row-pad-top) + var(--home-journal-row-pad-bottom) + 0.0625em + var(--size-base) * var(--leading-heading));
-    display: grid;
-    grid-template-columns: 5fr 5fr;
-    column-gap: calc(var(--space-2xl) * var(--ratio-golden) * var(--ratio-golden) * var(--ratio-modular));
-    row-gap: calc(var(--space-2xl) * var(--ratio-golden));
-    align-items: stretch;
-}
-
-.home-journal-feature {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-}
-
-.home-journal-feature-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-base);
-    width: 100%;
-}
-
-.home-journal-feature-title {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: calc(var(--size-base) * var(--ratio-golden));
-    font-weight: var(--weight-regular);
-    letter-spacing: var(--tracking-4);
-    line-height: var(--leading-heading);
-    color: var(--color-text);
-
-    a {
-        color: inherit;
-        transition: color var(--transition-standard);
-
-        &:hover {
-            color: var(--color-accent);
-        }
-    }
-}
-
-.home-journal-feature-date {
-    flex: none;
-    font-family: var(--font-mono);
-    font-size: var(--size-xs);
-    letter-spacing: var(--tracking-6);
-    line-height: var(--leading-heading);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-}
-
-.home-journal-feature-summary {
-    margin: var(--space-lg) 0 0;
-    font-family: var(--font-body);
-    font-size: var(--size-sm);
-    line-height: var(--leading-reading);
-    letter-spacing: var(--tracking-base);
-    color: var(--color-text-secondary);
-    text-align: justify;
-    text-justify: inter-ideograph;
-    text-wrap: pretty;
-
-    /* 首字下沉：3em 朱砂首字，不按標題字號封頂；行盒與摘要行高同源 */
-    &::first-letter {
-        float: left;
-        font-size: 3em;
-        line-height: calc(var(--leading-reading) * var(--space-base) / 3);
-        margin-top: calc(var(--space-base) / 3);
-        margin-right: calc(var(--space-base) / 3);
-        color: var(--color-accent);
-    }
-}
-
-.home-journal-feature-more {
-    margin-top: auto;
-    padding-top: var(--space-xl);
-    line-height: var(--leading-none);
-}
-
-.home-journal-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-    min-height: calc(var(--home-journal-row-h) * 5 - var(--home-journal-row-pad-top));
-    margin: 0;
-    padding: 0;
-
-    /* 行內上下留白對稱，虛線到標題的距離一致；首行不加上留白，與左欄標題齊平 */
-    .journal-archive-item {
-        margin-top: 0;
-        padding-top: var(--home-journal-row-pad-top);
-        padding-bottom: var(--home-journal-row-pad-bottom);
-
-        &:first-child { padding-top: 0; }
-    }
-
-    /* 列表標題/日期同步降一級，與左欄內容字號一致 */
-    .journal-archive-title { font-size: var(--size-base); }
-    .journal-archive-date { font-size: var(--size-xs); }
-}
-
-@media (max-width: 768px) {
-    .home-journal-layout {
-        grid-template-columns: 1fr;
-    }
-}
-
 /* 列表頁底部留白沿用站內列表頁 */
 .journal-list-page .journal-layout {
     padding-bottom: var(--space-footer-gap);
 }
 
-/* 文章主欄：標題/日期在卡片外，正文 42em 居中；無目錄/側欄 */
-.journal-article-column {
+/* 文章主欄與列表主欄共用的 42em 居中欄寬 */
+%journal-column-width {
     min-width: 0;
     max-width: var(--journal-column);
     margin: 0 auto;
+}
+
+/* 文章主欄：標題/日期在卡片外，正文 42em 居中；無目錄/側欄 */
+.journal-article-column {
+    @extend %journal-column-width;
 }
 
 /* 文章底部：上一篇/下一篇（与 /journal/ 列表同序：上=较新、下=较旧） */
@@ -214,9 +99,7 @@
 
 /* 列表主欄：頁頭與卡片/時間線直接落在頁面背景，不再外包一層卡片 */
 .journal-list-main {
-    min-width: 0;
-    max-width: var(--journal-column);
-    margin: 0 auto;
+    @extend %journal-column-width;
 }
 
 /* 日誌頁頭（詳情頁 / 列表類頁面）：居中；標題下留白即底部內邊距（不再疊加 margin，避免無橫線後空白過大） */

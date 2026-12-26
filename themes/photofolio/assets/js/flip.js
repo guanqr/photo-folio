@@ -5,7 +5,7 @@
 // 时长单源：瀑布流跨档收尾定时器与新卡片淡入共用；缓动供各换列 FLIP 复用
 //（0.35s + 标准缓出）
 export const FLIP_DURATION = 350;
-export const FLIP_EASE = 'var(--ease-in-out)';
+const FLIP_EASE = 'var(--ease-in-out)';
 export const FLIP_TRANSITION = `transform ${FLIP_DURATION / 1000}s ${FLIP_EASE}`;
 
 /* 换列 FLIP 共用工具：清内联属性、记录矩形、收尾定时器槽位（列数判定各组件保留） */

@@ -12,8 +12,7 @@
  *   居中规则无需改动
  * - 关闭灯箱静默复位为收起（同图像分析），开合时刷新窄屏抽屉高度/箭头
  */
-import { anchorWhile, prefersReducedMotion } from './utils.js';
-import { createPanelCenterCompensation } from './lightbox-panel-compensation.js';
+import { createLightboxCollapsible } from './lightbox-collapsible.js';
 
 export function initLightboxBird({
     block, trigger, body, nameEl, sourceList, drawer, fallbackFocus,
@@ -51,125 +50,11 @@ export function initLightboxBird({
     })();
     const collapseBtn = document.getElementById('lightbox-bird-collapse');
     const slotEl = document.getElementById('lightbox-bird-slot');
-    // 图鉴块存在性交给 slot 内层 grid 过渡（见 _lightbox-bird.scss）：
-    // 块本身不再用 hidden 切换，否则 display:none 无法做高度过渡
-    block.hidden = false;
-    block.inert = true;
-    block.setAttribute('aria-hidden', 'true');
-    const scrollContainer = panelDetails || body.closest('.lightbox-panel-scroll');
-    const panelEl = panel || (scrollContainer && scrollContainer.closest('.lightbox-panel'));
-    // 收起居中补偿与图像分析共用（见 lightbox-panel-compensation.js）；图鉴 body/slot
-    // 收起用 --transition-reveal-quick（0.4s），下滑同长、收尾定时器同步对齐
-    //（2026-11-10 审查 #29）
-    const centerComp = createPanelCenterCompensation({
-        panel: panelEl, panelDetails: scrollContainer, caption, chipsEl, drawer,
-        slideTransition: 'var(--transition-reveal-quick)'
+    const collapsible = createLightboxCollapsible({
+        block, trigger, body, slotEl, collapseBtn, fallbackFocus,
+        panel, panelDetails, caption, chipsEl, drawer
     });
-    let open = false;
     let renderedId = null; // 已构建資料來源链接的鸟种 id（同一鸟种不重建）
-    let closedSlotHeight = 0; // 收起补偿用：图鉴收起时 slot 的完整占位（含外边距）
-    let anchorCancel = null;
-    let fitFreezeTimer = null;
-
-    const clearFitFreeze = () => {
-        if (fitFreezeTimer !== null) {
-            clearTimeout(fitFreezeTimer);
-            fitFreezeTimer = null;
-        }
-    };
-
-    // 切图/重置前作废图鉴收起：清定时器与补偿 transform；冻结/输入挂起/
-    // 顶对齐由 panel-comp 的引用计数释放，不在此直接清零（2026-11-10 #20）
-    const cancelCenterComp = () => {
-        clearFitFreeze();
-        centerComp.cancel();
-    };
-
-    // 收起补偿需要精确的最终 slot 占位：缓存值可能因字体加载/布局模式与实际
-    // 收起时不同，预测偏大时下滑会过头、再由末尾残余补偿向上修正（观感回弹）。
-    // 在点击收起的同一任务内临时切到关闭态测量：禁过渡、恢复 scrollTop，
-    // 测量过程不绘制，用户看不到中间态
-    const measureClosedSlotHeight = () => {
-        if (!slotEl) return closedSlotHeight;
-        if (!block.classList.contains('is-open')) return slotEl.offsetHeight;
-        const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
-        const targets = [block, body, trigger];
-        const prevTransitions = targets.map((el) => el.style.transition);
-        targets.forEach((el) => { el.style.transition = 'none'; });
-        block.classList.remove('is-open');
-        void block.offsetHeight; // 强制布局：关闭态
-        const height = slotEl.offsetHeight;
-        block.classList.add('is-open');
-        if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
-        void block.offsetHeight; // 恢复开启态
-        targets.forEach((el, i) => { el.style.transition = prevTransitions[i]; });
-        return height || closedSlotHeight;
-    };
-
-    const syncOpen = () => {
-        block.classList.toggle('is-open', open);
-        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        body.setAttribute('aria-hidden', open ? 'false' : 'true');
-        body.inert = !open;
-    };
-
-    // 有/无鸟种只切换 slot 的 is-present（内层 0fr↔1fr + opacity 过渡）；
-    // 隐藏态用 inert/aria-hidden，保留布局以便高度过渡
-    const setPresent = (present) => {
-        if (slotEl) slotEl.classList.toggle('is-present', present);
-        block.inert = !present;
-        block.setAttribute('aria-hidden', present ? 'false' : 'true');
-    };
-
-    const cancelAnchor = () => {
-        if (anchorCancel) {
-            anchorCancel();
-            anchorCancel = null;
-        }
-    };
-
-    const setOpen = (next) => {
-        if (open === next) return;
-        // 窄屏：开合期间把当前按钮（展开=触发行、收起=底部收起按钮）锚定在
-        // 屏幕位置；滚到上/下尽头时 anchorWhile 自动停止，让内容整体移动
-        if (scrollContainer && drawer && !drawer.fitApplicable()) {
-            cancelAnchor();
-            anchorCancel = anchorWhile(next ? trigger : body, scrollContainer, next ? 650 : 450, next ? 'top' : 'bottom');
-        }
-        // 桌面：展开按实际高度逐帧重判 is-fit（内容超高时及时切为可滚动，
-        // 避免冻结居中把标题裁出视口）；收起冻结 is-fit 并做居中下滑，
-        // 过渡结束翻转 is-fit、残余补偿——与图像分析共用 helper
-        if (drawer && drawer.fitApplicable() && panelEl && scrollContainer) {
-            clearFitFreeze();
-            if (next) {
-                centerComp.cancel(); // 释放本侧收起冻结（引用计数）
-                drawer.cancelScroll();
-            } else {
-                // 顶对齐 + 冻结/输入挂起由 centerComp.begin 的引用计数接管
-                //（多个收起并行时只有最后一个结束才释放，2026-11-10 #20）
-                if (scrollContainer) scrollContainer.classList.add('no-margin-center');
-                const currentSlotH = slotEl ? slotEl.offsetHeight : 0;
-                const finalDetailsH = scrollContainer
-                    ? scrollContainer.scrollHeight - currentSlotH + measureClosedSlotHeight()
-                    : 0;
-                if (!prefersReducedMotion()) centerComp.begin(finalDetailsH);
-                // 0.4s 收起过渡 + 50ms 余量（与 slideTransition 同长，不再等 650ms
-                // 造成「先滑到位再停一拍」的两段式，2026-11-10 审查 #29）
-                fitFreezeTimer = setTimeout(() => {
-                    fitFreezeTimer = null;
-                    centerComp.finish();
-                }, prefersReducedMotion() ? 0 : 450);
-            }
-        }
-        open = next;
-        // 收起时显式移出子树焦点：inert 生效前焦点可能仍在資料來源链接上
-        if (!open && body.contains(document.activeElement)) document.activeElement.blur();
-        syncOpen();
-        if (drawer) {
-            drawer.remeasure(); // 窄屏：内容高度变化后重测抽屉高度
-            drawer.refresh(); // 箭头方向补判（高度过渡本身无滚动事件）
-        }
-    };
 
     const rankValues = (bird) => ({
         order: { NAME: bird.order || '', LATIN: bird.order_latin || '' },
@@ -213,22 +98,17 @@ export function initLightboxBird({
 
         // 开关显示条件：带 species 或属于观鸟系列（缺 species 也显示）
         if (!photo || (!photo.species && !photo.birdGuide)) {
-            setPresent(false);
-            cancelAnchor();
-            // 聚焦节点随块隐藏时焦点会落回 body：交给常显的关闭按钮承接
-            if (focusInBlock && fallbackFocus) fallbackFocus.focus({ preventScroll: true });
+            collapsible.hide(focusInBlock);
             return;
         }
 
-        setPresent(true);
-        // 收起补偿的最终组高需要图鉴收起时的 slot 占位（含触发行外边距）；
-        // 块可见且收起时缓存（首张鸟照渲染即处于收起态）
-        if (!open && slotEl) closedSlotHeight = slotEl.offsetHeight;
+        collapsible.setPresent(true);
+        collapsible.rememberClosedSlotHeight();
         // 缺 species / 无对应鸟种数据：展开显示与分析失败同款空状态卡
         if (!bird) {
             if (contentEl) contentEl.hidden = true;
             if (missingEl) missingEl.hidden = false;
-            syncOpen();
+            collapsible.syncOpen();
             // 来源链接随内容区隐藏；展开态的收起按钮仍可见，承接焦点
             if (focusInSources) {
                 const target = collapseBtn || fallbackFocus || trigger;
@@ -285,7 +165,7 @@ export function initLightboxBird({
         }
 
         // 开合状态跨切图保持；块刚被显示时同步一次 aria/inert
-        syncOpen();
+        collapsible.syncOpen();
 
         if (rebuildSources && focusInSources) {
             const links = sourceList ? sourceList.querySelectorAll('a') : [];
@@ -297,20 +177,10 @@ export function initLightboxBird({
         }
     }
 
-    trigger.addEventListener('click', () => setOpen(!open));
-    if (collapseBtn) collapseBtn.addEventListener('click', () => setOpen(false));
-
     return {
         render,
-        cancelAnchor,
-        cancelCenterComp,
-        // 关闭灯箱静默复位（下次打开默认收起，与图像分析一致）
-        reset() {
-            open = false;
-            setPresent(false);
-            cancelAnchor();
-            cancelCenterComp();
-            syncOpen();
-        }
+        cancelAnchor: collapsible.cancelAnchor,
+        cancelCenterComp: collapsible.cancelCenterComp,
+        reset: collapsible.reset
     };
 }

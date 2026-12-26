@@ -45,7 +45,7 @@
 
 ## SCSS 规范
 
-- **样式入口拆分**：`scss/main.scss`（全站）与 `scss/lightbox.scss`（灯箱专用，首次启动灯箱才加载）两个入口；不产出 CSS 的占位符/mixin 放 `base/_primitives.scss`（`_base.scss` 通过 `@forward` 转发），两入口共用同一份定义、不得复制
+- **样式入口拆分**：`scss/main.scss`（全站）与 `scss/lightbox.scss`（灯箱专用，首次启动灯箱才加载）两个入口；不产出 CSS 的占位符/mixin 放 `base/_primitives.scss`（`_base.scss` 通过 `@forward` 转发），两入口共用同一份定义、不得复制；共享 mixin 包含灯箱详情区触发行/收起按钮/正文、可折叠区块 slot/expand（`lightbox-section-slot` / `lightbox-section-expand`）与 meta 小字（`meta-text-sm`）；灯箱双图标切换 `lightbox-icon-swap` 定义在 `_lightbox-core.scss`；主题切换样式独立为 `components/_theme-toggle.scss`，首頁日誌区块为 `pages/_home-journal.scss`，灯箱自定义滚动条为 `components/_lightbox-scrollbar.scss`
 - 长度以 `em` 为单位（基于 16px）
 - **间距唯一标尺**：`--space-2xs … --space-5xl`（见 `_tokens-space.scss`）是 margin/padding/gap 的唯一来源；`2xs/xs/sm` 保持 4px 基准，`space-base: 1em` 为锚，base 以上按 `--ratio-modular: 1.2` 逐级递推（lg 19.2px / xl 23.04px / 2xl 27.65px / 3xl 33.18px / 4xl 39.81px / 5xl 47.78px，16px 根字号）；新增间距先登记 token，禁止 1.6em/1.7em 这类字号换算沉淀值；页头底部留白统一 `--space-4xl`（约 39.8px），页头顶部留白 φ × `--space-4xl`（约 64.4px，顶部与底部约 φ:1）；正文内容底部为 `--space-footer-gap` = φ × `--space-4xl`（约 64.4px），与页脚 `margin-top` `--space-4xl`（约 39.8px）保持 φ:1，合计页尾留白约 104.2px。灯箱顶栏高度独立为 `--lightbox-topbar-height: 4em`，图片区/面板顶部留白引用它，不随间距标尺变化
 - **字号唯一标尺**：`--ratio-modular: 1.2`（`_tokens-type.scss` / `_tokens-space.scss`）为唯一几何步进比，以 **base = 1em 为锚**——2xs 1/1.2³（≈0.579，目錄卡片輔助文字流體下限）/ xs 1/1.2²（≈0.694）/ sm 1/1.2（≈0.833）/ base 1 / lg 1.2 / xl 1.44 / 2xl 1.728（日志 h2 与「其他分類/系列」）/ 3xl 2.0736 / 4xl 2.48832；日誌 H1–H4 映射 4xl / 2xl / xl / lg，footer 与 sm 同值；**倍率固定写在 `:root`，不开放站点配置**——hugo.toml 只暴露 `baseFontSize`，各档位随根字号等比缩放；模板/样式不再写字面量字号，展示级 3em/6em（轮播大屏标题、空状态图标、404 大字）为唯一例外

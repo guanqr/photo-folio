@@ -77,7 +77,7 @@ function loadModule() {
     return loadEntry('lightbox');
 }
 
-export function bootLightbox() {
+function bootLightbox() {
     if (bootPromise) return bootPromise;
     bootPromise = (async () => {
         // 样式、骨架、入口并行拉取；三者都就位后才初始化（样式先于显示，

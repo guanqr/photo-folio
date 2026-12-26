@@ -1,5 +1,5 @@
 // 由 tools/map-data/generate-maps.py 从 map_names.py 生成，请勿手改。
-// 单一源头：省/国名映射在 tools/map-data/map_names.py。
+// 单一源头：省名映射在 tools/map-data/map_names.py。
 export const PROVINCE_NAMES = {
     "廣東": "广东省",
     "浙江": "浙江省",
@@ -35,8 +35,4 @@ export const PROVINCE_NAMES = {
     "台灣": "台湾省",
     "香港": "香港特别行政区",
     "澳門": "澳门特别行政区",
-};
-
-export const COUNTRY_NAMES = {
-    "日本": "Japan",
 };

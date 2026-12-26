@@ -135,6 +135,27 @@
     }
 }
 
+/* 灯箱可折叠区块（觀鳥圖鑑 / 日誌引用共用）：slot 展开 0fr↔1fr + opacity */
+@mixin lightbox-section-slot {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
+}
+
+@mixin lightbox-section-expand {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+/* 次要 meta 小字（霞鶩文楷、sm、字距 4、muted；觀鳥地点省份 / 系列入口描述共用） */
+@mixin meta-text-sm {
+    font-family: var(--font-meta);
+    font-size: var(--size-sm);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-text-muted);
+}
+
 /* 详情区正文：觀鳥圖鑑正文 */
 @mixin lightbox-detail-text {
     margin: 0;

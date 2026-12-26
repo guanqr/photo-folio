@@ -221,49 +221,6 @@
     }
 }
 
-/* 窄屏详情自定义滚动条：抽屉滚动由手势/程序化 scrollTop 模型接管、原生滚动条
-   被隐藏（见 lightbox-drawer.js），这里用覆盖层常显位置指示；不拦截手势 */
-@media (max-width: 1000px) {
-    .lightbox-panel-scrollbar {
-        position: absolute;
-        right: var(--space-base);
-        /* 视觉与桌面原生细滚动条一致：透明轨道、灯箱细线色滑块、悬停 muted */
-        width: 0.375em; /* style-lint-ignore：自定义滚动条宽度 */
-        z-index: 2;
-        /* 可点击/拖动的自定义滚动条：单独处理指针事件，不触发抽屉拖拽 */
-        pointer-events: auto;
-        touch-action: none;
-        cursor: pointer;
-
-        &[hidden] {
-            display: none;
-        }
-    }
-
-    .lightbox-panel-scrollbar-thumb {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        background: var(--color-lightbox-line);
-        cursor: grab;
-
-        &:hover {
-            background: var(--color-text-muted);
-        }
-
-        &:active {
-            cursor: grabbing;
-        }
-    }
-}
-
-@media (min-width: 1001px) {
-    .lightbox-panel-scrollbar {
-        display: none;
-    }
-}
-
 /* 底部箭头：窄屏显示——点击只全开抽屉（不做滚动定位，能展开到哪里算哪里）；
    箭头仅在内容到达绝对底部时翻转（翻转后点击回到顶部收起），桌面端隐藏 */
 .lightbox-panel-toggle {

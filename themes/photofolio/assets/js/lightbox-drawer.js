@@ -14,6 +14,8 @@
  */
 import { prefersReducedMotion } from './utils.js';
 import { BP_LIGHTBOX_NARROW } from './breakpoints.js';
+import { createScrollAnimator } from './lightbox-drawer-scroll.js';
+import { createLightboxScrollbar } from './lightbox-drawer-scrollbar.js';
 
 export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle, metaEl, dirVerdict, reservedBottom }) {
     const narrowMedia = window.matchMedia(`(max-width: ${BP_LIGHTBOX_NARROW}px)`);
@@ -36,6 +38,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
     const scrollbarEl = panel.querySelector('.lightbox-panel-scrollbar');
     const scrollbarThumb = scrollbarEl ? scrollbarEl.querySelector('.lightbox-panel-scrollbar-thumb') : null;
 
+    const scrollAnimator = createScrollAnimator(panelDetails);
     let level = 0;       // 展开程度 0..1
     let headHeight = 0;  // 面板头部高度（每次打开重测：面板总长恒为 50vh，不随标题行数漂移）
     let minHeight = 0;   // 收起态详情区高度 = 地点/日期简行高度
@@ -116,90 +119,17 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         && panel.classList.contains('is-open')
         && level >= 0.999;
 
-    function updateScrollbar() {
-        if (!scrollbarEl || !scrollbarThumb) return;
-        if (!scrollbarAvailable()) {
-            scrollbarEl.hidden = true;
-            return;
-        }
-        const viewH = panelDetails.clientHeight;
-        const contentH = panelDetails.scrollHeight;
-        const overflow = contentH - viewH;
-        if (viewH <= 0 || overflow <= 1) {
-            scrollbarEl.hidden = true;
-            return;
-        }
-        const panelRect = panel.getBoundingClientRect();
-        const detailsRect = panelDetails.getBoundingClientRect();
-        const trackTop = Math.max(0, detailsRect.top - panelRect.top);
-        const thumbH = Math.min(viewH, Math.max((viewH * viewH) / contentH, 20));
-        const maxThumbTop = viewH - thumbH;
-        const thumbTop = (panelDetails.scrollTop / overflow) * maxThumbTop;
-        scrollbarEl.hidden = false;
-        scrollbarEl.style.top = `${trackTop}px`;
-        scrollbarEl.style.height = `${viewH}px`;
-        scrollbarThumb.style.height = `${thumbH}px`;
-        scrollbarThumb.style.transform = `translateY(${thumbTop}px)`;
-    }
-
-    // 自定义滚动条交互：点击轨道跳到对应位置，按住滑块拖动滚动；
-    // 独立处理指针事件（stopPropagation），不触发抽屉拖拽/页面选择
-    let scrollbarDrag = null;
-
-    function scrollToScrollbarPointer(clientY) {
-        if (!scrollbarDrag || !scrollbarEl || !scrollbarThumb) return;
-        const rect = scrollbarEl.getBoundingClientRect();
-        const thumbH = scrollbarThumb.getBoundingClientRect().height;
-        const maxThumbTop = rect.height - thumbH;
-        const maxScroll = panelDetails.scrollHeight - panelDetails.clientHeight;
-        if (maxThumbTop <= 0 || maxScroll <= 0) return;
-        const thumbTop = Math.min(
-            Math.max(clientY - rect.top - scrollbarDrag.grabOffset, 0),
-            maxThumbTop
-        );
-        panelDetails.scrollTop = (thumbTop / maxThumbTop) * maxScroll;
-        updateArrowState();
-    }
-
-    if (scrollbarEl && scrollbarThumb) {
-        scrollbarEl.addEventListener('pointerdown', (e) => {
-            if (!scrollbarAvailable()) return;
-            if (inputHold) return; // 分析收起编排期间挂起输入
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            // stopPropagation 会跳过 lightbox 级 pointerdown；自行取消在途平滑滚底
-            cancelScrollAnim();
-            e.preventDefault();
-            e.stopPropagation();
-            const thumbRect = scrollbarThumb.getBoundingClientRect();
-            const onThumb = e.target === scrollbarThumb;
-            scrollbarDrag = {
-                pointerId: e.pointerId,
-                grabOffset: onThumb ? e.clientY - thumbRect.top : thumbRect.height / 2
-            };
-            if (!onThumb) scrollToScrollbarPointer(e.clientY); // 轨道点击：滑块中心跳到点击处
-            try { scrollbarEl.setPointerCapture(e.pointerId); } catch (err) { /* 指针已释放/合成事件 */ }
-        });
-        scrollbarEl.addEventListener('pointermove', (e) => {
-            if (!scrollbarDrag || e.pointerId !== scrollbarDrag.pointerId) return;
-            e.preventDefault();
-            e.stopPropagation();
-            scrollToScrollbarPointer(e.clientY);
-        });
-        const endScrollbarDrag = (e) => {
-            if (!scrollbarDrag || (e && e.pointerId !== scrollbarDrag.pointerId)) return;
-            scrollbarDrag = null;
-            if (scrollbarEl.hasPointerCapture(e.pointerId)) {
-                scrollbarEl.releasePointerCapture(e.pointerId);
-            }
-            updateArrowState();
-        };
-        scrollbarEl.addEventListener('pointerup', endScrollbarDrag);
-        scrollbarEl.addEventListener('pointercancel', endScrollbarDrag);
-    }
-
+    // 自定义滚动条交互：点击轨道跳到对应位置，按住滑块拖动滚动（见 lightbox-drawer-scrollbar.js）
+    const scrollbar = createLightboxScrollbar({
+        panel, panelDetails, scrollbarEl, scrollbarThumb,
+        isAvailable: scrollbarAvailable,
+        isInputHeld: () => inputHold,
+        onBeforeDrag: scrollAnimator.cancel,
+        onUpdateArrow: () => updateArrowState()
+    });
     // 箭头状态：翻转类 + 无障碍标签（翻转后点击是「返回顶部收起」，其余按展开程度区分）
     function updateArrowState() {
-        updateScrollbar();
+        scrollbar.update();
         // 图像分析收起编排期间（inputHold）不重判：内容收缩 + 回顶会让「触底」
         // 瞬时为假，箭头会先翻下、收起完成后再翻上；保持收起前的方向，
         // finish 解除挂起时经 refresh 统一重判（2026-10-31）
@@ -213,43 +143,6 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
                     ? (panelToggle.dataset.bottomLabel || '')
                     : (panelToggle.dataset.expandLabel || '')));
         }
-    }
-
-    // 内容回滚动画：溢出恒为 hidden、无原生平滑滚动——rAF 逐帧驱动 scrollTop
-    let scrollAnim = null;
-    let scrollAnimTo = 0;
-
-    // CSS ease（cubic-bezier(0.25, 0.1, 0.25, 1)）的 y 值求解（牛顿迭代）：
-    // 与「收起过渡」同曲线，保证内容回滚与抽屉合拢两条动画锁步
-    function cssEaseY(t) {
-        const [x1, y1, x2, y2] = [0.25, 0.1, 0.25, 1];
-        let s = t;
-        for (let i = 0; i < 6; i++) {
-            const inv = 1 - s;
-            const x = 3 * inv * inv * s * x1 + 3 * inv * s * s * x2 + s * s * s;
-            const dx = 3 * inv * inv * x1 + 6 * inv * s * (x2 - x1) + 3 * s * s * (1 - x2);
-            if (Math.abs(dx) < 1e-6) break;
-            s -= (x - t) / dx;
-        }
-        const inv = 1 - s;
-        return 3 * inv * inv * s * y1 + 3 * inv * s * s * y2 + s * s * s;
-    }
-
-    function animateScrollTop(to, duration) {
-        cancelScrollAnim();
-        const from = panelDetails.scrollTop;
-        if (from === to || duration <= 0) {
-            panelDetails.scrollTop = to;
-            return;
-        }
-        scrollAnimTo = to;
-        const start = performance.now();
-        const step = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            panelDetails.scrollTop = from + (to - from) * cssEaseY(t);
-            scrollAnim = t < 1 ? requestAnimationFrame(step) : null;
-        };
-        scrollAnim = requestAnimationFrame(step);
     }
 
     // 向下箭头 = 滚到内容底部：展开与滚底同时开始，避免信息栏到上限后
@@ -272,21 +165,8 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         panelDetails.scrollTo({ top: to, behavior: 'smooth' });
     };
 
-    // 中断即完成到目标：回滚期间「展开程度 < 1 时 scrollTop 必为 0」的虚拟位置
-    // 不变量被新输入打断后必须立即复原，否则滚动模型错位
-    function cancelScrollAnim() {
-        if (scrollAnim !== null) {
-            cancelAnimationFrame(scrollAnim);
-            scrollAnim = null;
-            panelDetails.scrollTop = scrollAnimTo;
-        }
-        // 同时取消在途的原生平滑滚动：以当前 scrollTop 的 auto 滚动落位，
-        // 用户滚轮/拖动/点击接管时不被残余平滑动画继续拖动
-        panelDetails.scrollTo({ top: panelDetails.scrollTop, behavior: 'auto' });
-    }
-
     function reset(animate = false) {
-        cancelScrollAnim();
+        scrollAnimator.cancel();
         lightbox.classList.remove('is-dragging'); // 打开兜底清除拖拽残留（拖动中关闭/重开的残留）
         if (!narrowMedia.matches) {
             // 桌面：清除窄屏残留的内联样式（内联优先级高于媒体查询 CSS），恢复宽屏详情常显
@@ -364,13 +244,13 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         panelToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!narrowMedia.matches) return;
-            cancelScrollAnim();
+            scrollAnimator.cancel();
             if (atTarget()) {
                 // 已触底：收起并回到顶部（箭头由朝上翻转回朝下）
                 level = 0;
                 apply(minHeight, true);
                 // 内容回滚动画：与收起过渡同曲线同时长，锁步合拢（减弱动态直切）
-                animateScrollTop(0, prefersReducedMotion() ? 0 : 400);
+                scrollAnimator.animate(0, prefersReducedMotion() ? 0 : 400);
             } else if (level < 1) {
                 // 向下箭头：展开与滚底同时开始，避免信息栏到上限后再等一拍的停顿
                 level = 1;
@@ -439,7 +319,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         if (e.target.closest('.lightbox-strip')) return; // 底部缩略图条自行处理滚轮（横向滚动）
         // 新输入接管：中断在途回滚/滚底动画（用户中途滚轮时必须先摘除，
         // 否则动画逐帧覆盖滚动输入）
-        cancelScrollAnim();
+        scrollAnimator.cancel();
         if (!narrowMedia.matches || !lightbox.classList.contains('active')) return;
         // 容差 1px：浏览器缩放等场景 scrollTop 可能残留小数
         const atTop = panelDetails.scrollTop <= 1;
@@ -495,7 +375,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         if (isFullscreen()) return; // 全屏：不进入抽屉拖拽，触屏水平滑动切图由 swipe 模块接管
         if (isZoomed()) return; // 缩放：单指拖动由 magnify 模块平移图片
         // 任何点按（含按钮/缩略图条）接管在途的 JS 回滚与原生平滑滚底
-        cancelScrollAnim();
+        scrollAnimator.cancel();
         if (e.target.closest('button') || e.target.closest('a')) return;
         // 底部缩略图条：横向滚动/点按切换，不进入抽屉拖拽
         if (e.target.closest('.lightbox-strip')) return;
@@ -578,7 +458,7 @@ export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle,
         refresh: updateArrowState,
         // 取消在途回滚动画（分析区开合/用户滚动接管时调用：回滚仍在逐帧
         // 强制 scrollTop，会覆盖用户任何滚动输入，2026-10-18）
-        cancelScroll: cancelScrollAnim,
+        cancelScroll: scrollAnimator.cancel,
         // 设置/清除 is-fit 冻结（布尔语义：分析区收起期间 true 冻结翻转、
         // 滚动上下文保持；false 解除，翻转随内容增长自然发生——此前为
         // 「高度扣除回调」但从不被调用、属死 API，2026-10-21 审查修复 #15）

@@ -1,0 +1,111 @@
+/* ===== Theme Toggle Button ===== */
+.theme-toggle {
+    position: relative;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--transition-standard);
+    border-radius: 0; /* 原生 button 抵銷 UA 預設圓角 */
+
+    &:hover {
+        color: var(--color-accent);
+    }
+
+    svg {
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+    }
+
+    .icon-sun,
+    .icon-moon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* VT 命名组（与文末 ::view-transition 组动画互指）：主题切换时图标
+       从 root 整页快照中排除、太阳/月亮各自成组独立过渡——压制规则
+       （_base.scss）把图标瞬切到终态供新快照捕获，形态动画由组动画重放；
+       无 VT 的浏览器该属性为未知属性、无副作用（SPA 换页不经 VT） */
+    .icon-sun { view-transition-name: theme-toggle-sun; }
+    .icon-moon { view-transition-name: theme-toggle-moon; }
+
+    /* ===== 图标内部元素动画 ===== */
+    .theme-icon-core,
+    .theme-icon-ray {
+        transition: transform var(--transition-standard),
+                    opacity var(--transition-standard);
+        transform-origin: center;
+        /* 不设 transform-box：默认 view-box 使缩放绕图标中心——fill-box 会让
+           每条独立光线绕自身几何中点收缩、缩放中心分散在图标四周 */
+    }
+
+    /* 暗色模式：月亮可见，太阳隐藏 */
+    .icon-sun {
+        .theme-icon-core { opacity: 0; transform: scale(0.6); }
+        .theme-icon-ray { opacity: 0; transform: scale(0); }
+    }
+    .icon-moon {
+        .theme-icon-core { opacity: 1; transform: scale(1); }
+    }
+}
+
+/* 亮色模式：太阳可见，月亮隐藏 */
+[data-theme="light"] {
+    .theme-toggle {
+        .icon-sun {
+            .theme-icon-core { opacity: 1; transform: scale(1); }
+            .theme-icon-ray { opacity: 1; transform: scale(1); }
+        }
+        .icon-moon {
+            .theme-icon-core { opacity: 0; transform: scale(0.6); }
+        }
+    }
+}
+
+/* ===== 主题切换图标 VT 组动画 =====
+   整页交叉淡化把图标区域从 root 快照排除后，太阳/月亮按各自命名组过渡：
+   旧态组缩放淡出、新态组缩放淡入——重现原元素级过渡的形态动画（组级近似：
+   光线与核心同一缩放节奏，8 条光线各自缩至 0 的逐条节奏无法在组级区分）；
+   透明侧（旧态的隐藏图标）组动画无可见内容、天然静默；时长/曲线与全站
+   --transition-standard 同长、与 root 组 var(--transition-standard) 同步（_base.scss 互指） */
+@keyframes theme-toggle-icon-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.6); }
+}
+@keyframes theme-toggle-icon-in {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+::view-transition-old(theme-toggle-sun),
+::view-transition-old(theme-toggle-moon) {
+    animation: theme-toggle-icon-out var(--transition-standard) both;
+}
+::view-transition-new(theme-toggle-sun),
+::view-transition-new(theme-toggle-moon) {
+    animation: theme-toggle-icon-in var(--transition-standard) both;
+}
+
+/* ===== 无 VT 降级：豁免全站压制、恢复图标元素级过渡 =====
+   theme-toggle.js 降级分支挂 html.theme-switching-no-vt——全站压制
+   （_base.scss，!important）对图标放行，太阳/月亮形态动画走原过渡；
+   豁免同为 important 声明、以更高选择器特异性压过压制规则；
+   包在 no-preference 内：减弱动态用户仍由全局兜底（_base.scss）归零 */
+@media (prefers-reduced-motion: no-preference) {
+    html.theme-switching-no-vt .theme-toggle .theme-icon-core,
+    html.theme-switching-no-vt .theme-toggle .theme-icon-ray {
+        transition: transform var(--transition-standard),
+                    opacity var(--transition-standard) !important;
+    }
+}

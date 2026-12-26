@@ -15,7 +15,7 @@
 输出（提交入库）：
   themes/photofolio/static/maps/land-10m.json   —— 世界陆地（Natural Earth 10m，精细海岸线）
   themes/photofolio/static/maps/provinces.json  —— 中国省级边界线（含港澳台，剔除十段线等非省界要素）
-  themes/photofolio/assets/js/map-names.js      —— 省/国名映射（由 map_names.py 生成，渲染端 import）
+  themes/photofolio/assets/js/map-names.js      —— 省名映射（由 map_names.py 生成，渲染端 import）
 """
 import json
 import math
@@ -80,10 +80,8 @@ def write_js_names():
     """生成渲染端 map-names.js（单一源头：map_names.py）；原子替换"""
     content = (
         "// 由 tools/map-data/generate-maps.py 从 map_names.py 生成，请勿手改。\n"
-        "// 单一源头：省/国名映射在 tools/map-data/map_names.py。\n"
+        "// 单一源头：省名映射在 tools/map-data/map_names.py。\n"
         + _js_object("PROVINCE_NAMES", PROVINCE_NAMES)
-        + "\n\n"
-        + _js_object("COUNTRY_NAMES", COUNTRY_NAMES)
         + "\n"
     )
     JS_NAMES_PATH.parent.mkdir(parents=True, exist_ok=True)

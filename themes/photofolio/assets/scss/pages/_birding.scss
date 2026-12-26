@@ -369,10 +369,7 @@
 .birding-place-name { font-size: var(--size-lg); }
 
 .birding-place-province {
-    font-family: var(--font-meta);
-    font-size: var(--size-sm);
-    letter-spacing: var(--tracking-4);
-    color: var(--color-text-muted);
+    @include meta-text-sm;
 }
 
 /* —— 03 觀鳥時序：年度走勢 + 月份分佈 —— */

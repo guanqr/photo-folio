@@ -6,7 +6,7 @@
 
 - **Hugo** ≥ 0.139.0（标准版；SCSS 由外部 Dart Sass 1.107.0 独立版编译，JS 由内置 esbuild 打包）
 - **自定义主题** `themes/photofolio`
-- **数据格式** TOML（`data/photos/*.toml` 照片分片、`data/locations.toml`、`data/birds.toml`、`data/camera_models.toml`）
+- **数据格式** TOML（`data/photos/*.toml` 照片分片、`data/locations.toml`、`data/birds.toml`、`data/friends.toml`、`data/camera_models.toml`）
 - **部署** GitHub Pages + 阿里云 OSS CDN
 - **JS** ES6 模块，Hugo `js.Build`（esbuild）打包
 - **CSS** SCSS，Hugo `css.Sass` 经外部 Dart Sass 1.107.0 编译（`transpiler: dartsass`；模块用 `@use`，base 共享模块 `as *`；`unquote` 改 `string.unquote`，无弃用警告）
@@ -69,7 +69,7 @@ lng = 100.23
 - 本表预登记全部 34 个省级地区（含港澳台）；内容适配器只为照片实际使用的地点生成 `/footprint/<slug>/` 页面，预留但无照片的地区不产生空页；照片 `location` 未登记进本表时构建报错（避免地图/地点链接指向未生成页面）
 - `lat/lng` 保留备用：当前地图点迹使用照片 `photo.lat/lng`，地点页不依赖坐标；注册表不再输出坐标
 - 地图陆地与省界几何为一次性生成数据（`themes/photofolio/static/maps/land-10m.json` 世界陆地 10m、`provinces.json` 中国省级边界线含港澳台——省界源要素需剔除无 adcode 的十段线/插图要素；管线 `python tools/map-data/generate-maps.py`，下载缓存 tools/map-data/vendor 不入库、临时文件原子替换写入、缓存损坏自动重下载）；几何统一为 `{quant, delta, data}`——整数对量化后再做增量编码（首点绝对、其余相邻差值，渲染端逐点累加还原），坐标点集与绝对坐标格式逐位一致，体积约减半（2026-11-15）
-- 省/国名映射唯一源 `tools/map-data/map_names.py`（PROVINCE_NAMES/COUNTRY_NAMES）；`generate-maps.py` 直接 import 并生成 `themes/photofolio/assets/js/map-names.js`（渲染端 import、勿手改；`--names-only` 只刷新映射）；PROVINCE_NAMES 已全量覆盖 34 个省级地区（新增国内拍摄地无需再改），新增海外国家仍需登记 COUNTRY_NAMES
+- 省/国名映射唯一源 `tools/map-data/map_names.py`（PROVINCE_NAMES/COUNTRY_NAMES）；`generate-maps.py` 直接 import，其中生成到 `themes/photofolio/assets/js/map-names.js` 的渲染端映射只包含 PROVINCE_NAMES（勿手改；`--names-only` 只刷新映射），COUNTRY_NAMES 仅生成器过滤海外国家边界时内部使用；PROVINCE_NAMES 已全量覆盖 34 个省级地区（新增国内拍摄地无需再改），新增海外国家仍需登记 COUNTRY_NAMES
 
 ### 排序规则
 - **分片内顺序即展示顺序**：`data/photos/` 按拍摄年份拆分，每个文件内部按「新→旧」保存；分片拼接顺序为 4 位年份降序、`pre-YYYY` 排最后（2026-11-20）
@@ -160,8 +160,8 @@ url = "https://example.com/source"
 - 頭像使用透明底 `icons/avatar.svg`（`[params.author].avatar`，區別於保留白底的瀏覽器 `favicon.svg`），關於頁以 CSS mask 取圖案輪廓、`background-color: var(--color-text)` 著色，隨明暗主題切換墨色/淺色，無白底與外框；作者名 `.about-name` 為頁面唯一 h1；正文複用日誌渲染
 
 ### 3.8 友鏈 `/friends/`
-- 導航欄「友鏈」入口；頁面沿用文章頁 `.journal-shell` / `.journal-layout` / `.journal-article-column`（內容欄寬 42em）與 `.journal-head`；資料由 `data/friends.toml`（`[[items]]`，`name / url / avatar / description`）提供；頭像存於 OSS `images/friends/`，`avatar` 只寫相對路徑 `/images/friends/<stem>.png`、另存 PNG 內容哈希 `hash`，模板經 `utils/picture.html` 按 `imageCDN` 拼接 AVIF/WebP srcset 並以 `?v=` 失效快取；本機來源頭像放 `tools/friends/avatars/`（已 gitignore），由 `tools/friends/upload-avatars.py` 轉為保留透明底的 PNG 並上傳／回寫 avatar 與 hash
-- 友鏈卡片 `.friends-list`：寬屏 2 欄、≤768px 單欄；每列方形頭像（`object-fit: cover`，經 `utils/picture.html` 按 `imageSizes.friendAvatar`（64/128/192）輸出 AVIF/WebP srcset，`sizes="4em"`）+ 襯線站名 + 霞鶩文楷描述（省略號截斷）+ 底部虛線，hover/focus 站名與虛線轉朱砂；外鏈新視窗打開（`noopener noreferrer`）；正文申請方式複用 `.journal-content`，樣式 `pages/_friends.scss`
+- 導航欄「友鏈」入口；頁面沿用文章頁 `.journal-shell` / `.journal-layout` / `.journal-article-column`（內容欄寬 42em），標題用全站 `.page-title`、頁頭描述用 `.page-description`，正文小標題沿用 `render-heading.html` 錨點；頁面開啟懸浮評論；資料由 `data/friends.toml`（`[[items]]`，`name / url / avatar / hash / description`）提供；頭像存於 OSS `images/friends/`，`avatar` 只寫相對路徑 `/images/friends/<stem>.png`、另存 PNG 內容哈希 `hash`，模板經 `utils/picture.html` 按 `imageCDN` 拼接 AVIF/WebP srcset 並以 `?v=` 失效快取；本機來源頭像放 `tools/friends/avatars/`（已 gitignore），由 `tools/friends/upload-avatars.py` 轉為保留透明底的 PNG 並上傳／回寫 avatar 與 hash
+- 友鏈卡片 `.friends-list`：寬屏 2 欄、≤768px 單欄；每列方形頭像（`--avatar-sm` 4em、`object-fit: cover`，經 `utils/picture.html` 按 `imageSizes.friendAvatar`（64/128/192）輸出 AVIF/WebP srcset，`sizes="4em"`）+ 襯線站名 + 霞鶩文楷描述（省略號截斷）+ 底部虛線，hover/focus 站名與虛線轉朱砂；卡片 `picture` 保持 `display: block; flex: none`（避免 `display: contents` 令 `<source>` 成為 flex 子項而多出左側 gap），頭像與文字間距 `--space-base`；外鏈新視窗打開（`noopener noreferrer`）；正文申請方式複用 `.journal-content`，樣式 `pages/_friends.scss`
 
 ### 4. 足迹 `/footprint/` 及地区页 `/footprint/{slug}/`
 - **足迹世界地图**：自绘 SVG 等距圆柱投影（零外部库/瓦片），视图 = 照片点迹 ∪ **有照片省份的完整包围盒**（省份完整可见；海外国家不并入包围盒）；**省份/国家为独立填充区块**（高精度省/国填充 + 描边；高精度区块用单层深色实色，边缘即高精度轮廓；低精度陆地填充与描边在省/国区域内由 mask 挖掉、区域外保留低精度海岸线，两套线在边界处直接衔接，无缺口；海外国家主岛（跨度 >2° 且落在国界 bbox 内）的低精度填充与描边整条隐藏，由高精度国界提供轮廓；实心小岛保留填充和描边，长条/退化 sliver 整条不绘制（保留小岛轮廓、消除东海的细直线闭合轮廓）；悬停/聚焦提亮、点击跳转地点详情页；无照片地区 pointer-events none）；全部照片坐标形成**点迹**（光环为 `--color-accent` 径向渐变辉光 + 核心两层、纯展示）；鼠标/触控笔悬停与键盘聚焦显示弹层（地名/张数/年份跨度），**触屏不显示弹层、点按直接跳转地点详情页**（footprint-tooltip.js 按 pointerType 判定）；区块须声明 `cursor: pointer`（iOS 只向可交互或 cursor:pointer 元素派发 click）；陆地/省界/国家几何静态数据 + 同源 fetch 记忆化（失败降级为网格+点迹）；IntersectionObserver 懒加载（rootMargin 600px）；`prefers-reduced-motion` 完整降级；纸面直角边框框架（内容裁剪到 viewBox，区块宽度与导航栏一致）
@@ -203,7 +203,8 @@ url = "https://example.com/source"
 | `masonry-state.js` | 瀑布流网格状态单源：WeakMap（全局 Symbol 在 list/lightbox 入口间共享）保存行计划、渲染队列、档位与筛选重启等；外部模块经 `getPlanItems` / `getGridGeneration` / `getRestartPromise` / `getOriginalOrder` 读取 |
 | `masonry-layout.js` | 瀑布流排版纯函数（零 DOM）：`rowHeight` / `getTargetRowHeight` / `partitionRows` / `planRowHeight` / `shouldFillLastRow` / `rowCellWidth`（等高两端对齐行） |
 | `archive-filter.js` | 全部作品筛选：左對齊文字索引、URL 同步（pushState）、按窗口重启 |
-| `footprint-map.js` | 足迹世界地图：等距圆柱投影、省/国区块、点迹/弹层/懒加载；三份几何数据并行拉取、失败分别降级 |
+| `footprint-map.js` | 足迹世界地图：等距圆柱投影、省/国区块、点迹/弹层/懒加载；三份几何数据并行拉取、失败分别降级；SVG 图层构建在 `footprint-map-render.js` |
+| `footprint-map-render.js` | 足迹地图首次构建的 SVG 图层（网格、点迹、陆地填充/描边、省国区块、高精度 mask、弹层容器） |
 | `footprint-map-data.js` | 地图几何与省/国名数据 fetch/记忆化 |
 | `footprint-geometry.js` | 地图投影/包围盒等几何工具 |
 | `footprint-tooltip.js` | 地图弹层（pointerType 门控） |
@@ -220,7 +221,9 @@ url = "https://example.com/source"
 | `lightbox-fullscreen.js` | 灯箱真全屏：Fullscreen API、沉浸布局切换、Esc/系统退出同步、全屏闲置隐藏控件、API 不可用降级 |
 | `lightbox-magnify.js` | 主图缩放：放大镜/滚轮/双指捏合（1×–4×）、拖动平移与钳制、面板/缩略图条隐藏、缩放过渡 |
 | `lightbox-swipe.js` | 触屏水平滑动切图 |
-| `lightbox-drawer.js` | 窄屏底部抽屉：展开/滚动模型、触底箭头重判与自动滚底；全屏中手势/重算挂起、退出重算 |
+| `lightbox-drawer.js` | 窄屏底部抽屉：展开/滚动模型、触底箭头重判与自动滚底；全屏中手势/重算挂起、退出重算；内容回滚动画由 `lightbox-drawer-scroll.js` 提供 |
+| `lightbox-drawer-scroll.js` | 灯箱抽屉内容回滚动画（rAF + CSS ease 牛顿迭代；取消时完成到目标并停止原生平滑滚动） |
+| `lightbox-drawer-scrollbar.js` | 窄屏详情自定义滚动条：位置/滑块更新、轨道点击与滑块拖动（独立处理指针事件，不触发抽屉拖拽） |
 | `lightbox-meta.js` | 灯箱元信息行渲染 |
 | `lightbox-analysis.js` | 分析数据拉取/缓存/schema 校验/代次守卫与渲染编排（独立 entry，首次展开分析才加载；URL/预取口径见 data 模块） |
 | `lightbox-charts-paint.js` | 图表绘制层（纯渲染）：曲线派生、直方图/区域尺/色卡/饱和度/色相 SVG 绘制与补间 |
@@ -228,8 +231,9 @@ url = "https://example.com/source"
 | `lightbox-analysis-section.js` | 分析区开合与触发行；桌面收起居中补偿经共享 helper |
 | `lightbox-analysis-help.js` | 图表说明气泡：问号按钮开合、fixed 定位与视口钳制、滚动/resize 跟随、Esc 与外部点击收起 |
 | `lightbox-panel-compensation.js` | 灯箱详情区收起居中补偿（图像分析与觀鳥圖鑑共用：冻结 is-fit、transform 下滑、翻转残余补偿） |
-| `lightbox-bird.js` | 觀鳥圖鑑（独立 entry，首次遇到鸟种照片才加载）：species 查表填充分类/分布/棲息/習性/資料來源、缺资料空状态、默认收起与开合、抽屉刷新 |
-| `lightbox-journal-refs.js` | 日誌引用列表：按照片 slug 从构建期反查表取全部引用文章，详情栏末尾折叠区展示小圆点/标题/日期链接；默认收起、开合状态跨切图保持、关闭复位，收起补偿与圖鑑共用 |
+| `lightbox-collapsible.js` | 灯箱可折叠区块共用控制（觀鳥圖鑑 / 日誌引用）：slot 存在性、开合 aria/inert、焦点移出与归还、窄屏锚定、桌面居中补偿与收尾定时器 |
+| `lightbox-bird.js` | 觀鳥圖鑑（独立 entry，首次遇到鸟种照片才加载）：species 查表填充分类/分布/棲息/習性/資料來源、缺资料空状态；开合/焦点/补偿由 `lightbox-collapsible.js` 管理 |
+| `lightbox-journal-refs.js` | 日誌引用列表：按照片 slug 从构建期反查表取全部引用文章，详情栏末尾折叠区展示小圆点/标题/日期链接；开合/焦点/补偿由 `lightbox-collapsible.js` 管理 |
 | `lazy-load.js` | 图片懒加载（data-src 模式） |
 | `mobile-nav.js` | 移动端导航：汉堡菜单切换 |
 | `nav-dropdown.js` | 宽屏下拉菜单 |
@@ -237,21 +241,23 @@ url = "https://example.com/source"
 | `theme-toggle.js` | 明暗主题切换 |
 | `carousel.js` | 首页轮播：srcset 响应式、首图 eager/邻居空闲预取、自动播放、圆点、箭头 |
 | `collection-reveal.js` | 分类/系列卡片：滚动进入视口交错渐入（IntersectionObserver，换页拆线） |
-| `about-stats.js` | 拍攝檔案頁统计条与换列瞬时切换（不做尺寸/缩放/淡入淡出动画；文字按最终布局重排，不变形、不重叠、无回弹；断点内自然重排） |
-| `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位） |
+| `grid-tier.js` | 按 CSS 档位观察网格的共用骨架（ResizeObserver rAF 节流、orientationchange 复核、SPA 旧网格清理；拍摄档案统计与卡片网格共用） |
+| `about-stats.js` | 拍攝檔案頁统计条与换列瞬时切换（不做尺寸/缩放/淡入淡出动画；文字按最终布局重排，不变形、不重叠、无回弹；断点内自然重排；观察器骨架用 `grid-tier.js`） |
+| `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位；观察器骨架用 `grid-tier.js`） |
 | `journal-anchor.js` | 日誌/關於本站正文小標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
 | `birding-rule-help.js` | 觀鳥記錄頁「統計原則」浮窗：全局委托點擊問號開合、點擊空白或按 Esc 收合；開合 opacity 淡入淡出（與燈箱圖表說明同款，減弱動態直切） |
 | `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、避開固定頂部導航欄——上方空間不足時翻到連結下方、滾動/縮放收起，觸屏跳過） |
 | `code-copy.js` | 正文程式碼複製按鈕：每次頁面初始化為 `.journal-content pre` 包裹 `.code-block` 並注入右上角按鈕（文案讀 `#js-entry-urls` 的 i18n data 屬性），複製時剔除 Chroma `.ln` 行號、成功顯示「已複製」1.6 秒 |
-| `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
+| `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/友鏈/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
-| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS（等宽字体样式表已全站装载，无需换页补注入） |
+| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS（等宽字体样式表已全站装载，无需换页补注入）；顶部进度条由 `page-progress.js` 提供 |
+| `page-progress.js` | SPA 导航顶部进度条：惰性创建 DOM、宽度模拟推进、完成后淡出收起；连续导航作废旧收尾定时器 |
 | `sw.js` | Service Worker（PWA 离线缓存；哈希资源/分析 JSON/地图几何 SWR） |
 | `breakpoints.js` | JS 断点单源：`BP_DESKTOP_MIN` / `BP_LIGHTBOX_NARROW` + `readLayoutTiers()`（读 CSS 档位变量） |
-| `flip.js` | FLIP 常量与四件套：`FLIP_DURATION/EASE/TRANSITION`、`clearFlipInline` / `recordFlipRects` / `resetFlipFinish` / `scheduleFlipFinish` |
+| `flip.js` | FLIP 常量与四件套：`FLIP_DURATION/TRANSITION`、`clearFlipInline` / `recordFlipRects` / `resetFlipFinish` / `scheduleFlipFinish` |
 | `utils.js` | 共享工具：`prefersReducedMotion`、图片就绪/URL/宽度、缓动、URL 状态、层栈、i18n 格式串、滚动锚定 |
 | `analysis-meta.js` | 分析常量（管线生成，勿手改） |
-| `map-names.js` | 省/国名映射（地图工具生成，勿手改） |
+| `map-names.js` | 省名映射（地图工具生成，勿手改；仅含 PROVINCE_NAMES） |
 
 ---
 

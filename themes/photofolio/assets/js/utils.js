@@ -176,7 +176,7 @@ export function anchorWhile(el, container, duration, edge = 'top') {
     return stop;
 }
 
-// 裸元素层栈（灯箱背景层与辉光层共用）：最新层 = 末位；剪枝只留末层
+// 裸元素层栈（灯箱背景层用）：最新层 = 末位；剪枝只留末层
 // （延时由调用方传入，均取「淡入时长 + 50ms 余量」）；关闭时全清。
 // 层元素自身的状态标志（背景 _shown）由调用方维护。
 // clear 原地清空数组（外部持有 layers 引用时仍指向同一数组，不会失效）

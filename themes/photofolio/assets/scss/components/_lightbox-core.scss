@@ -197,14 +197,11 @@
     transition: opacity var(--transition-standard), visibility var(--transition-standard);
 }
 
-/* 自动播放开关：与关闭/全屏按钮同行，位于全屏按钮左侧；play/pause 图标随
-   aria-pressed 切换。两个图标叠放，切换时交叉淡入淡出 + 缩放旋转（弹簧）；
-   减弱动态由全局归零 */
-.lightbox-autoplay {
-    @extend %lightbox-ctrl;
-
-    .lightbox-autoplay-play,
-    .lightbox-autoplay-pause {
+/* 双图标按钮切换（播放/全屏/放大镜共用）：两图标叠放，aria-pressed 交叉淡入
+   + 缩放；autoplay 另外带旋转，其余用默认 scale 值 */
+@mixin lightbox-icon-swap($on, $off, $on-transform: scale(1), $off-transform: scale(0.6), $on-pressed-transform: scale(0.6), $off-pressed-transform: scale(1)) {
+    #{$on},
+    #{$off} {
         position: absolute;
         inset: 0;
         display: flex;
@@ -213,27 +210,39 @@
         transition: opacity var(--transition-micro), transform var(--transition-lift);
     }
 
-    .lightbox-autoplay-play {
+    #{$on} {
         opacity: 1;
-        transform: scale(1) rotate(0deg);
+        transform: $on-transform;
     }
 
-    .lightbox-autoplay-pause {
+    #{$off} {
         opacity: 0;
-        transform: scale(0.6) rotate(-90deg);
+        transform: $off-transform;
     }
 
     &[aria-pressed="true"] {
-        .lightbox-autoplay-play {
+        #{$on} {
             opacity: 0;
-            transform: scale(0.6) rotate(90deg);
+            transform: $on-pressed-transform;
         }
 
-        .lightbox-autoplay-pause {
+        #{$off} {
             opacity: 1;
-            transform: scale(1) rotate(0deg);
+            transform: $off-pressed-transform;
         }
     }
+}
+
+/* 自动播放开关：与关闭/全屏按钮同行，位于全屏按钮左侧；play/pause 图标随
+   aria-pressed 切换。两个图标叠放，切换时交叉淡入淡出 + 缩放旋转（弹簧）；
+   减弱动态由全局归零 */
+.lightbox-autoplay {
+    @extend %lightbox-ctrl;
+    @include lightbox-icon-swap(
+        '.lightbox-autoplay-play', '.lightbox-autoplay-pause',
+        scale(1) rotate(0deg), scale(0.6) rotate(-90deg),
+        scale(0.6) rotate(90deg), scale(1) rotate(0deg)
+    );
 
     &[hidden] {
         display: none;
@@ -244,38 +253,7 @@
    交叉淡入 + 缩放 */
 .lightbox-fullscreen {
     @extend %lightbox-ctrl;
-
-    .lightbox-fullscreen-enter,
-    .lightbox-fullscreen-exit {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: opacity var(--transition-micro), transform var(--transition-lift);
-    }
-
-    .lightbox-fullscreen-enter {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    .lightbox-fullscreen-exit {
-        opacity: 0;
-        transform: scale(0.6);
-    }
-
-    &[aria-pressed="true"] {
-        .lightbox-fullscreen-enter {
-            opacity: 0;
-            transform: scale(0.6);
-        }
-
-        .lightbox-fullscreen-exit {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
+    @include lightbox-icon-swap('.lightbox-fullscreen-enter', '.lightbox-fullscreen-exit');
 }
 
 /* 顶栏图标悬停响应：叉号旋转 90°（见 .lightbox-close），播放/全屏/放大镜
@@ -296,38 +274,7 @@
    交叉淡入 + 缩放，aria-pressed 同步状态 */
 .lightbox-magnify {
     @extend %lightbox-ctrl;
-
-    .lightbox-magnify-in,
-    .lightbox-magnify-out {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: opacity var(--transition-micro), transform var(--transition-lift);
-    }
-
-    .lightbox-magnify-in {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    .lightbox-magnify-out {
-        opacity: 0;
-        transform: scale(0.6);
-    }
-
-    &[aria-pressed="true"] {
-        .lightbox-magnify-in {
-            opacity: 0;
-            transform: scale(0.6);
-        }
-
-        .lightbox-magnify-out {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
+    @include lightbox-icon-swap('.lightbox-magnify-in', '.lightbox-magnify-out');
 }
 
 /* 自动播放时间进度条：灯箱最顶部的极细条（与 SPA 加载条同款），

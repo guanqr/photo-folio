@@ -61,10 +61,7 @@
 }
 
 .series-data-desc {
-    font-family: var(--font-meta);
-    font-size: var(--size-sm);
-    letter-spacing: var(--tracking-4);
-    color: var(--color-text-muted);
+    @include meta-text-sm;
 }
 
 .series-data-icon {

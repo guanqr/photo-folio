@@ -22,6 +22,7 @@
 
 - **拍摄日誌** — `/journal/` 按年份归档的紧凑时间线（月日 + 标题，年份标题带生肖）；文章页 42em 居中单栏阅读，支持标题锚点、图片 figure/图注与上一篇/下一篇；正文图片可直接写照片数据同款 `/images/...` 路径，按照片数据缩放并带 LQIP 懒加载
 - **照片 ↔ 日誌互链** — 正文图片与指向照片的链接（`[文字](/images/photos/照片.jpg)`）与照片数据文件名匹配后，灯箱信息栏末尾显示「日誌引用」折叠区，按日期倒序列出全部引用该照片的日誌（小圆点 + 标题 + 日期，可点击跳转）；未被引用时隐藏；正文照片链接悬停显示缩略图浮窗、点击经 SPA 进归档页并开该照片灯箱
+- **程式碼區塊與複製按鈕** — 正文程式碼以 Chroma class 高亮並套用主題配色（亮暗同步）與行號；`code-copy.js` 為 `.journal-content pre` 注入右上角複製按鈕（滑鼠不在區塊時隱藏，hover／focus-within 顯示，觸屏常顯），複製時剔除行號並顯示「已複製」
 
 ### 灯箱与图像分析
 
@@ -32,16 +33,16 @@
 
 - **足迹世界地图** — 足迹页全宽自绘 SVG 世界地图（Natural Earth 10m 精细陆地 + 中国省级边界 + 海外国家边界；省份/国家为独立可点击区块（高精度省/国单层深色填充与描边；主岛低精度填充/描边整条隐藏、退化 sliver 不绘制，其他地区保留低精度陆地，两套线在边界处无缝衔接），桌面悬停/键盘聚焦弹层显示地名/张数/年份，触屏点按无弹层直接跳转），照片坐标形成点迹（光环 + 核心、错峰入场、纯展示），视图自动适配全部足迹；三份几何数据并行加载、Service Worker 走 SWR 回访即出缓存；地图高度随屏宽连续变化（≤768px 锁定 0.75、768→1200px 线性插值至 0.45 一屏看全）；明暗主题切换零光栅化负担
 - **足迹地点页** — 全国省级地区已在 `data/locations.toml` 预登记，有照片的地区自动生成详情页（`/footprint/<slug>/`），展示该地区全部作品（含系列内页）；足迹页地图区块点击直达
-- **拍攝檔案統計** — 拍攝檔案頁（`/exif/`）照片參數統計：機身排行、焦距/光圈/快門/感光度分佈、年度拍攝走勢（兩列卡片等高、窄屏單列；構建期聚合、純 CSS 條形圖、零 JS）
+- **拍攝檔案統計** — 拍攝檔案頁（`/exif/`）照片參數統計：機身排行、焦距/光圈/快門/感光度分佈、年度拍攝走勢（兩列卡片等高、窄屏單列；構建期聚合、純 CSS 條形圖；換列由 `about-stats.js` 驅動，與卡片網格共用 `grid-tier.js` 檔位觀察）
 
 ### 站点体验
 
 - **明暗主题切换** — 头部主题切换按钮（太阳/月亮图标过渡动画），localStorage 持久化、首帧前内联脚本恢复存储主题避免闪烁；默认为展览画册纸面主题（暖米白纸底、墨色文字、朱砂强调色，全部经 HSL 分量变量引用、对比度全过 WCAG AA），可选暖墨夜读主题；`color-scheme` 随主题联动；灯箱固定暗色主题（不随站点明暗切换，背景/文字/边框/图表取暗色语义变量与专用细线色）；足迹地图颜色瞬时切换（无过渡）
 - **展覽畫冊視覺風格** — 静态艺术展览画册／现代杂志方向：全面扁平（圆角归零、无阴影/浮起/发光/毛玻璃），暖米白纸面 + 髮絲分隔线、衬线标题（I.MingCP/Amstelvar）配文楷图注与等宽日期编号；页头纸面实底刊头、页脚沿用居中版权行；首页双栏画册封面（左侧标题与可点击统计、右侧轮播含图下标题/地点/日期图注）、分类/系列上图下文卡片（图下无分隔线、杂志式大留白、标题粗体与等宽序号张数）、筛选栏左对齐文字索引、首页系列下方「日誌」双栏（左概览/右最新五篇）、日志居中页头与朱砂首字下沉；悬停仅颜色过渡与图片极轻微放大
-- **友鏈** — `/friends/` 導航入口；沿用文章頁 42em 欄寬與頁頭，寬屏雙欄／≤768px 單欄友鏈卡片（方形頭像、襯線站名、文楷描述、底部虛線），資料由 `data/friends.toml` 維護，頭像存 OSS `images/friends/`（由 `tools/friends/upload-avatars.py` 轉 PNG 上傳，toml 寫相對路徑與 hash，前端輸出 AVIF/WebP srcset），下方附申請方式與溫馨提示
+- **友鏈** — `/friends/` 導航入口；沿用文章頁 42em 欄寬與頁頭（標題用全站 `.page-title`、描述用 `.page-description`），寬屏雙欄／≤768px 單欄友鏈卡片（方形頭像、襯線站名、文楷描述、底部虛線），資料由 `data/friends.toml` 維護，頭像存 OSS `images/friends/`（由 `tools/friends/upload-avatars.py` 轉 PNG 上傳，toml 寫相對路徑與內容哈希，前端輸出 AVIF/WebP srcset 並以 `?v=` 失效快取），下方附申請方式與溫馨提示；正文小標題帶全站錨點，頁面開啟懸浮評論
 - **响应式动画过渡** — 瀑布流跨档位换行、列数切换、分类/系列卡片网格、足迹地图旋转、移动端导航均带 FLIP/淡入动画（换行/布局跳变平滑过渡）
-- **页面级 JS 按需加载** — 核心 bundle 只保留全站模块；瀑布流/地图/轮播/系列粒子/关于统计按当前页面加载，灯箱入口首次打开才加载；入口带内容指纹、跨页复用缓存，SPA 换页时先按住新网格卡片避免无 src 卡片铺开
-- **懸浮評論（Waline）** — 具體分類、具體系列、日誌文章、關於本站、具體地區（足跡詳情）、全部照片、拍攝檔案頁右下角有與返回頂部同款的懸浮按鈕，點擊打開右側評論抽屜（Esc / 遮罩 / 關閉按鈕收起，層級低於燈箱）；Waline CSS / JS / 評論數據只在首次點擊按鈕時加載，不點不請求；配置見 `params.waline`
+- **页面级 JS 按需加载** — 核心 bundle 只保留全站模块；瀑布流与筛选、地图、轮播、拍摄档案统计按当前页面加载，灯箱入口首次打开才加载；入口带内容指纹、跨页复用缓存，SPA 换页时先按住新网格卡片避免无 src 卡片铺开
+- **懸浮評論（Waline）** — 具體分類、具體系列、日誌文章、關於本站、友鏈、具體地區（足跡詳情）、全部照片、拍攝檔案頁右下角有與返回頂部同款的懸浮按鈕，點擊打開右側評論抽屜（Esc / 遮罩 / 關閉按鈕收起，層級低於燈箱）；Waline CSS / JS / 評論數據只在首次點擊按鈕時加載，不點不請求；配置見 `params.waline`
 - **PWA 支持** — Service Worker 离线缓存（版本化壳缓存随发布自动清理；哈希产物/分析结果 JSON/地图几何 JSON 走缓存即用后台更新；离线打开未访问过的链接回退到首页壳；导航缓存键去查询串——`?y=`/`?p=` 等客户端状态参数 URL 与页面本体同缓存、离线可直接打开）
 - **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页 `/index.xml`，不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
 - **中文排版优化** — 使用自建字体库的 I.MingCP（标题/正文）与 LXGW WenKai TC（元信息/页脚），Glyph Correction 本地注入；不引入 Google Fonts 或思源宋体外链
@@ -59,7 +60,7 @@
 
 ### 模块化比例 1.2
 
-- 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：字号以 base 1em 为锚，xs / sm 向下，lg / xl / 2xl / 3xl / 4xl 向上；间距从 `--space-base: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em。
+- 字号、图标、间距与控件共用 `--ratio-modular: 1.2`：字号以 base 1em 为锚，xs / sm 向下，lg / xl / 2xl / 3xl / 4xl 向上；间距从 `--space-base: 1em` 向上逐级展开；图标五档、控件 2.5em / 3em；字重 `--weight-regular` 400 / `--weight-semibold` 600，头像 `--avatar-sm` 4em（友鏈）/ `--avatar-lg` 6em（關於）。
 - 轮播大屏标题、空状态图标、404 大字等展示级 3em / 6em 是仅有的字号例外。
 - 导航高度收敛为 `--header-height`，页面上边距与日誌锚点滚动预留共用同一值。
 
@@ -164,18 +165,22 @@ photo-folio/
 │   │   └── animal/      # 动物分类
 │   ├── footprint/       # 足迹（按地区归档）
 │   ├── journal/         # 日誌（按年份归档的列表与文章）
+│   ├── friends/         # 友鏈頁（申請方式、溫馨提示）
 │   ├── exif/            # 拍攝檔案统计页
 │   └── lightbox-shell.md # 灯箱骨架页（首开 fetch；noindex、不进 sitemap）
 ├── data/
 │   ├── photos/          # ★ 照片数据分片（按拍摄年份：pre-2024.toml、2024.toml…）
-│   └── locations.toml   # 足迹地图坐标（按 location 名键控）
+│   ├── locations.toml   # 足迹地图地点注册（按 location 名键控）
+│   ├── birds.toml       # 觀鳥圖鑑物種資料（與照片 species 對應）
+│   └── friends.toml     # 友鏈資料（站名/連結/OSS 頭像相對路徑與內容哈希/描述）
 ├── tools/               # 站点工具（按功能分目录；photo-pipeline 依赖 Pillow/oss2）
 │   ├── photo-pipeline/  # 照片水印/缩放/压缩处理管线（直写 data/photos/ 分片）
 │   ├── map-data/        # 足迹地图几何生成管线（generate-maps.py，陆地 10m + 省界）
 │   ├── geocode/         # 照片地址地理编码（geocode-photos.py + config.json）
 │   ├── backfill/        # 照片宽高回填（backfill-dimensions.py）
+│   ├── friends/         # 友鏈頭像轉 PNG 上傳 OSS 並回寫 friends.toml（本機 avatars/ 已 gitignore）
 │   └── style-lint/      # 样式 / 断点 / token 自检（check_style.py、check_breakpoints.py、check_tokens.py，CI 构建前运行）
-├── static/              # 静态文件（CNAME、robots.txt 等）
+├── static/              # 静态文件（CNAME、robots.txt、analysis/ 图像分析 JSON 等）
 ├── themes/
 │   └── photofolio/      # 自定义主题
 │       ├── archetypes/  # 内容模板（站点根目录不设 archetypes，避免遮蔽主题模板）
@@ -235,7 +240,7 @@ lat = 26.86       # 保留备用
 lng = 100.23
 ```
 
-- 全国省级地区已在 `locations.toml` 预登记（含港澳台），新增国内照片无需再改注册表；只有**海外新国家/地区**需要加一条 `[[location]]`，并在 `tools/map-data/map_names.py` 的 `COUNTRY_NAMES` 登记后运行 `generate-maps.py --names-only`；照片的 `location` 未登记时构建会报错（避免地图/地点链接 404）
+- 全国省级地区已在 `locations.toml` 预登记（含港澳台），新增国内照片无需再改注册表；只有**海外新国家/地区**需要加一条 `[[location]]`，并在 `tools/map-data/map_names.py` 的 `COUNTRY_NAMES` 登记后运行完整 `python tools/map-data/generate-maps.py` 重新生成海外国家边界（`--names-only` 只刷新渲染端省名映射，不重算边界数据）；照片的 `location` 未登记时构建会报错（避免地图/地点链接 404）
 - 地图陆地与省界几何为一次性生成的数据（`themes/photofolio/static/maps/land-10m.json` 世界陆地、`provinces.json` 中国省级边界线按省索引，含港澳台），如无特殊需要不必重新生成（管线：`python tools/map-data/generate-maps.py`）
 - **照片坐标字段**：原图自带 EXIF GPS 时预处理管线直接写入 `lat`/`lng`（无 GPS 留空），无需另填；没有 GPS 的照片填 `address`（详细地址）后运行 `python tools/geocode/geocode-photos.py` 补坐标（需先申请高德开放平台「Web 服务」key，写在 `tools/geocode/config.json`（`{"amap_key": "..."}`，复制 config.example.json 填写，已 gitignore 不入库）或环境变量 `AMAP_KEY`；脚本只处理仍缺坐标的条目，按 350ms 间隔串行请求、可重复运行；高德无结果/网络异常时经 OSM Nominatim 兜底（海外地址），key 无效/配额耗尽等错误直接中止、不会把境内地址误交给境外服务）；**lat/lng 用于足迹地图点迹**（详情页不再展示小地图）
 
@@ -330,6 +335,7 @@ dropCap = false   # 可选：关闭首字下沉，缺省开启
 |---|---|
 | `params.imageCDN` | 图片 CDN 前缀（如阿里云 OSS），留空则使用本地图片 |
 | `params.imageSizes.strip` | 灯箱底部缩略图条小图宽度（默认 240，OSS 按需生成，lazy 加载） |
+| `params.imageSizes.friendAvatar` | 友鏈頭像 srcset 候選寬度（預設 `[64, 128, 192]`，對應 4em 顯示的 1×/2×/3×） |
 | `params.imageSizes.lightboxNarrow` | 窄屏（≤1000px）灯箱主图宽度（默认 1280，OSS 按需生成） |
 | `params.imageSizes.carouselWidths` | 首页轮播 srcset 候选宽度（默认 640/960/1280/1920；`carousel` 为无 srcset 环境回退宽度） |
 | `params.lightboxAutoplay` | 灯箱自动播放间隔（毫秒，默认 5000；0 禁用并隐藏播放按钮；打开灯箱默认不自动播放） |

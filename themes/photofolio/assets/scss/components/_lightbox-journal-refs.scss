@@ -19,16 +19,11 @@
 }
 
 .lightbox-journal-refs-slot-inner {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-quick),
-                opacity var(--transition-reveal-quick);
+    @include lightbox-section-slot;
 }
 
 .lightbox-journal-refs-slot.is-present .lightbox-journal-refs-slot-inner {
-    grid-template-rows: 1fr;
-    opacity: 1;
+    @include lightbox-section-expand;
 }
 
 .lightbox-journal-refs-slot-inner > .lightbox-journal-refs {
@@ -50,15 +45,11 @@
 
 /* 开合：grid 行 0fr↔1fr 过渡；内层裁剪溢出 */
 .lightbox-journal-refs-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
+    @include lightbox-section-slot;
 }
 
 .lightbox-journal-refs.is-open .lightbox-journal-refs-body {
-    grid-template-rows: 1fr;
-    opacity: 1;
+    @include lightbox-section-expand;
 }
 
 .lightbox-journal-refs-inner {

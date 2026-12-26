@@ -12,6 +12,7 @@
 
 // 2. 布局组件
 @use "layout/header";
+@use "components/theme-toggle";
 @use "layout/footer";
 
 // 3. 页面模块
@@ -24,6 +25,7 @@
 @use "pages/about";
 @use "pages/birding";
 @use "pages/journal";
+@use "pages/home-journal";
 @use "pages/friends";
 
 // 4. 交互与工具

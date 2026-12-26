@@ -14,7 +14,7 @@ export const DEFAULT_RATIO = 1.5;
 const LAST_ROW_FILL_MAX_RATIO = 1.1;
 
 /* 行高公式（全模块唯一实现）：行高 = (行宽 − 间距 − 边框) / 宽高比之和 */
-export function rowHeight(W, count, sum, gap, border2) {
+function rowHeight(W, count, sum, gap, border2) {
     return (W - gap * (count - 1) - border2 * count) / sum;
 }
 

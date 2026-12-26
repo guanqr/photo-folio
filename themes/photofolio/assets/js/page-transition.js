@@ -9,6 +9,7 @@ import { closeMobileNav } from './mobile-nav.js';
 import { requestLightboxClose } from './lightbox-bridge.js';
 import { prefersReducedMotion } from './utils.js';
 import { navTimeoutMs } from '@params';
+import { startProgress, finishProgress } from './page-progress.js';
 
 let reinitFn = null;
 
@@ -27,17 +28,6 @@ let navSeq = 0;
 // reject、回退完整导航——页面不长期停在加载中。
 // 值由 baseof.html 的 js.Build params 注入（与 sw.js 的模板注入同源，单点修改）
 const NAV_TIMEOUT_MS = navTimeoutMs || 10000;
-
-/* ===== SPA 导航顶部进度条 =====
-   fetch 无 Content-Length 可依赖：宽度模拟推进（快速到 25% → 缓慢蠕动至
-   80% 保持），内容替换完成后冲到 100% 短暂停留后淡出收起；惰性创建
-   （首次导航才插入 DOM）；失败/超时走完整导航回退——整页重载自然重置 */
-let progressEl = null;
-let progressTimer = null;
-// 收尾两级定时器入模块级槽位：快速连导（500ms 内再次导航）时 startProgress
-// 先作废旧收尾链——否则旧定时器会把第二次导航的进度条中途熄灭
-let progressFadeTimer = null;
-let progressResetTimer = null;
 
 // 淡出/淡入收尾清理槽：新导航先取消旧监听/定时器，
 // 防止旧淡入的 transitionend 清掉新导航刚写入的过渡
@@ -69,44 +59,6 @@ function isReloadNavigation() {
         if (nav && nav.type) return nav.type === 'reload';
     } catch (err) { /* 老浏览器走 performance.navigation */ }
     return !!(performance.navigation && performance.navigation.type === 1);
-}
-
-function startProgress() {
-    if (!progressEl) {
-        progressEl = document.createElement('div');
-        progressEl.className = 'spa-progress';
-        progressEl.style.width = '0';
-        document.body.appendChild(progressEl);
-    }
-    if (progressTimer) clearInterval(progressTimer);
-    clearTimeout(progressFadeTimer);
-    clearTimeout(progressResetTimer);
-    progressEl.style.transition = 'width var(--transition-standard), opacity var(--transition-micro)';
-    progressEl.style.opacity = '1';
-    progressEl.style.width = '25%';
-    let pct = 25;
-    progressTimer = setInterval(() => {
-        if (pct >= 80) {
-            clearInterval(progressTimer);
-            progressTimer = null;
-            return;
-        }
-        pct = Math.min(80, pct + 4);
-        progressEl.style.width = pct + '%';
-    }, 300);
-}
-
-function finishProgress() {
-    if (!progressEl) return;
-    if (progressTimer) {
-        clearInterval(progressTimer);
-        progressTimer = null;
-    }
-    progressEl.style.width = '100%';
-    progressFadeTimer = setTimeout(() => {
-        progressEl.style.opacity = '0';
-        progressResetTimer = setTimeout(() => { progressEl.style.width = '0'; }, 250);
-    }, 250);
 }
 
 export function initPageTransition(reinit) {

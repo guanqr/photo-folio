@@ -13,16 +13,13 @@
 // - 档位内随意缩放：列数不变，网格自然伸缩，无重排无动画
 
 import { prefersReducedMotion } from './utils.js';
-import { readLayoutTiers, onOrientationChange } from './breakpoints.js';
+import { readLayoutTiers } from './breakpoints.js';
+import { initTieredGridObserver } from './grid-tier.js';
 import { FLIP_TRANSITION, clearFlipInline, recordFlipRects, resetFlipFinish, scheduleFlipFinish } from './flip.js';
 
 // 档位 → 列数：xs 1 / sm 2 / md 3 / lg 3（md 起三列，宽屏缩窄时保持三列）
 const COLS_BY_TIER = [1, 2, 3, 3];
 const colsForTier = (tier) => COLS_BY_TIER[tier] || 1;
-
-function initialCols() {
-    return colsForTier(readLayoutTiers(true).tier);
-}
 
 // 带滞回的目标列数：升档需 exit 档位对应的列数仍不超过当前列；降档立即生效
 function desiredCols(current) {
@@ -31,8 +28,6 @@ function desiredCols(current) {
     if (next > current && colsForTier(exit) <= current) return current;
     return next;
 }
-
-const observed = new Map(); // grid → { ro, cols }
 
 function applyCols(grid, cols) {
     grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -50,7 +45,7 @@ function flipColumns(grid, entry, nextCols) {
     const cards = [...grid.querySelectorAll('.collection-card')];
     if (prefersReducedMotion()) {
         applyCols(grid, nextCols); // 减弱动态：直接切换，不播放动画
-        entry.cols = nextCols;
+        entry.value = nextCols;
         return;
     }
     // First：当前（旧列数）真实位置——先清掉上一轮动画残留并强制回流
@@ -84,7 +79,7 @@ function flipColumns(grid, entry, nextCols) {
             card.style.transform = '';
         }
     });
-    entry.cols = nextCols;
+    entry.value = nextCols;
     // 动画结束后清理内联样式（恢复卡片自身的 hover 过渡）并摘裁剪类；
     // 定时器入槽位，二次翻转时在 flipColumns 入口作废旧收尾（见上）
     scheduleFlipFinish(entry, () => {
@@ -93,45 +88,12 @@ function flipColumns(grid, entry, nextCols) {
     });
 }
 
-// 旋转等视口变化：CSS 档位可能已重估，但 ResizeObserver 因 iPad 的视口陈旧
-// 而未触发——补一次全网格复核（订阅收敛在 breakpoints.onOrientationChange）
-function recheckOnViewportChange() {
-    for (const [grid, entry] of observed) {
-        if (!grid.isConnected) continue;
-        const next = desiredCols(entry.cols);
-        if (next !== entry.cols) flipColumns(grid, entry, next);
-    }
-}
-
 export function initCollectionGridFlip() {
-    onOrientationChange(recheckOnViewportChange);
-    // 清理已脱离文档的旧网格观察器（SPA 换页）
-    for (const [grid, entry] of observed) {
-        if (!grid.isConnected) {
-            entry.ro.disconnect();
-            observed.delete(grid);
-        }
-    }
-
-    document.querySelectorAll('.card-grid').forEach((grid) => {
-        if (observed.has(grid)) return;
-        const entry = { ro: null, cols: null, finishTimer: null };
-        entry.cols = initialCols();
-        applyCols(grid, entry.cols); // 立即接管列数（内联样式覆盖 CSS 媒体查询降级）
-        if ('ResizeObserver' in window) {
-            let pending = false;
-            entry.ro = new ResizeObserver(() => {
-                if (pending) return;
-                pending = true;
-                requestAnimationFrame(() => {
-                    pending = false;
-                    if (!grid.isConnected) return;
-                    const next = desiredCols(entry.cols);
-                    if (next !== entry.cols) flipColumns(grid, entry, next);
-                });
-            });
-            entry.ro.observe(grid);
-        }
-        observed.set(grid, entry);
+    initTieredGridObserver({
+        selector: '.card-grid',
+        initValue: () => colsForTier(readLayoutTiers(true).tier),
+        desiredValue: desiredCols,
+        applyValue: applyCols,
+        onChange: flipColumns
     });
 }

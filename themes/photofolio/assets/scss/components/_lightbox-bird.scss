@@ -23,16 +23,11 @@
 }
 
 .lightbox-bird-slot-inner {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows var(--transition-reveal-quick),
-                opacity var(--transition-reveal-quick);
+    @include lightbox-section-slot;
 }
 
 .lightbox-bird-slot.is-present .lightbox-bird-slot-inner {
-    grid-template-rows: 1fr;
-    opacity: 1;
+    @include lightbox-section-expand;
 }
 
 .lightbox-bird-slot-inner > .lightbox-bird {
@@ -56,16 +51,11 @@
 
 /* 开合：grid 行 0fr↔1fr 过渡，内容高度未知也无需 JS 测量；内层裁剪溢出 */
 .lightbox-bird-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    /* 透明度与高度收起同长，避免内容先淡出留下短暂空白 */
-    transition: grid-template-rows var(--transition-reveal-quick), opacity var(--transition-reveal-quick);
+    @include lightbox-section-slot;
 }
 
 .lightbox-bird.is-open .lightbox-bird-body {
-    grid-template-rows: 1fr;
-    opacity: 1;
+    @include lightbox-section-expand;
 }
 
 .lightbox-bird-inner {
