@@ -2,6 +2,45 @@
 
 PhotoFolio 主题的版本更新记录。条目书写规范见工程约定的「CHANGELOG 约定」；段落分类与顺序参照 Keep a Changelog 标准（Added / Changed / Deprecated / Removed / Fixed / Security）。
 
+## [0.28.0] — 2026-12-26
+
+### Added
+- **正文程式碼複製按鈕**：新增 `js/code-copy.js`（SPA 換頁重新初始化）為 `.journal-content pre` 包裹 `.code-block`，右上角注入「複製」按鈕（i18n `copy_code` / `code_copied`）；複製時剔除 Chroma 行號 `.ln`，成功顯示「已複製」1.6 秒；按鈕沿用畫冊直角細線樣式（`components/_code-copy.scss`），滑鼠不在代碼框時隱藏、hover／focus-within 顯示，觸屏常顯
+- **友鏈頁**：新增導航欄「友鏈」入口與 `/friends/` 頁面，沿用文章頁 42em 欄寬與頁頭（標題沿用全站 `.page-title`、描述用 `.page-description`），寬屏雙欄／≤768px 單欄友鏈卡片（方形頭像、襯線站名、文楷描述、底部虛線與 hover 強調色）；`data/friends.toml` 提供友鏈資料，頭像由 `tools/friends/upload-avatars.py` 轉為保留透明底的 PNG 上傳至 OSS `images/friends/`，TOML 只存相對路徑與內容哈希 `hash`（模板經 `utils/picture.html` 輸出 64/128/192 寬 AVIF/WebP srcset 並以 `?v=` 失效快取；`imageSizes.friendAvatar` 配置），本機來源頭像目錄 `tools/friends/avatars/` 已 gitignore；正文小標題套用全站錨點、頁面開啟懸浮評論，下方附申請方式與溫馨提示；新增模板 `_default/friends.html` 與樣式 `pages/_friends.scss`
+- **觀鳥記錄統計子頁**：觀鳥系列頁新增入口列（`.series-data-link`，系列 front matter `statsPage` 指向子頁，底部虛線與 hover／focus 強調色，不進導航欄）連到 `/series/birdwatching/stats/`；構建期由 `utils/birding-data.html` 依「拍攝日期 + 地點（`place`，缺失回退 `location`）+ 鳥種」唯一組合去重聚合，同一天、同一地點、同一鳥種多張照片只記 1 條記錄、照片數另計，僅收錄主體清晰可辨識的照片；僅統計原則浮窗由 `birding-rule-help.js` 控制（點擊觸發鈕開關、點擊空白或 Esc 收合並歸還焦點、opacity 淡入淡出，減弱動態直切）。雜誌式章節頁呈現：總覽（鳥種與記錄/觀鳥日/地點/照片四項等寬統計數字、統計原則收於問號浮窗、區塊無底線）、鳥種名錄（按分類排序，拉丁學名斜體襯線，目科屬分隔符不帶空格，行內常顯去重觀測記錄（寬屏兩列、窄屏單列））、觀鳥時序（年度走勢與月份分佈，年度/月份標籤 LXGW、年度右對齊，月份圖表無障礙標籤含各月記錄數、零記錄維持 muted 對比）、觀鳥地點（首見日期等寬次要色）；時序面板使用獨立 `.birding-charts` 兩列網格，不觸發拍攝檔案頁 `about-stats` JS；新增 `pages/_birding.scss`、`js/birding-rule-help.js` 與 `zh-hant.toml` 文案
+
+### Changed
+- **燈箱與網格腳本收斂共用模組**：新增 `js/lightbox-collapsible.js` 收斂觀鳥圖鑑與日誌引用的開合/焦點/錨定/補償邏輯；新增 `js/grid-tier.js` 收斂拍攝檔案統計與卡片網格的 ResizeObserver／檔位滯回觀察；抽出 `js/page-progress.js`（SPA 進度條）、`js/lightbox-drawer-scroll.js`（抽屜回滾動畫）、`js/lightbox-drawer-scrollbar.js`（窄屏自定義滾動條交互）與 `js/footprint-map-render.js`（足跡地圖 SVG 圖層構建）；`_journal.scss` 首頁日誌區塊拆為 `pages/_home-journal.scss`、`_header.scss` 主題切換拆為 `components/_theme-toggle.scss`、`_lightbox-panel.scss` 自定義滾動條拆為 `components/_lightbox-scrollbar.scss`；燈箱雙圖標切換與可折疊 slot 樣式、meta 小字、日誌主欄寬度改共用 mixin／placeholder；清理未使用的 JS 導出與過期註釋，生成腳本不再輸出前端未使用的 `COUNTRY_NAMES`
+- **字重與頭像尺寸收斂 token**：`_tokens-type.scss` 新增 `--weight-regular: 400` / `--weight-semibold: 600`，全站 29 處 `font-weight` 字面量改引用 token（`@font-face` 描述符除外）；新增 `--avatar-sm: 4em` / `--avatar-lg: 6em` 取代友鏈頭像與關於頭像的尺寸字面量
+- **導航欄圖標統一線稿風格**：日誌改用 `book_open`、關於改用線條版 `user_circle`、友鏈使用線條版 `link`；正文標題錨點改用獨立 `link_anchor` 圖標（恢復原填充樣式，不與友鏈導航圖標共用）；移除未使用的 `pagelines` / `archive` 圖標
+- **窄屏導航開合動效與滾動收起**：`mobile-nav.js` 監聽頁面滾動，窄屏選單展開期間頁面移動即自動收起；選單面板改效仿評論抽屜——實底 `translateY(-100% ↔ 0)` 搭配 `visibility` 上下滑入／滑出，並新增 `.nav-backdrop` 遮罩淡入淡出；`.site-header::after` 固定覆蓋導航欄區域，滑動內容不越過標題／圖標區
+- **程式碼區塊行高與行號間距調整**：行高改設於 `pre` 容器本身（`calc(--leading-heading × --size-sm)`，約 20px；避免 `pre` 繼承正文 2 倍行高 strut 撐高 line box），`pre code` 繼承該行高；`.chroma .ln` 行號右側間距由 `--space-sm` 放寬至 `--space-base`
+- **首頁統計入口文案調整**：`hero_stat_photos` 由「作品」改為「照片」
+- **觸控點擊區與選取細節**：首頁輪播 `.carousel-dot` 與觀鳥問號 `.birding-rule-trigger` 以透明 `::before` 擴充點擊區至 24px，視覺尺寸不變；補 `::selection` 淡朱砂底色與輸入框 `caret-color` 強調色；`h1`–`h4` 加 `text-wrap: balance`，日誌正文與首頁摘要加 `text-wrap: pretty`；日誌正文連結增加淡朱砂常駐下劃線並於 hover 加深
+- **分類/系列卡片封面統一 3:2 比例**：`.collection-media` 固定 `aspect-ratio: 3 / 2`，封面 `object-fit: cover` 裁切，目錄與聯動卡片行列節奏更整齊
+- **分類/系列目錄卡片文字與間距流體縮放**：`.card-grid` 的 `--card-title-size` / `--card-meta-size` / `--card-info-gap` / `--card-info-row-gap` 按 `min(100vw, --container-width)` 與實際列數（`.card-grid[data-cols]`，與 JS 欄數及 20px 升檔滯回同刻切換；CSS 媒體查詢僅無 JS 降級）分段線性縮放，基準為寬屏三列最大卡片寬（約 366px）的標題 19.2px / 輔助文字 11.1px / 圖文間距 16px / 項間距 12px；不使用 cqi/container queries，詩句上距 `--space-xs` 隨流體字號的 em 縮放；`--card-row-gap` 窄屏下限提高為 `--space-2xl`（約 27.65px），斜率 0.02494，寬屏上限 φ × `--space-2xl`（約 44.7px）；修正 769px 切三列後比例失衡與 501–520／769–788 字級先於欄數切換的錯位
+- **頁尾留白放大**：`--space-footer-gap` 改為 φ × `--space-4xl`（約 64.4px）、頁腳 `margin-top` 改為 `--space-4xl`（約 39.8px，兩者約 φ:1），內容底部至頁腳總留白約 104.2px；頁頭頂部留白放大為 φ × `--space-4xl`（約 64.4px），與標題下 `--space-4xl` 約 φ:1；關於頁頭像區底距同步改為 `--space-4xl`
+- **頁面大標題下方橫線移除並重排頁頭留白**：`.photo-page-header::after` 與 `.journal-head` 的底邊線一併取消（覆蓋歸檔/分類/系列/足跡/拍攝檔案/觀鳥記錄/日誌等所有共用頁頭）；原「頁頭 padding-bottom + 內容容器頂部 padding」兩段空白合併後改為頁頭頂部 φ × `--space-4xl`、標題下總留白 `--space-4xl`（`.masonry-container` / `.series-photos` / `.section-grid` / `.about-stats-body` / `.birding-body` / `.footprint-layout` 移除頂部留白，`.journal-head` 移除 margin-bottom）
+- **首頁區塊標題移除錨點**：首頁「分類／系列／日誌」區塊標題不再顯示錨點連結圖標，`.home-section-head` 恢復純標題 + 右側英文索引；同步移除 `journal-anchor.js` 的首頁錨點左右切換邏輯（日誌/關於本站/友鏈正文小標題錨點保留）
+- **燈箱固定暗色主題**：`.lightbox` 恆套用暖墨夜讀暗色令牌，不再跟隨站點明暗切換（背景、文字、邊框、控件、圖表與保育等級標籤均取暗色語義變量，`color-scheme` 同步為暗色）；暗色混入補齊派生色（`--color-accent-*`、`--color-sat-curve`、`--color-clipping`）於燈箱作用域重算，背景遮罩中心不透明度統一為暗色檔 56%，修正亮色站點下燈箱文字對比不足
+- **燈箱圓形控件描邊改暖灰**：左右切換、自動播放、全屏、放大、關閉按鈕的常態圓環由 `--color-border` 改為 `--color-text-muted`，避免固定暗色主題下深色邊框疊在亮部照片上呈細黑線；懸停態維持朱砂強調色反饋
+- **瀑布流改為等高兩端對齊行**：每行照片圖片等高、寬度按各自寬高比分配並鋪滿容器，行高由行寬與寬高比之和反推；基準行高按每行 3 張 3:2 橫構圖（≤500 每張獨佔一行、501–768 基準 2 張、≥769 基準 3 張），貪心拼行並在邊界比較「停在此處 / 納入下一張」取更接近參考行高者；末行不強行鋪滿，統一按基準行高 H 判定（≥2 張放大不超過 H 的 1.1 倍、單張按 H 封頂）；同檔 resize 凍結行成員與跨檔 FLIP 不變
+- **照片卡片圖注精簡**：圖注保留在圖片下方，僅顯示單行標題，移除拍攝地點與日期（完整資訊仍由燈箱呈現）；圖注固定高度收緊為 `--space-base × φ`（約 26px），減少行間多餘留白
+- **燈箱內部細線統一**：新增固定暖灰 `--color-lightbox-line`（39, 9%, 34%），替換燈箱內面板/EXIF 分隔線、圖表括線、自動播放進度條軌道、縮略圖邊框、載入轉圈、圖表說明氣泡邊框、日誌引用虛線與滾動條滑塊原用的暗色 `--color-border`
+- **清理未引用舊模組**：刪除已不再引入的 `components/_card-glow.scss`、`js/card-glow.js`、`js/header-scroll.js`、`js/lightbox-glow.js`
+- **照片卡片標題懸停強調色**：可懸停裝置上卡片標題轉為朱砂 `--color-accent`，帶 `--transition-standard` 過渡，與圖片輕微放大同步
+
+### Removed
+- **移除關於本站頁尾版權聲明**：刪除 `about.html` 的 `.about-copyright` 區塊、`_about.scss` 對應樣式與無引用的 `copyright_notice` i18n 鍵
+- **移除圓角 token 與冗餘宣告**：畫冊扁平化後 `--radius-xs/sm/md/round` 全為 `0`，刪除四個 token、所有 `var(--radius-*)` 引用與普通元素上多餘的 `border-radius: 0`；僅保留原生按鈕、全局焦點輪廓與 Waline 外部樣式所需的最小 `border-radius: 0` 覆寫
+
+### Fixed
+- **友鏈頭像左側多出空白**：`.friend-card picture { display: contents }` 令 `<picture>` 內的兩個 `<source>` 成為 flex 子項，`gap` 在頭像前多出兩段間距；改回 `display: block; flex: none`，頭像貼齊卡片左緣，頭像與文字間距由 `--space-sm` 放大至 `--space-base`
+- **區間標籤與圖表說明字形不一致**：焦距／光圈／快門／感光度區間標籤及燈箱影調說明中的 en dash（U+2013）改為 ASCII hyphen `-`，與數字及單位同用 LXGW 的 ASCII 子集字形，避免跨平台字形回退或風格不一
+- **首頁輪播進度條 iOS Safari 顯示異常**：`.carousel-dot` 補 `appearance: none` / `-webkit-appearance: none` 與 flex 對齊，清除原生按鈕外觀干擾；`.carousel-dot-fill` 改以 `transform: scaleX(0→1)` 填充取代 `width` 動畫，避免 iOS Safari 小高度元素合成分層與卡頓；`resetProgress` 改讀 `activeFill` 自身強制回流以可靠重啟動畫
+- **足跡地圖懸停區塊色偏修正**：亮暗主題的 `--color-map-region-hover` 改為與區塊填充同源的中性疊加——亮色 16% 黑填充配 12% 黑懸停（約 `#dad8d2`，較填充 `#d0cec9` 略亮），暗色 19% 白填充配 26% 白懸停（約 `#615e59`，較填充 `#524f4a` 略亮）；移除原高飽和暖色定義，避免亮暗下偏黃，亦不沿用與地圖底同色的 `--color-bg-card`（會呈挖空發黑），明暗層次關係對稱
+- **頁面標題層級修正**：分類/系列目錄卡片、拍攝檔案統計面板與頁面級空狀態改輸出 `h2`（首頁/詳情頁區塊內卡片仍為 `h3`），消除獨立頁 `h1` 直跳 `h3`；`categories-cards.html` / `series-cards.html` / `empty-state.html` 增加 `headingLevel` 參數
+
 ## [0.27.0] — 2026-12-19
 
 ### Added
