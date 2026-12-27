@@ -148,6 +148,25 @@
     opacity: 1;
 }
 
+/* 可折疊區塊內層裁切：grid 0fr 時子項高度歸零、不殘留 padding */
+@mixin lightbox-section-clip {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 燈箱滾動條視覺口徑（桌面原生細滾動條與窄屏自定義覆蓋層共用） */
+@mixin lightbox-scrollbar-width {
+    width: 0.375em; /* style-lint-ignore：自定义滚动条宽度 */
+}
+
+@mixin lightbox-scrollbar-thumb {
+    background: var(--color-lightbox-line);
+
+    &:hover {
+        background: var(--color-text-muted);
+    }
+}
+
 /* 次要 meta 小字（霞鶩文楷、sm、字距 4、muted；觀鳥地点省份 / 系列入口描述共用） */
 @mixin meta-text-sm {
     font-family: var(--font-meta);

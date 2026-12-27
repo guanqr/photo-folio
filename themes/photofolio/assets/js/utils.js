@@ -17,12 +17,15 @@ export function prefersReducedMotion() {
 
 // OSS CDN 图片宽度段（w_<n>）改写/读取：灯箱集合窄屏主图、底部缩略图条与
 // 展示图自然尺寸上限共用同一口径（2026-11-01 自三处正则收敛）
+const IMAGE_WIDTH_RE = /w_\d+/;
+const IMAGE_WIDTH_VALUE_RE = /w_(\d+)/;
+
 export function replaceImageWidth(url, width) {
-    return (url || '').replace(/w_\d+/, `w_${width}`);
+    return (url || '').replace(IMAGE_WIDTH_RE, `w_${width}`);
 }
 
 export function imageWidth(url) {
-    const match = /w_(\d+)/.exec(url || '');
+    const match = IMAGE_WIDTH_VALUE_RE.exec(url || '');
     return match ? parseInt(match[1], 10) : 0;
 }
 
@@ -174,36 +177,4 @@ export function anchorWhile(el, container, duration, edge = 'top') {
     activeAnchorCancel = stop;
     raf = requestAnimationFrame(step);
     return stop;
-}
-
-// 裸元素层栈（灯箱背景层用）：最新层 = 末位；剪枝只留末层
-// （延时由调用方传入，均取「淡入时长 + 50ms 余量」）；关闭时全清。
-// 层元素自身的状态标志（背景 _shown）由调用方维护。
-// clear 原地清空数组（外部持有 layers 引用时仍指向同一数组，不会失效）
-export function createLayerStack(pruneDelay) {
-    const stack = { layers: [], pruneTimer: null };
-    stack.schedulePrune = () => {
-        if (stack.pruneTimer) clearTimeout(stack.pruneTimer);
-        stack.pruneTimer = setTimeout(() => {
-            stack.pruneTimer = null;
-            while (stack.layers.length > 1) stack.layers.shift().remove();
-        }, pruneDelay);
-    };
-    stack.cancelPrune = () => {
-        if (stack.pruneTimer !== null) {
-            clearTimeout(stack.pruneTimer);
-            stack.pruneTimer = null;
-        }
-    };
-    // 硬上限：快速连切时新层可能迟迟不淡入、schedulePrune 不触发；只保留
-    // 最新 max 层，防止层数随切换次数线性增长（背景层使用）
-    stack.cap = (max) => {
-        while (stack.layers.length > max) stack.layers.shift().remove();
-    };
-    stack.clear = () => {
-        stack.cancelPrune();
-        stack.layers.forEach((el) => el.remove());
-        stack.layers.length = 0;
-    };
-    return stack;
 }

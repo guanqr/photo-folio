@@ -188,15 +188,11 @@
     }
 
     &::-webkit-scrollbar {
-        width: 0.375em; /* style-lint-ignore：自定义滚动条宽度 */
+        @include lightbox-scrollbar-width;
     }
 
     &::-webkit-scrollbar-thumb {
-        background: var(--color-lightbox-line);
-
-        &:hover {
-            background: var(--color-text-muted);
-        }
+        @include lightbox-scrollbar-thumb;
     }
 
     &::-webkit-scrollbar-track {

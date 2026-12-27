@@ -27,8 +27,7 @@
 }
 
 .lightbox-journal-refs-slot-inner > .lightbox-journal-refs {
-    min-height: 0;
-    overflow: hidden;
+    @include lightbox-section-clip;
 }
 
 .lightbox-journal-refs-trigger {
@@ -53,8 +52,7 @@
 }
 
 .lightbox-journal-refs-inner {
-    overflow: hidden;
-    min-height: 0;
+    @include lightbox-section-clip;
 }
 
 /* 展开后的区块标题：复用图表区块标题样式，与触发行文案同名 */

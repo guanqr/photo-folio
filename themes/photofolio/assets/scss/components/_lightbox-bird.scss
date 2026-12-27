@@ -31,8 +31,7 @@
 }
 
 .lightbox-bird-slot-inner > .lightbox-bird {
-    min-height: 0;
-    overflow: hidden;
+    @include lightbox-section-clip;
 }
 
 .lightbox-bird-trigger {
@@ -61,8 +60,7 @@
 .lightbox-bird-inner {
     /* 内层不能再留 padding：网格行 0fr 时 grid item 的 padding 仍占高度，
        收起态会残留约一行；首段间距放到内容元素上（行内裁剪可归零） */
-    overflow: hidden;
-    min-height: 0;
+    @include lightbox-section-clip;
 }
 
 /* 物种名标题行：左侧名称 + 下方种拉丁名、右侧保育等级标签；展开后随内容

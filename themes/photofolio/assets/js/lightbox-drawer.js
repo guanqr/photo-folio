@@ -14,8 +14,7 @@
  */
 import { prefersReducedMotion } from './utils.js';
 import { BP_LIGHTBOX_NARROW } from './breakpoints.js';
-import { createScrollAnimator } from './lightbox-drawer-scroll.js';
-import { createLightboxScrollbar } from './lightbox-drawer-scrollbar.js';
+import { createScrollAnimator, createLightboxScrollbar } from './lightbox-drawer-scroll.js';
 
 export function initLightboxDrawer({ lightbox, panel, panelDetails, panelToggle, metaEl, dirVerdict, reservedBottom }) {
     const narrowMedia = window.matchMedia(`(max-width: ${BP_LIGHTBOX_NARROW}px)`);

@@ -222,8 +222,7 @@ url = "https://example.com/source"
 | `lightbox-magnify.js` | 主图缩放：放大镜/滚轮/双指捏合（1×–4×）、拖动平移与钳制、面板/缩略图条隐藏、缩放过渡 |
 | `lightbox-swipe.js` | 触屏水平滑动切图 |
 | `lightbox-drawer.js` | 窄屏底部抽屉：展开/滚动模型、触底箭头重判与自动滚底；全屏中手势/重算挂起、退出重算；内容回滚动画由 `lightbox-drawer-scroll.js` 提供 |
-| `lightbox-drawer-scroll.js` | 灯箱抽屉内容回滚动画（rAF + CSS ease 牛顿迭代；取消时完成到目标并停止原生平滑滚动） |
-| `lightbox-drawer-scrollbar.js` | 窄屏详情自定义滚动条：位置/滑块更新、轨道点击与滑块拖动（独立处理指针事件，不触发抽屉拖拽） |
+| `lightbox-drawer-scroll.js` | 灯箱抽屉滚动控制：内容回滚动画（rAF + CSS ease 牛顿迭代；取消时完成到目标并停止原生平滑滚动）与窄屏自定义滚动条（位置/滑块更新、轨道点击与滑块拖动） |
 | `lightbox-meta.js` | 灯箱元信息行渲染 |
 | `lightbox-analysis.js` | 分析数据拉取/缓存/schema 校验/代次守卫与渲染编排（独立 entry，首次展开分析才加载；URL/预取口径见 data 模块） |
 | `lightbox-charts-paint.js` | 图表绘制层（纯渲染）：曲线派生、直方图/区域尺/色卡/饱和度/色相 SVG 绘制与补间 |
@@ -255,7 +254,7 @@ url = "https://example.com/source"
 | `sw.js` | Service Worker（PWA 离线缓存；哈希资源/分析 JSON/地图几何 SWR） |
 | `breakpoints.js` | JS 断点单源：`BP_DESKTOP_MIN` / `BP_LIGHTBOX_NARROW` + `readLayoutTiers()`（读 CSS 档位变量） |
 | `flip.js` | FLIP 常量与四件套：`FLIP_DURATION/TRANSITION`、`clearFlipInline` / `recordFlipRects` / `resetFlipFinish` / `scheduleFlipFinish` |
-| `utils.js` | 共享工具：`prefersReducedMotion`、图片就绪/URL/宽度、缓动、URL 状态、层栈、i18n 格式串、滚动锚定 |
+| `utils.js` | 共享工具：`prefersReducedMotion`、图片就绪/URL/宽度、缓动、URL 状态、i18n 格式串、滚动锚定 |
 | `analysis-meta.js` | 分析常量（管线生成，勿手改） |
 | `map-names.js` | 省名映射（地图工具生成，勿手改；仅含 PROVINCE_NAMES） |
 

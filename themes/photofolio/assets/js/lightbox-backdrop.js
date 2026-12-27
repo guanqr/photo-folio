@@ -8,9 +8,41 @@
  *   （时长 + 50ms 余量）——背景不会先于主图显示下一张（2026-11-09）
  * - 层按 DOM 顺序叠放（新层在后、天然压在上层），回调只操作本层元素——
  *   无跨层状态可翻转，快速连切/关闭重开不会串层
- * - 层栈（数组/剪枝定时/全清）复用 utils 的 createLayerStack 工具
+ * - 层栈（数组/剪枝定时/全清）由本模块 createLayerStack 工具管理
  */
-import { isImageReady, createLayerStack, prefersReducedMotion } from './utils.js';
+import { isImageReady, prefersReducedMotion } from './utils.js';
+
+// 裸元素层栈（灯箱背景层用）：最新层 = 末位；剪枝只留末层
+// （延时由调用方传入，均取「淡入时长 + 50ms 余量」）；关闭时全清。
+// 层元素自身的状态标志（背景 _shown）由调用方维护。
+// clear 原地清空数组（外部持有 layers 引用时仍指向同一数组，不会失效）
+export function createLayerStack(pruneDelay) {
+    const stack = { layers: [], pruneTimer: null };
+    stack.schedulePrune = () => {
+        if (stack.pruneTimer) clearTimeout(stack.pruneTimer);
+        stack.pruneTimer = setTimeout(() => {
+            stack.pruneTimer = null;
+            while (stack.layers.length > 1) stack.layers.shift().remove();
+        }, pruneDelay);
+    };
+    stack.cancelPrune = () => {
+        if (stack.pruneTimer !== null) {
+            clearTimeout(stack.pruneTimer);
+            stack.pruneTimer = null;
+        }
+    };
+    // 硬上限：快速连切时新层可能迟迟不淡入、schedulePrune 不触发；只保留
+    // 最新 max 层，防止层数随切换次数线性增长（背景层使用）
+    stack.cap = (max) => {
+        while (stack.layers.length > max) stack.layers.shift().remove();
+    };
+    stack.clear = () => {
+        stack.cancelPrune();
+        stack.layers.forEach((el) => el.remove());
+        stack.layers.length = 0;
+    };
+    return stack;
+}
 
 export function initLightboxBackdrop({ container, insertBefore }) {
     const reducedMotion = prefersReducedMotion();
