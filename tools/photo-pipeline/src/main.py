@@ -11,11 +11,12 @@ from PIL import Image
 
 from exif_utils import get_exif_info
 from hash_utils import file_md5
+from input_utils import collect_input_images
 from toml_utils import (
     detect_split_year, parse_photo_dir, repartition_shards, write_photo_dir)
 from watermark import process_image
 from analysis import is_analysis_stale, analyze_and_store, write_js_meta
-from oss_utils import create_bucket_from_config, sync_new_photos
+from oss_utils import create_bucket_from_config, sync_new_photos, delete_old_photos
 
 # 同名换图（source_hash 变化）时随 EXIF 一起更新的自动字段；手动字段
 # （alt/category/place/address/location/description/series/species/is_cover/featured）
@@ -31,6 +32,32 @@ def _get_image_size(path):
             return str(img.size[0]), str(img.size[1])
     except Exception:
         return "", ""
+
+
+def _src_name(src):
+    """从站点 src 取文件名（basename）。"""
+    return (src or "").replace("\\", "/").rsplit("/", 1)[-1]
+
+
+def _move_renamed_file(old_path, new_path):
+    """改名时迁移同名本地文件；返回是否已移动/已存在目标。
+
+    目标已存在时保留目标（不覆盖新文件）；大小写仅变更在 Windows 上
+    old/new 指向同一路径，经临时文件中转确保大小写真正落盘。
+    """
+    if old_path == new_path:
+        return True
+    if not os.path.exists(old_path):
+        return False
+    if old_path.casefold() == new_path.casefold():
+        tmp = old_path + f".rename-{os.getpid()}.tmp"
+        os.replace(old_path, tmp)
+        os.replace(tmp, new_path)
+        return True
+    if os.path.exists(new_path):
+        return False
+    os.replace(old_path, new_path)
+    return True
 
 
 def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
@@ -57,6 +84,15 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
     shards = []  # [(分片名, 条目)]，分片内即展示顺序（新→旧）
     src_to_entry = {}
     original_times = {}  # 既有条目的 time；变化时重新定位
+    renamed_old_files = []  # 本次自动改名的旧文件名（OSS 上传成功后清理旧对象）
+    renamed_new_files = []  # 改名后的新文件名（需强制上传新对象）
+    input_images = collect_input_images(input_dir)
+    input_hash_cache = {}
+
+    def _input_hash(path):
+        if path not in input_hash_cache:
+            input_hash_cache[path] = file_md5(path)
+        return input_hash_cache[path]
     if photos_dir:
         shards = parse_photo_dir(photos_dir)
         # 拆分阈值以现有 pre-YYYY 分片名为准，避免配置与数据布局不一致
@@ -68,22 +104,80 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
                         f"照片分片存在重复 src（拒绝重写，否则条目会被覆盖）：{entry['src']}")
                 src_to_entry[entry["src"]] = entry
                 original_times[entry["src"]] = entry.get("time", "")
+    # 自动识别原图改名：旧 src 对应的原图不存在，且存在唯一未被引用的新原图，
+    # 两者内容 MD5（旧条目 source_hash）一致。只改原图文件名、不改 TOML 即可；
+    # 自动更新 TOML src、迁移 output/analysis 文件，旧 OSS 对象待上传成功后清理。
+    if photos_dir:
+        input_keys = {name.casefold(): (name, path) for name, path in input_images}
+        referenced_keys = {
+            _src_name(e["src"]).casefold()
+            for _n, entries in shards for e in entries
+        }
+        missing_by_hash = {}
+        for _n, entries in shards:
+            for entry in entries:
+                name = _src_name(entry["src"])
+                if name.casefold() in input_keys:
+                    continue
+                h = entry.get("source_hash", "")
+                if h:
+                    missing_by_hash.setdefault(h, []).append(entry)
+        unused_by_hash = {}
+        for name, path in input_images:
+            if name.casefold() in referenced_keys:
+                continue
+            unused_by_hash.setdefault(_input_hash(path), []).append((name, path))
+        for h, entries_list in missing_by_hash.items():
+            candidates = unused_by_hash.get(h, [])
+            if len(entries_list) == 1 and len(candidates) == 1:
+                entry = entries_list[0]
+                old_src = entry["src"]
+                old_name = _src_name(old_src)
+                new_name, _new_path = candidates[0]
+                new_src = f"/images/photos/{new_name}"
+                del src_to_entry[old_src]
+                entry["src"] = new_src
+                src_to_entry[new_src] = entry
+                if old_src in original_times:
+                    original_times[new_src] = original_times.pop(old_src)
+                try:
+                    _move_renamed_file(
+                        os.path.join(output_dir, old_name),
+                        os.path.join(output_dir, new_name))
+                except OSError as e:
+                    print(f"⚠️  改名后 output 文件迁移失败（{old_name} → {new_name}）：{e}")
+                if analysis_dir:
+                    try:
+                        _move_renamed_file(
+                            os.path.join(analysis_dir, os.path.splitext(old_name)[0] + ".json"),
+                            os.path.join(analysis_dir, os.path.splitext(new_name)[0] + ".json"))
+                    except OSError as e:
+                        print(f"⚠️  改名后分析结果迁移失败（{old_name} → {new_name}）：{e}")
+                renamed_old_files.append(old_name)
+                renamed_new_files.append(new_name)
+                print(f"🔁 识别到改名：{old_name} → {new_name}")
+            elif len(entries_list) == 1 and len(candidates) > 1:
+                old_name = _src_name(entries_list[0]["src"])
+                cand_names = "、".join(n for n, _p in candidates)
+                print(f"⚠️  无法唯一匹配改名：{old_name} 内容匹配多个新原图（{cand_names}），跳过自动改名")
+            elif len(entries_list) > 1 and candidates:
+                names = "、".join(_src_name(e["src"]) for e in entries_list)
+                print(f"⚠️  无法唯一匹配改名：多个条目内容相同（{names}），跳过自动改名")
+
     skipped = 0
     processed = 0
     analyzed = 0
-    processed_files = []  # 记录本次实际处理的文件名
+    processed_files = list(renamed_new_files)  # 本次实际处理/改名需强制上传的文件名
     new_entries = []  # 本次新增的条目（需手填 alt/category 等元数据）
-    for f in sorted(os.listdir(input_dir)):
-        if not f.lower().endswith((".jpg", ".jpeg")):
-            continue
-
-        input_path = os.path.join(input_dir, f)
+    # 原图目录可任意分子文件夹分类：递归收集全部图片，输出/分析/站点 src
+    # 仍统一使用 basename 平铺（重名在扫描阶段报错，见 input_utils.py）
+    for f, input_path in input_images:
         output_path = os.path.join(output_dir, f)
         src = f"/images/photos/{f}" if photos_dir else None
         entry = src_to_entry.get(src) if src else None
         is_new = src is not None and src not in src_to_entry
         # 输入图内容哈希（全 32 位）：同名换图保留旧 mtime 也能发现（2026-10-28）
-        input_hash = file_md5(input_path) if photos_dir else None
+        input_hash = _input_hash(input_path) if photos_dir else None
 
         needs_reprocess = True
         source_changed = True
@@ -229,7 +323,7 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
     if new_entries:
         summary += f"，新增 {len(new_entries)} 条（需补手填字段）"
     print(summary)
-    return processed_files, src_to_entry, planned
+    return processed_files, src_to_entry, planned, renamed_old_files
 
 
 def _load_config():
@@ -303,9 +397,13 @@ def run(force=False):
         return
 
     print("===== 开始处理 =====")
-    processed_files, src_to_entry, planned_shards = batch_process(
-        INPUT_FOLDER, OUTPUT_FOLDER, photos_dir=PHOTOS_DIR, split_year=SPLIT_YEAR,
-        analysis_dir=ANALYSIS_DIR, force=force)
+    try:
+        processed_files, src_to_entry, planned_shards, renamed_old_files = batch_process(
+            INPUT_FOLDER, OUTPUT_FOLDER, photos_dir=PHOTOS_DIR, split_year=SPLIT_YEAR,
+            analysis_dir=ANALYSIS_DIR, force=force)
+    except ValueError as e:
+        print(f"❌ {e}")
+        return
     print("===== 全部完成 =====")
 
     # 先传 OSS，成功后才写分片：上传失败时站点数据保持旧版本，
@@ -313,14 +411,26 @@ def run(force=False):
     bucket = create_bucket_from_config()
     if bucket:
         print("===== 开始上传 OSS =====")
+        allowed_files = None
+        if PHOTOS_DIR and src_to_entry:
+            allowed_files = [_src_name(e["src"]) for e in src_to_entry.values()]
         try:
-            sync_new_photos(OUTPUT_FOLDER, bucket, force_files=processed_files)
+            sync_new_photos(
+                OUTPUT_FOLDER, bucket, force_files=processed_files,
+                allowed_files=allowed_files)
         except Exception as e:
             print(f"❌ OSS 上传失败：{e}")
             print("   照片数据未写入；请修复网络/凭证后重新运行"
                   "（建议 --force，确保云端全部为新版本）")
             return
         print("===== OSS 上传完成 =====")
+        if renamed_old_files:
+            referenced = {_src_name(e["src"]).casefold() for e in src_to_entry.values()}
+            obsolete = [f for f in renamed_old_files if f.casefold() not in referenced]
+            if obsolete:
+                delete_old_photos(bucket, obsolete)
+    elif renamed_old_files:
+        print("⚠️  未配置 OSS，旧 OSS 对象未自动清理；可稍后运行 list_orphan_photos.py 核对")
 
     if PHOTOS_DIR and src_to_entry:
         write_photo_dir(PHOTOS_DIR, planned_shards)

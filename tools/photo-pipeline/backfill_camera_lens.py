@@ -7,6 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+from input_utils import map_input_images
 from exif_utils import get_exif_info
 from toml_utils import parse_photo_dir, write_photo_dir
 
@@ -17,6 +18,11 @@ def main():
         sys.exit(1)
     originals_dir = sys.argv[1]
     photo_dirs = sys.argv[2:]
+    try:
+        originals = map_input_images(originals_dir)
+    except ValueError as e:
+        print(f"❌ {e}")
+        sys.exit(1)
 
     for photos_dir in photo_dirs:
         shards = parse_photo_dir(photos_dir)
@@ -26,8 +32,8 @@ def main():
         for _name, entries in shards:
             for e in entries:
                 name = os.path.basename(e.get("src", ""))
-                img_path = os.path.join(originals_dir, name)
-                if not os.path.exists(img_path):
+                img_path = originals.get(name)
+                if not img_path:
                     missing_file += 1
                     continue
                 info = get_exif_info(img_path)

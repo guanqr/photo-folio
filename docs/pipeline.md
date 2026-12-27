@@ -5,7 +5,8 @@
 ## 流程与数据更新
 
 - **入口**：管线目录内 `python run.py [--force]`——批量处理原图 → 输出图，并**直写 `data/photos/` 分片**（按拍摄年份拆分，站点唯一数据源）；依赖 Pillow、oss2（requirements.txt）
-- **路径配置**：`pipeline_config.json`（gitignore，example 为通用占位路径）指定照片输入/输出目录（在仓库外、必填，未配置则退出提示）；`photos_dir` 缺省 data/photos；`photos_split_from_year` 缺省 2024——早于该年份的照片统一写入 `pre-<年份>.toml`
+- **路径配置**：`pipeline_config.json`（gitignore，example 为通用占位路径）指定照片输入/输出目录（在仓库外、必填，未配置则退出提示）；`input_dir` 内可按题材/月份等任意层级子资料夹分类，管线递归读取全部 `.jpg`/`.jpeg`（`src/input_utils.py`），输出图仍平铺到 `output_dir` 根目录、站点 `src` 与图像分析只取 basename，不保留子资料夹结构；不同子资料夹出现同名原图会在处理前报错列出冲突路径（避免平铺覆盖，各 backfill 脚本同样走该扫描）；`photos_dir` 缺省 data/photos；`photos_split_from_year` 缺省 2024——早于该年份的照片统一写入 `pre-<年份>.toml`
+- **照片改名自动化**：只需改 `input_dir` 中原图文件名再运行 `run.py`——按旧条目 `source_hash` 与未被引用新原图的内容 MD5 做唯一匹配，自动回写 TOML `src`（保留手填字段/顺序/`published`）、迁移 `output_dir` 图与 `static/analysis/` JSON（内容未变不重算），上传新 OSS 对象成功后删除不再被任何条目引用的旧 OSS 对象；多候选/多旧条目同内容时不自动改名并警告，缺 `source_hash` 的旧条目需先回填；`sync_new_photos` 只上传当前 TOML 引用文件（output 中未引用残留旧图不再重传 OSS）
 - **处理流程**：长边缩放 1920px → 水印「Guanqr Photography @ 年份」（独立透明图层 + alpha_composite 控制透明度；颜色按水印文字实际渲染 bbox 的平均亮度自动黑白——2026-10-29 起，原底部 100px 全宽平均会被左右暗部拉低、水印中间亮时误选白字；年份取 EXIF DateTimeOriginal 回退 DateTime）→ JPEG 质量 95 起逐级降 5 压缩至 ≤400KB（最低降至 10；仍超限打印警告不中断——BytesIO 内存完成，不落临时文件）；**图像分析为独立步骤**（src/analysis.py）：对全分辨率原图（加水印前口径）单趟逐像素预计算统计，结果写 `static/analysis/{文件名}.json`（v7 算法版本号、约 8KB/张；RGB 通道直方图在线性 sRGB → ProPhoto 原色 → sRGB 传递函数编码域逐像素累积——消除 8-bit sRGB 通道端点削波堆积；色卡在 OKLab 感知空间做确定性加权最远点种子 + 加权 k-means，不足 6 色时在主色簇内按真实成员拆分补足（不再向纯黑/纯白混合）；色卡与色相加权同属逐像素融合单趟——全分辨率只付一次，见下增量策略）
 - **分析常量单源**：`analysis.py` 的 `ANALYSIS_VERSION`、影调区界/剪裁、區域/色相分段数为唯一源头；管线启动时生成 `themes/photofolio/assets/js/analysis-meta.js`（文件头标注生成勿手改），灯箱 `lightbox-analysis.js` import，不得再写 JS 本地副本
 - **EXIF 焦距口径**：`get_exif_info` 优先读取 `FocalLengthIn35mmFilm`（41989，35mm 等效焦距），缺失、为 0 或非法时回退 `FocalLength`（37386）；手机物理焦距（如 4mm）不得直接写入站点（2026-11-04）

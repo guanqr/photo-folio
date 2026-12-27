@@ -15,6 +15,7 @@ tools/photo-pipeline/
 ├── list_orphan_photos.py    # OSS 孤儿对象核对（只读）
 ├── src/                     # 源代码
 │   ├── main.py              # 调度逻辑 + 路径配置读取
+│   ├── input_utils.py       # 原图目录递归扫描（允许任意子文件夹；basename 重名报错）
 │   ├── compat.py            # Windows stdout UTF-8 / 原子写 / JS 取整
 │   ├── exif_utils.py        # EXIF 提取
 │   ├── hash_utils.py        # 文件内容 MD5
@@ -42,7 +43,7 @@ python scripts/download_font.py
 
 2. 复制 `pipeline_config.example.json` 为 `pipeline_config.json`，填写照片输入/输出目录（必填，照片目录在仓库外；photos_dir 可省略，缺省 data/photos；photos_split_from_year 可省略，缺省 2024；analysis_dir 可省略，缺省 static/analysis/）
 3. （可选）复制 `oss_config.example.json` 为 `oss_config.json` 并填写 OSS 凭证（文件已 gitignore，不会入库）
-4. 将需要处理的 `.jpg` / `.jpeg` 照片放入配置的输入目录
+4. 将需要处理的 `.jpg` / `.jpeg` 照片放入配置的输入目录（`input_dir` 内可按题材/月份等任意層級分子資料夾整理；管線遞迴讀取全部圖片，輸出圖仍平鋪到 `output_dir` 根目錄、站點 `src` 只取檔名，不保留子資料夾結構）。不同子資料夾出現同名原圖時，因平鋪輸出會互相覆蓋，管線與回填腳本會在處理前報錯並列出衝突路徑
 
 ## 使用方法
 
@@ -53,6 +54,16 @@ python run.py --force    # 全量重跑（忽略 source_hash 增量检测）
 ```
 
 原图自带 EXIF GPS 时坐标已直接写入照片分片（无 GPS 留空）；仍缺坐标的照片再填 `address` 后运行 `python tools/geocode/geocode-photos.py`（站点根目录，详见站点 README）。
+
+### 照片改名
+
+只需要把 `input_dir` 里的原图改名，然后重新运行 `python run.py`，不需要手动改 TOML、删除 output 旧图或手动清理 OSS：
+
+- 管线按 `source_hash`（原图内容 MD5）匹配「旧 src 已无对应原图」的条目与「未被引用且内容相同」的新原图；只有唯一匹配时才自动识别改名。
+- 自动更新 `data/photos/` 对应条目的 `src`（保留手填字段、`published`、顺序与系列归属），并把 `output_photos/<旧名>`、`static/analysis/<旧名>.json` 迁移为新名；内容未变不重算水印/分析。
+- 上传新文件名到 OSS 成功后，自动删除不再被任何条目引用的旧 OSS 对象（`images/photos/<旧名>`）；删除失败只警告，可用 `list_orphan_photos.py` 核对。
+- 若同一内容存在多个旧条目或多个新原图，无法唯一匹配时打印警告并跳过自动改名，不会误改。
+- 旧条目缺少 `source_hash` 时无法自动匹配，需先运行 `backfill_source_hash.py`。
 
 ## 处理内容
 
@@ -128,6 +139,6 @@ python list_orphan_photos.py <photos目录>
 
 ## 增量处理
 
-只处理新增或源图内容变化的照片（照片分片的 `source_hash` 与输入文件 MD5 比较），未变化的自动跳过；同名换图（source_hash 变化）成功重出后会同步更新 focus/iso/aperture/shutter/time/camera/lens 等 EXIF 字段（lat/lng 仅新图自带 GPS 时更新），手动字段保留。`python run.py --force` 忽略该检测、重新处理全部照片。OSS 同步：本次实际处理过的照片始终覆盖上传；未处理但在云端缺失的文件也会补传（避免本地有、云端无的 404）；其余跳过；待传文件默认 4 线程并发（`sync_new_photos(..., max_workers=N)` 可调，1 = 串行）。**图像分析为独立惰性步骤**：结果缺失或算法版本（JSON 的 v 字段）过期才重算；`--force` 仅重出图时不重算分析（源图未变），首次接入自动全量回填（一次性逐像素成本），此后日常运行只分析新增照片。每次运行都会按输出图字节重算 `hash`（未变化时值相同），上传对象写入一年 `immutable` 长缓存——图片 URL 带内容哈希，可放心缓存，同名换图会生成新 URL。
+只处理新增或源图内容变化的照片（照片分片的 `source_hash` 与输入文件 MD5 比较），未变化的自动跳过；同名换图（source_hash 变化）成功重出后会同步更新 focus/iso/aperture/shutter/time/camera/lens 等 EXIF 字段（lat/lng 仅新图自带 GPS 时更新），手动字段保留。`python run.py --force` 忽略该检测、重新处理全部照片。OSS 同步：本次实际处理/改名的照片始终覆盖上传；未处理但在云端缺失的**当前 TOML 引用文件**也会补传（避免本地有、云端无的 404）；output 目录中未被任何条目引用的残留旧图不会上传；其余跳过；待传文件默认 4 线程并发（`sync_new_photos(..., max_workers=N)` 可调，1 = 串行）。**图像分析为独立惰性步骤**：结果缺失或算法版本（JSON 的 v 字段）过期才重算；`--force` 仅重出图时不重算分析（源图未变），首次接入自动全量回填（一次性逐像素成本），此后日常运行只分析新增照片。每次运行都会按输出图字节重算 `hash`（未变化时值相同），上传对象写入一年 `immutable` 长缓存——图片 URL 带内容哈希，可放心缓存，同名换图会生成新 URL。
 
 输出图与各照片分片均采用临时文件 + `os.replace` 原子写（TOML 固定 LF）；OSS 上传成功后才写分片，上传失败时站点数据保持旧版本。新增照片会打印「请填写 alt/category/place/location」提醒，并在总结中计数。

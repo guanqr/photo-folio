@@ -20,13 +20,14 @@ def upload_to_oss(local_path, object_name, bucket):
     return f"https://{bucket.bucket_name}.{bucket.endpoint.replace('https://', '')}/{object_name}"
 
 
-def sync_new_photos(output_dir, bucket, oss_prefix="images/photos/", force_files=None, max_workers=4):
+def sync_new_photos(output_dir, bucket, oss_prefix="images/photos/", force_files=None, max_workers=4, allowed_files=None):
     """
     将 output_dir 中的图片上传到 OSS。
 
     上传策略：
-    - force_files 中的文件（本次实际处理过的）始终上传覆盖
+    - force_files 中的文件（本次实际处理/改名的）始终上传覆盖
     - 不在 force_files 中但 OSS 上不存在的文件也会上传（首次上传）
+    - allowed_files 给定时只上传当前照片分片引用的文件（残留的旧输出不上传）
     - 其他文件跳过（未变化）
     - 待上传文件按 max_workers 并发（默认 4；1 = 串行），上传结果仍按文件名顺序打印
     """
@@ -34,6 +35,7 @@ def sync_new_photos(output_dir, bucket, oss_prefix="images/photos/", force_files
         return
 
     force_set = set(force_files) if force_files else set()
+    allowed_set = {f.casefold() for f in allowed_files} if allowed_files is not None else None
 
     # 获取 OSS 上已有文件集合——分页拉取（oss2 默认单页 100 条）：对象超 100
     # 时单页结果不完整、「已在 OSS」判定失效、未变化文件被重复上传（2026-10-18）
@@ -53,6 +55,8 @@ def sync_new_photos(output_dir, bucket, oss_prefix="images/photos/", force_files
     skipped = 0
     for f in sorted(os.listdir(output_dir)):
         if not f.lower().endswith((".jpg", ".jpeg")):
+            continue
+        if allowed_set is not None and f.casefold() not in allowed_set:
             continue
 
         object_name = oss_prefix + f
@@ -102,6 +106,25 @@ def sync_new_photos(output_dir, bucket, oss_prefix="images/photos/", force_files
         uploaded += 1
 
     print(f"☁️  OSS 上传 {uploaded} 张，跳过 {skipped} 张（未变化）")
+
+
+def delete_old_photos(bucket, file_names, oss_prefix="images/photos/"):
+    """删除改名后不再被引用的旧 OSS 对象（上传新对象成功之后调用）。"""
+    deleted = 0
+    failed = 0
+    for f in sorted(set(file_names)):
+        key = oss_prefix + f
+        try:
+            bucket.delete_object(key)
+            print(f"🗑️  已删除旧 OSS 对象：{key}")
+            deleted += 1
+        except Exception as e:
+            print(f"⚠️  旧 OSS 对象删除失败：{key}  {e}")
+            failed += 1
+    if failed:
+        print(f"⚠️  OSS 旧对象清理：删除 {deleted} 个，失败 {failed} 个（可用 list_orphan_photos.py 核对）")
+    elif deleted:
+        print(f"🗑️  OSS 旧对象清理完成：删除 {deleted} 个")
 
 
 def create_bucket_from_config():
