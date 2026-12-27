@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """EXIF 信息提取"""
 import re
+from datetime import datetime
 from PIL import Image
 from PIL.ExifTags import TAGS
 from fractions import Fraction
@@ -71,8 +72,16 @@ def _normalize_time(value):
     if len(s) < 10:
         return ""
     date = s[:10].replace(":", "-")
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return ""
     rest = s[10:19]
     if len(rest) == 9 and rest[0] in (" ", "T") and rest[3] == ":":
+        try:
+            datetime.strptime(date + " " + rest[1:], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return date
         return date + rest
     return date
 

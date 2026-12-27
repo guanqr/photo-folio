@@ -1,0 +1,39 @@
+{{- /* 分类封面统一选取（categories-cards.html 与 categories/directory.html JSON-LD 共用）：
+       custom = 使用 section front matter cover；latest-landscape = 按 time 取最新横构图。
+       返回 dict：src / hash / width / height / photo（photo 为命中的完整照片对象，可 false）。 */ -}}
+{{- $section := .section -}}
+{{- $allPhotos := .allPhotos -}}
+{{- $coverMode := .coverMode -}}
+{{- $src := "" -}}
+{{- $hash := "" -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $photo := false -}}
+{{- if eq $coverMode "custom" -}}
+    {{- with $section.Params.cover -}}
+        {{- $src = . -}}
+        {{- $hash = partialCached "utils/photo-hash.html" (dict "src" .) . -}}
+        {{- range first 1 (where $allPhotos "src" .) -}}
+            {{- $photo = . -}}
+            {{- $width = .width -}}
+            {{- $height = .height -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- $sectionName := $section.File.ContentBaseName -}}
+    {{- $categoryPhotos := where $allPhotos "category" $sectionName -}}
+    {{- $coverTime := "" -}}
+    {{- range $categoryPhotos -}}
+        {{- if and .width .height (ge (int .width) (int .height)) -}}
+            {{- if or (not $src) (gt .time $coverTime) -}}
+                {{- $src = .src -}}
+                {{- $hash = .hash -}}
+                {{- $coverTime = .time -}}
+                {{- $width = .width -}}
+                {{- $height = .height -}}
+                {{- $photo = . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict "src" $src "hash" $hash "width" $width "height" $height "photo" $photo) -}}

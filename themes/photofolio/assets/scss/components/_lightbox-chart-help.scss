@@ -5,6 +5,7 @@
    与标题同字号（--icon-md = 1em）、flex 居中，与文字等高对齐；点击由
    lightbox-analysis-help.js 在灯箱根节点下弹出 fixed 气泡（2026-11-15） */
 .lightbox-chart-help {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -24,6 +25,17 @@
     svg {
         width: 100%;
         height: 100%;
+    }
+
+    /* 透明擴充點擊區至 24px 正方形，圖標視覺尺寸不變 */
+    &::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(var(--space-sm) * 2);
+        height: calc(var(--space-sm) * 2);
+        transform: translate(-50%, -50%);
     }
 
     &:hover,

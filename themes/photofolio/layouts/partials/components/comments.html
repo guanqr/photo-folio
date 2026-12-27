@@ -9,6 +9,10 @@
        面板/遮罩 z-index 為 --z-comments（1010，低於燈箱 9999），不蓋住燈箱。 */ -}}
 {{- $waline := site.Params.waline -}}
 {{- if and $waline $waline.enable -}}
+{{- $highlighter := true -}}
+{{- if isset $waline "highlighter" }}{{ $highlighter = $waline.highlighter }}{{ end -}}
+{{- $copyright := true -}}
+{{- if isset $waline "copyright" }}{{ $copyright = $waline.copyright }}{{ end -}}
 {{- $cfg := dict
     "serverURL" ($waline.serverURL | default "")
     "lang" ($waline.lang | default "zh-TW")
@@ -19,9 +23,9 @@
     "login" ($waline.login | default "enabled")
     "pageSize" ($waline.pageSize | default 10)
     "imageUploader" ($waline.imageUploader | default false)
-    "highlighter" ($waline.highlighter | default true)
+    "highlighter" $highlighter
     "search" ($waline.search | default false)
-    "copyright" ($waline.copyright | default true)
+    "copyright" $copyright
     "locale" (dict
         "nick" (i18n "waline_nick")
         "mail" (i18n "waline_mail")

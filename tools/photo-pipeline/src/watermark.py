@@ -2,7 +2,7 @@
 """水印生成与图片处理"""
 import os
 from io import BytesIO
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from compat import atomic_write_bytes
 
@@ -64,7 +64,7 @@ def process_image(input_path, output_path, exif_info, target_long_side=1920, max
     photo_year = get_year(exif_info)
 
     with Image.open(input_path) as img:
-        img = img.convert("RGB")
+        img = ImageOps.exif_transpose(img).convert("RGB")
         original_w, original_h = img.size
 
         if original_w >= original_h:

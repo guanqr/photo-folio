@@ -14,6 +14,13 @@
             stored = 'light';
         }
         document.documentElement.setAttribute('data-theme', stored);
+        document.documentElement.classList.add('js');
+        // 核心 bundle / collection-reveal 未能就绪时的兜底：4s 后放出全部入場元素
+        setTimeout(function () {
+            if (!document.documentElement.classList.contains('reveal-ready')) {
+                document.documentElement.classList.remove('js');
+            }
+        }, 4000);
     })();
     </script>
     {{- partial "head.html" . -}}

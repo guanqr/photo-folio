@@ -84,7 +84,7 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
     shards = []  # [(分片名, 条目)]，分片内即展示顺序（新→旧）
     src_to_entry = {}
     original_times = {}  # 既有条目的 time；变化时重新定位
-    renamed_old_files = []  # 本次自动改名的旧文件名（OSS 上传成功后清理旧对象）
+    rename_records = []  # 本次自动改名 [(旧文件名, entry)]；成功后过滤给 OSS 清理
     renamed_new_files = []  # 改名后的新文件名（需强制上传新对象）
     input_images = collect_input_images(input_dir)
     input_hash_cache = {}
@@ -104,11 +104,73 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
                         f"照片分片存在重复 src（拒绝重写，否则条目会被覆盖）：{entry['src']}")
                 src_to_entry[entry["src"]] = entry
                 original_times[entry["src"]] = entry.get("time", "")
-    # 自动识别原图改名：旧 src 对应的原图不存在，且存在唯一未被引用的新原图，
+    forced_entry_ids = set()  # 改名目标残留冲突：强制重处理/重分析
+
+    def _apply_rename(entry, new_name):
+        """把 entry 的 src 改为 new_name 并迁移 output/analysis 本地文件。"""
+        old_src = entry["src"]
+        old_name = _src_name(old_src)
+        new_src = f"/images/photos/{new_name}"
+        del src_to_entry[old_src]
+        entry["src"] = new_src
+        src_to_entry[new_src] = entry
+        if old_src in original_times:
+            original_times[new_src] = original_times.pop(old_src)
+        old_out = os.path.join(output_dir, old_name)
+        new_out = os.path.join(output_dir, new_name)
+        conflict = False
+        if old_out.casefold() != new_out.casefold() and os.path.exists(new_out):
+            conflict = True
+            print(f"⚠️  改名目标 output 已存在，强制重新处理：{old_name} → {new_name}")
+        else:
+            try:
+                _move_renamed_file(old_out, new_out)
+            except OSError as e:
+                print(f"⚠️  改名后 output 文件迁移失败（{old_name} → {new_name}）：{e}")
+                conflict = True
+        if analysis_dir:
+            old_json = os.path.join(analysis_dir, os.path.splitext(old_name)[0] + ".json")
+            new_json = os.path.join(analysis_dir, os.path.splitext(new_name)[0] + ".json")
+            if old_json.casefold() != new_json.casefold() and os.path.exists(new_json):
+                conflict = True
+                print(f"⚠️  改名目标分析结果已存在，强制重新分析：{old_name} → {new_name}")
+            else:
+                try:
+                    _move_renamed_file(old_json, new_json)
+                except OSError as e:
+                    print(f"⚠️  改名后分析结果迁移失败（{old_name} → {new_name}）：{e}")
+                    conflict = True
+        if conflict:
+            forced_entry_ids.add(id(entry))
+        rename_records.append((old_name, entry))
+        renamed_new_files.append(new_name)
+        print(f"🔁 识别到改名：{old_name} → {new_name}")
+
+    # 自动识别原图改名：① 仅大小写改名（旧名不在输入精确名集合、casefold 匹配唯一
+    # 输入）优先处理；② 旧 src 对应的原图不存在，且存在唯一未被引用的新原图，
     # 两者内容 MD5（旧条目 source_hash）一致。只改原图文件名、不改 TOML 即可；
     # 自动更新 TOML src、迁移 output/analysis 文件，旧 OSS 对象待上传成功后清理。
     if photos_dir:
-        input_keys = {name.casefold(): (name, path) for name, path in input_images}
+        input_by_key = {name.casefold(): (name, path) for name, path in input_images}
+        input_exact = {name for name, _path in input_images}
+        handled = set()
+        for _n, entries in shards:
+            for entry in entries:
+                old_name = _src_name(entry["src"])
+                if old_name in input_exact:
+                    continue
+                cand = input_by_key.get(old_name.casefold())
+                if not cand or cand[0] == old_name:
+                    continue
+                new_name = cand[0]
+                new_src = f"/images/photos/{new_name}"
+                if new_src in src_to_entry:
+                    print(f"⚠️  无法自动大小写改名：{old_name} → {new_name}（目标 src 已存在），跳过")
+                    continue
+                _apply_rename(entry, new_name)
+                handled.add(id(entry))
+
+        input_keys = input_by_key
         referenced_keys = {
             _src_name(e["src"]).casefold()
             for _n, entries in shards for e in entries
@@ -116,6 +178,8 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
         missing_by_hash = {}
         for _n, entries in shards:
             for entry in entries:
+                if id(entry) in handled:
+                    continue
                 name = _src_name(entry["src"])
                 if name.casefold() in input_keys:
                     continue
@@ -131,31 +195,8 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
             candidates = unused_by_hash.get(h, [])
             if len(entries_list) == 1 and len(candidates) == 1:
                 entry = entries_list[0]
-                old_src = entry["src"]
-                old_name = _src_name(old_src)
                 new_name, _new_path = candidates[0]
-                new_src = f"/images/photos/{new_name}"
-                del src_to_entry[old_src]
-                entry["src"] = new_src
-                src_to_entry[new_src] = entry
-                if old_src in original_times:
-                    original_times[new_src] = original_times.pop(old_src)
-                try:
-                    _move_renamed_file(
-                        os.path.join(output_dir, old_name),
-                        os.path.join(output_dir, new_name))
-                except OSError as e:
-                    print(f"⚠️  改名后 output 文件迁移失败（{old_name} → {new_name}）：{e}")
-                if analysis_dir:
-                    try:
-                        _move_renamed_file(
-                            os.path.join(analysis_dir, os.path.splitext(old_name)[0] + ".json"),
-                            os.path.join(analysis_dir, os.path.splitext(new_name)[0] + ".json"))
-                    except OSError as e:
-                        print(f"⚠️  改名后分析结果迁移失败（{old_name} → {new_name}）：{e}")
-                renamed_old_files.append(old_name)
-                renamed_new_files.append(new_name)
-                print(f"🔁 识别到改名：{old_name} → {new_name}")
+                _apply_rename(entry, new_name)
             elif len(entries_list) == 1 and len(candidates) > 1:
                 old_name = _src_name(entries_list[0]["src"])
                 cand_names = "、".join(n for n, _p in candidates)
@@ -166,6 +207,7 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
 
     skipped = 0
     processed = 0
+    failed_entry_ids = set()
     analyzed = 0
     processed_files = list(renamed_new_files)  # 本次实际处理/改名需强制上传的文件名
     new_entries = []  # 本次新增的条目（需手填 alt/category 等元数据）
@@ -186,12 +228,18 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
                 # source_hash 缺失（旧数据）按变化处理；可先用
                 # backfill_source_hash.py 一次性回填以跳过首轮全量重处理
                 source_changed = entry.get("source_hash") != input_hash
+            elif photos_dir:
+                # 新照片遇到同名残留 output：不可信 mtime（旧输出常比新输入新），
+                # 一律重处理并重新分析，避免旧输出/分析错配到新条目
+                source_changed = True
             else:
-                # 无分片条目/未启用数据写入：退回 mtime 判定
+                # 未启用分片数据写入：退回 mtime 判定
                 source_changed = os.path.getmtime(output_path) < os.path.getmtime(input_path)
+        forced = entry is not None and id(entry) in forced_entry_ids
         # force 只强制重出全部图；图像分析仍按源图变化/缺失/版本惰性判定，
-        # 避免仅重出水印时无谓重算全分辨率分析（2026-10-29）
-        needs_reprocess = force or source_changed or not os.path.exists(output_path)
+        # 避免仅重出水印时无谓重算全分辨率分析（2026-10-29）；改名目标残留冲突
+        # 的 entry 需强制重出/重分析，避免沿用旧残留文件
+        needs_reprocess = force or forced or source_changed or not os.path.exists(output_path)
 
         # EXIF 只在需要处读取：已存在且未变化的照片跳过时不再逐张打开原图
         # （此前每次运行都为全部跳过照片做无效 I/O）；新条目即使输出已存在
@@ -211,6 +259,8 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
                 processed_files.append(f)
             except Exception as e:
                 print(f"❌ 处理失败：{f}  {e}")
+                if entry is not None:
+                    failed_entry_ids.add(id(entry))
         else:
             skipped += 1
 
@@ -221,7 +271,11 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
             # 一并更新；--force 重出同一张不覆盖手动修正过的 EXIF
             if source_changed and exif_info is not None:
                 for key in AUTO_EXIF_FIELDS:
-                    entry[key] = exif_info.get(key, "")
+                    value = exif_info.get(key, "")
+                    if key == "time" and not value:
+                        print(f"⚠️  {f} 新图缺少 EXIF 拍摄时间，保留原 time：{entry.get('time', '')}")
+                        continue
+                    entry[key] = value
                 # 坐标优先取 EXIF GPS：新图带了就覆盖（含地理编码旧值），
                 # 没带则保留原值——address 地理编码结果不能被空值冲掉
                 for key in ("lat", "lng"):
@@ -234,6 +288,7 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
             analysis_path = os.path.join(analysis_dir, os.path.splitext(f)[0] + ".json")
             if processed_ok and (
                 (source_changed and needs_reprocess)
+                or forced
                 or (not source_changed and is_analysis_stale(analysis_path))
             ):
                 try:
@@ -251,27 +306,30 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
             # src 指向从未生成/上传的 CDN 文件，站点出现 404 卡片且每次运行
             # 重复报分析失败。输出存在且处理成功（或本就跳过）才建条目
             if is_new and processed_ok and os.path.exists(output_path):
-                new_entry = {
-                    "src": src,
-                    "alt": "",
-                    "category": "",
-                    "focus": exif_info["focus"],
-                    "iso": exif_info["iso"],
-                    "aperture": exif_info["aperture"],
-                    "shutter": exif_info["shutter"],
-                    "time": exif_info["time"],
-                    "place": "",
-                    "lat": exif_info.get("lat", ""),
-                    "lng": exif_info.get("lng", ""),
-                    "location": "",
-                    "camera": exif_info.get("camera", ""),
-                    "lens": exif_info.get("lens", ""),
-                    "source_hash": input_hash,
-                    "published": published_now,
-                }
-                src_to_entry[src] = new_entry
-                new_entries.append(f)
-                print(f"🆕 新条目：{f}（请填写 alt/category/place/location 等手填字段）")
+                if not exif_info or not exif_info.get("time"):
+                    print(f"⚠️  新照片缺少 EXIF 拍摄时间，跳过写入条目：{f}（请检查原图或手动补录）")
+                else:
+                    new_entry = {
+                        "src": src,
+                        "alt": "",
+                        "category": "",
+                        "focus": exif_info["focus"],
+                        "iso": exif_info["iso"],
+                        "aperture": exif_info["aperture"],
+                        "shutter": exif_info["shutter"],
+                        "time": exif_info["time"],
+                        "place": "",
+                        "lat": exif_info.get("lat", ""),
+                        "lng": exif_info.get("lng", ""),
+                        "location": "",
+                        "camera": exif_info.get("camera", ""),
+                        "lens": exif_info.get("lens", ""),
+                        "source_hash": input_hash,
+                        "published": published_now,
+                    }
+                    src_to_entry[src] = new_entry
+                    new_entries.append(f)
+                    print(f"🆕 新条目：{f}（请填写 alt/category/place/location 等手填字段）")
 
     if photos_dir:
         # 处理完成后按输出图统一刷新宽高与哈希：重新处理/跳过/新条目一次覆盖，
@@ -323,6 +381,11 @@ def batch_process(input_dir, output_dir, photos_dir=None, split_year=2024,
     if new_entries:
         summary += f"，新增 {len(new_entries)} 条（需补手填字段）"
     print(summary)
+    renamed_old_files = [
+        old_name for old_name, entry in rename_records
+        if id(entry) not in failed_entry_ids
+        and os.path.exists(os.path.join(output_dir, _src_name(entry["src"])))
+    ]
     return processed_files, src_to_entry, planned, renamed_old_files
 
 
@@ -408,11 +471,16 @@ def run(force=False):
 
     # 先传 OSS，成功后才写分片：上传失败时站点数据保持旧版本，
     # 不会出现新 hash 指向未上传对象（2026-10-29）
-    bucket = create_bucket_from_config()
+    try:
+        bucket = create_bucket_from_config()
+    except ValueError as e:
+        print(f"❌ OSS 配置错误：{e}")
+        print("   照片数据未写入；请修复 oss_config.json 后重新运行")
+        return
     if bucket:
         print("===== 开始上传 OSS =====")
         allowed_files = None
-        if PHOTOS_DIR and src_to_entry:
+        if PHOTOS_DIR:
             allowed_files = [_src_name(e["src"]) for e in src_to_entry.values()]
         try:
             sync_new_photos(
@@ -424,16 +492,20 @@ def run(force=False):
                   "（建议 --force，确保云端全部为新版本）")
             return
         print("===== OSS 上传完成 =====")
-        if renamed_old_files:
-            referenced = {_src_name(e["src"]).casefold() for e in src_to_entry.values()}
-            obsolete = [f for f in renamed_old_files if f.casefold() not in referenced]
-            if obsolete:
-                delete_old_photos(bucket, obsolete)
-    elif renamed_old_files:
-        print("⚠️  未配置 OSS，旧 OSS 对象未自动清理；可稍后运行 list_orphan_photos.py 核对")
 
     if PHOTOS_DIR and src_to_entry:
         write_photo_dir(PHOTOS_DIR, planned_shards)
+
+    # 旧 OSS 对象清理放在分片写盘成功之后：若写盘失败，旧 TOML 仍指向旧对象，
+    # 不会出现旧对象已删而站点 404；失败只会留下可核对的孤儿对象
+    if bucket and renamed_old_files:
+        # OSS key 区分大小写：精确比较（仅大小写改名也需删除旧 key）
+        referenced = {_src_name(e["src"]) for e in src_to_entry.values()}
+        obsolete = [f for f in renamed_old_files if f not in referenced]
+        if obsolete:
+            delete_old_photos(bucket, obsolete)
+    elif renamed_old_files:
+        print("⚠️  未配置 OSS，旧 OSS 对象未自动清理；可稍后运行 list_orphan_photos.py 核对")
 
 
 if __name__ == "__main__":

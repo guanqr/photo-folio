@@ -249,7 +249,7 @@ url = "https://example.com/source"
 | `code-copy.js` | 正文程式碼複製按鈕：每次頁面初始化為 `.journal-content pre` 包裹 `.code-block` 並注入右上角按鈕（文案讀 `#js-entry-urls` 的 i18n data 屬性），複製時剔除 Chroma `.ln` 行號、成功顯示「已複製」1.6 秒；觸屏（hover: none）預設隱藏，點擊代碼區塊才顯示、點擊區塊外收起 |
 | `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/友鏈/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
-| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS（等宽字体样式表已全站装载，无需换页补注入）；顶部进度条由 `page-progress.js` 提供 |
+| `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS+Atom alternate 与 JSON-LD（等宽字体样式表已全站装载，无需换页补注入）；顶部进度条由 `page-progress.js` 提供 |
 | `page-progress.js` | SPA 导航顶部进度条：惰性创建 DOM、宽度模拟推进、完成后淡出收起；连续导航作废旧收尾定时器 |
 | `sw.js` | Service Worker（PWA 离线缓存；哈希资源/分析 JSON/地图几何 SWR） |
 | `breakpoints.js` | JS 断点单源：`BP_DESKTOP_MIN` / `BP_LIGHTBOX_NARROW` + `readLayoutTiers()`（读 CSS 档位变量） |
@@ -281,8 +281,8 @@ url = "https://example.com/source"
     categoryCover = "latest-landscape"     # 分类卡片封面：custom / latest-landscape
 
     # 瀑布流加载策略（首屏只揭示可见窗口，之后正常下拉逐行补载）
-    [params.card-grid]
-        rowLoadRatio = 0.5         # 下一行至少一半进入视口后才逐行加载
+    [params.grid]
+        rowLoadRatio = 0.25        # 下一行至少 1/4 进入视口后才逐行加载
         lcpPreload = 4             # 首行前 N 张卡片在 HTML 中直接写 src（0 关闭）
 
     # 歸檔页筛选维度开关（模板缺省仅 year；站点当前开启 scope/year）

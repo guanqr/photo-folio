@@ -218,7 +218,11 @@
 
 .stats-fold-toggle:checked ~ .stats-fold-btn { margin-top: var(--space-sm); }
 
-.stats-fold-toggle:focus-visible ~ .stats-fold-btn { color: var(--color-accent); }
+.stats-fold-toggle:focus-visible ~ .stats-fold-btn {
+    color: var(--color-accent);
+    outline: 0.125em solid var(--color-accent);
+    outline-offset: 0.125em;
+}
 
 .stats-icon,
 .stats-icon-up {

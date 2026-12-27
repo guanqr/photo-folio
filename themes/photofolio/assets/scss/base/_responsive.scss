@@ -54,8 +54,10 @@
         /* 负 z-index：垫在导航栏内容（站名等）之下、导航栏背景之上，
            面板背景从 top:0 统一填充整块区域时不遮挡站名 */
         z-index: var(--z-underlay);
-        height: auto;
-        overflow: visible;
+        /* 矮视口（横屏手机）菜单可内部滚动：不裁掉底部入口，也不链式滚动关闭菜单 */
+        max-height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         /* 不设 transition，JS 在用户点击汉堡按钮时动态注入，
            防止跨越 768px 断点时从桌面可见态过渡到移动隐藏态造成闪烁 */
 

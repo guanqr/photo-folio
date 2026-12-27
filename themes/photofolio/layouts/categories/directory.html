@@ -18,18 +18,19 @@
         name/日期/地点等元信息齐全，仅元信息、不含图片 URL） */}}
     {{ $coverImgs := slice }}
     {{ range .Sections.ByWeight }}
+        {{ $catTitle := .Title }}
+        {{ $cover := partial "utils/category-cover.html" (dict
+            "section" . "allPhotos" $sortedPhotos "coverMode" $coverMode) }}
         {{ if eq $coverMode "custom" }}
-            {{ with .Params.cover }}
-                {{ $coverImgs = $coverImgs | append (dict "src" . "alt" $.Title) }}
-            {{ end }}
-        {{ else }}
-            {{ $catPhotos := where $sortedPhotos "category" .File.ContentBaseName }}
-            {{ range $catPhotos }}
-                {{ if and .width .height (ge (int .width) (int .height)) }}
-                    {{ $coverImgs = $coverImgs | append . }}
-                    {{ break }}
+            {{ with $cover.src }}
+                {{ if $cover.photo }}
+                    {{ $coverImgs = $coverImgs | append (merge $cover.photo (dict "alt" $catTitle)) }}
+                {{ else }}
+                    {{ $coverImgs = $coverImgs | append (dict "src" . "alt" $catTitle) }}
                 {{ end }}
             {{ end }}
+        {{ else }}
+            {{ with $cover.photo }}{{ $coverImgs = $coverImgs | append . }}{{ end }}
         {{ end }}
     {{ end }}
     {{ partial "utils/jsonld-photos.html" (dict "photos" $coverImgs "title" .Title "url" .Permalink) }}

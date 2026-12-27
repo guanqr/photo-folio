@@ -23,13 +23,21 @@ DEFAULT_DIR = os.path.join(
 
 SPACING_PROPS = {
     "margin", "margin-top", "margin-bottom", "margin-left", "margin-right",
+    "margin-inline", "margin-inline-start", "margin-inline-end",
+    "margin-block", "margin-block-start", "margin-block-end",
     "padding", "padding-top", "padding-bottom", "padding-left", "padding-right",
+    "padding-inline", "padding-inline-start", "padding-inline-end",
+    "padding-block", "padding-block-start", "padding-block-end",
     "gap", "row-gap", "column-gap",
 }
 # 组件尺寸与定位：走 --icon-* / --control-* / --space-* token；
 # 图表高、色卡、头像、缩略图高等媒体/数据尺寸属例外，加 style-lint-ignore
 GEOMETRY_PROPS = {"width", "height"}
-POSITION_PROPS = {"top", "right", "bottom", "left"}
+POSITION_PROPS = {
+    "top", "right", "bottom", "left",
+    "inset", "inset-inline", "inset-inline-start", "inset-inline-end",
+    "inset-block", "inset-block-start", "inset-block-end",
+}
 # 展示级字号白名单（与 CLAUDE.md 的「字号唯一标尺」例外一致）
 DISPLAY_FONT_SIZES = {"3em", "6em"}
 MARKER = "style-lint-ignore"

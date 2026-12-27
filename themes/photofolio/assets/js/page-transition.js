@@ -115,6 +115,25 @@ export function initPageTransition(reinit) {
         // 条目同样不能重载）；search 由 pushQueryState 的 querystate 事件同步，
         // 筛选/灯箱查询状态前进后退仍会因 search 不同而 loadContent（2026-11-10 #22）
         if (location.pathname + location.search === renderedPath) return;
+        // 灯箱打开后 push ?p=，浏览器返回同页无 p 的 URL：就地关闭灯箱，
+        // 不重新 fetch/替换主内容，保留当前 DOM 与滚动位置
+        const targetPath = location.pathname + location.search;
+        const renderedUrl = new URL(renderedPath, location.origin);
+        const targetUrlObj = new URL(location.href);
+        if (renderedUrl.pathname === targetUrlObj.pathname) {
+            const renderedParams = new URLSearchParams(renderedUrl.search);
+            const targetParams = new URLSearchParams(targetUrlObj.search);
+            const lightboxSlug = renderedParams.get('p');
+            if (lightboxSlug && !targetParams.get('p')) {
+                renderedParams.delete('p');
+                targetParams.delete('p');
+                if (renderedParams.toString() === targetParams.toString()) {
+                    requestLightboxClose();
+                    renderedPath = targetPath;
+                    return;
+                }
+            }
+        }
         // 离开当前页前记录位置：此时 renderedPath 仍是被离开的页（location 已指向目标）
         rememberScroll();
         // 首次加载的页面（如首页）没有推入过状态（e.state 为 null）——
@@ -277,8 +296,9 @@ async function loadContent(url, restoreY = null) {
 }
 
 /* 同步 SPA 导航后的 head 元数据：首屏 head 由服务端渲染，换页只替换
-   .main-content 时 canonical/OG/Twitter/description/RSS alternate 会停留在旧页；
-   只替换这些页面级标签，站点级样式/字体（含 JSON-LD）保持不动。
+   .main-content 时 canonical/OG/Twitter/description/RSS+Atom alternate 与
+   页面级 JSON-LD（日誌 BlogPosting）会停留在旧页；目标页有对应标签时整体替换，
+   站点级样式/字体不动。
    按需等宽字体（head 中带 data-page-font 标记的 link）例外：目标页需要而当前
    文档尚未加载时补注入（旧代码丢掉了它，从首页切入日志/拍攝檔案页时
    JetBrains Mono 要刷新才生效，2026-12-16） */
@@ -289,6 +309,8 @@ function syncHead(doc) {
         'meta[name^="twitter:"]',
         'link[rel="canonical"]',
         'link[rel="alternate"][type="application/rss+xml"]',
+        'link[rel="alternate"][type="application/atom+xml"]',
+        'script[type="application/ld+json"]',
     ];
     selectors.forEach((selector) => {
         document.head.querySelectorAll(selector).forEach((el) => el.remove());
@@ -359,7 +381,7 @@ function commitPage(doc, url, restoreY = null) {
     }
     main.replaceChildren(fragment);
 
-    // 更新标题与页面级 head 元数据（description/canonical/OG/Twitter/RSS）
+    // 更新标题与页面级 head 元数据（description/canonical/OG/Twitter/RSS+Atom/JSON-LD）
     const newTitle = doc.querySelector('title');
     if (newTitle) document.title = newTitle.textContent;
     syncHead(doc);

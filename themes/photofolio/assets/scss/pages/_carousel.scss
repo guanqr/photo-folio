@@ -242,7 +242,7 @@
     display: block;
     width: 1.6em; /* style-lint-ignore：輪播進度條寬度（數據可視化） */
     height: 0.125em; /* style-lint-ignore：輪播進度條高度（發絲） */
-    background: hsla(var(--color-black-h), var(--color-black-s), var(--color-black-l), var(--alpha-4));
+    background: var(--color-border);
     overflow: hidden;
     transition: width var(--transition-standard), background-color var(--transition-standard);
 }

@@ -70,10 +70,10 @@ def geocode_amap(address, key):
     if data.get("status") != "1":
         info = data.get("info", "")
         infocode = str(data.get("infocode", ""))
-        # infocode 10001 key 无效 / 10003 配额耗尽 / 10004 限流等（1000 前缀）——
-        # 此类错误与地址无关、对后续全部请求同样成立，落 Nominatim 会把境内
-        # 中文地址交给境外服务、错误坐标静默写入（2026-10-18）
-        if infocode.startswith("1000"):
+        # infocode 100xx 为高德 key/权限/配额类错误（如 10001 key 无效、10003 配额耗尽、
+        # 10004 限流、10041 权限不足等）——此类错误与地址无关、对后续全部请求同样成立，
+        # 落 Nominatim 会把境内中文地址交给境外服务、错误坐标静默写入（2026-10-18）
+        if infocode.startswith("100"):
             raise AmapKeyError(f"amap {infocode}: {info}")
         raise RuntimeError(f"amap status {data.get('status')}: {info}")
     loc = (data.get("geocodes") or [{}])[0].get("location")

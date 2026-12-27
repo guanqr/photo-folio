@@ -13,7 +13,16 @@ export function initCollectionReveal() {
         categoryObserver = null;
     }
     const cards = document.querySelectorAll('.collection-card:not(.is-revealed)');
-    if (!cards.length) return;
+    if (!cards.length) {
+        document.documentElement.classList.add('reveal-ready');
+        return;
+    }
+    if (!('IntersectionObserver' in window)) {
+        cards.forEach((card) => card.classList.add('is-revealed'));
+        document.documentElement.classList.add('reveal-ready');
+        return;
+    }
+    document.documentElement.classList.add('reveal-ready');
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {

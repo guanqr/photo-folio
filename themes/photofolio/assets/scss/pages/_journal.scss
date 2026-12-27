@@ -172,6 +172,13 @@
     line-height: var(--leading-heading);
     color: var(--color-text);
     transition: color var(--duration-500) var(--ease-in-out);
+
+    /* 透明鋪滿所在行：日期/行內空白也可點擊整行連結 */
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
 }
 
 .journal-archive-date {

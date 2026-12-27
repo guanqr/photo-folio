@@ -25,20 +25,20 @@
 
 输入：全分辨率 RGB 原图（管线处理链上、加水印之前的原图口径——分析对象
 是照片本身而非压缩产物，也不含水印文字污染）。
-输出：static/analysis/{文件名}.json（schema 版本由 v 字段标识，当前 v6——
+输出：static/analysis/{文件名}.json（schema 版本由 v 字段标识，当前 v7——
 算法改动时递增 ANALYSIS_VERSION，旧结果由 main.py 的惰性判定自动重算）。
 """
 import json
 import math
 import os
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from compat import atomic_write_text, js_round as _js_round
 
 ANALYSIS_VERSION = 7  # v7：色卡改用 OKLab 感知聚类（确定性加权最远点种子 +
                       # 加权 k-means + 主色簇内拆分补足），替换 sRGB 欧氏距离
-                      # 与黑白混合补色（2026-12-09）——v6 JSON 由管线惰性判定
+                      # 与黑白混合补色（2026-12-09）——旧版本 JSON 由管线惰性判定
                       # 全量重算
 
 # ===== 影调/色彩阈值（与灯箱渲染口径一致） =====
@@ -614,6 +614,6 @@ def analyze_and_store(input_path, analysis_path):
     留截断文件，站点侧不会拉到半截 JSON；2026-10-21 审查修复 #7）；
     失败抛异常由调用方告警（不中断主流程，下次运行自动重试）"""
     with Image.open(input_path) as img:
-        result = analyze_image(img.convert("RGB"))
+        result = analyze_image(ImageOps.exif_transpose(img).convert("RGB"))
     os.makedirs(os.path.dirname(analysis_path), exist_ok=True)
     atomic_write_text(analysis_path, json.dumps(result, separators=(",", ":")))

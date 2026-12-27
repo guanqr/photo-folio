@@ -90,11 +90,8 @@ export function initLightboxAnalysisSection({
         // 清除 revealSynced 写入的内联 opacity（内联压过 .is-open 的类级 opacity，
         // 不清理则触发行收起只有裁剪没有淡出）
         trigger.style.opacity = '';
-        // 收起前显式移出子树内焦点：点击收起按钮的焦点若留在 wrap 内，
-        // aria-hidden 生效时 Chrome 报「Blocked aria-hidden」并阻断隐藏——
-        // inert 的焦点移出在部分浏览器同帧 a11y 更新之后才生效、时序不可靠，
-        // 显式 blur 同步确定（2026-10-20）；inert 一并保留（Tab 序兜底）
-        if (!open && wrap.contains(document.activeElement)) document.activeElement.blur();
+        // 收起前捕获焦点是否在待收起内容内；收起后移回触发行而非 blur 到 body
+        const focusInWrap = !open && wrap.contains(document.activeElement);
         wrap.inert = !open;
         wrap.setAttribute('aria-hidden', open ? 'false' : 'true');
         // 窄屏：开合期间把当前按钮（展开=触发行、收起=底部收起按钮）锚定在
@@ -182,6 +179,7 @@ export function initLightboxAnalysisSection({
             // scrollTop 钳制到新的可滚动上限，分析触发行保持在原位置附近
             // （2026-11-02 用户反馈：回顶会把图像分析按钮移出视口）
         }
+        if (focusInWrap) trigger.focus({ preventScroll: true });
         drawer.refresh(); // 内容高度变化：刷新箭头状态（桌面 is-fit 由 ResizeObserver 重判）
     }
 

@@ -55,14 +55,14 @@
                         "fallbackWidth" $coverWidth
                         "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
                         "quality" ($cfg.quality | default 80)
-                        "alt" $cover.series
+                        "alt" ""
                         "imgWidth" $cover.width
                         "imgHeight" $cover.height
                         "loading" "eager"
                         "fetchpriority" true) }}
                 {{ else }}
                     {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" $cover.src "hash" ($cover.hash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                    <img src="{{ $coverUrl }}" alt="{{ $cover.series }}" loading="lazy"{{ with $cover.width }} width="{{ . }}"{{ end }}{{ with $cover.height }} height="{{ . }}"{{ end }}>
+                    <img src="{{ $coverUrl }}" alt="" loading="lazy"{{ with $cover.width }} width="{{ . }}"{{ end }}{{ with $cover.height }} height="{{ . }}"{{ end }}>
                 {{ end }}
             </div>
             <div class="collection-info">

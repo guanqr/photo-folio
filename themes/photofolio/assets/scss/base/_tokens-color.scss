@@ -21,10 +21,8 @@
     @include defineColorHSL(--color-bg-card, 42, 50%, 95.5%); /* #f8f5ef 卡片紙面 */
     @include defineColorHSL(--color-text, 45, 7%, 11%); /* #1d1c19 墨色 */
     @include defineColorHSL(--color-text-secondary, 38, 8%, 29%); /* #4f4b44 次要墨色 */
-    @include defineColorHSL(--color-text-muted, 39, 8%, 40.5%); /* #6f6a5f 淡墨（對紙底 ≥ 4.5:1） */
+    @include defineColorHSL(--color-text-muted, 39, 8%, 39.5%); /* #6d675d 淡墨（對紙底/次層 ≥ 4.5:1） */
     @include defineColorHSL(--color-accent, 7, 53%, 39%); /* #9a3c2f 朱砂強調色 */
-    /* 燈箱節氣標識：印泥朱紅（固定色，不隨明暗主題切換；2026-11-23） */
-    @include defineColorHSL(--color-seal, 6, 58%, 47%);
     @include defineColorHSL(--color-border, 39, 21%, 81%); /* #d8d1c4 髮絲分隔線 */
     /* 燈箱內部細線（燈箱固定暗色，不隨站點主題）：比暗色 --color-border（20%）略淺的
        暖灰，供面板分隔線/圖表括線/進度條軌道/縮略圖邊框/載入轉圈使用，避免在暗面過沉

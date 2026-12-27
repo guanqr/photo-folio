@@ -16,35 +16,12 @@
         {{- $cardLink := $section.RelPermalink -}}
         {{- $categoryPhotos := where $.allPhotos "category" $sectionName -}}
         {{- $photoCount := len $categoryPhotos -}}
-        {{- $coverImg := "" -}}
-        {{- $coverHash := "" -}}
-        {{- $coverTime := "" -}}
-        {{- $coverWidthAttr := 0 -}}
-        {{- $coverHeightAttr := 0 -}}
-        {{- if eq $.coverMode "custom" -}}
-            {{- $coverImg = $section.Params.cover -}}
-            {{- with $coverImg -}}
-                {{- $coverHash = partialCached "utils/photo-hash.html" (dict "src" .) . -}}
-                {{- range first 1 (where $.allPhotos "src" $coverImg) -}}
-                    {{- $coverWidthAttr = .width -}}
-                    {{- $coverHeightAttr = .height -}}
-                {{- end -}}
-            {{- end -}}
-        {{- else -}}
-            {{- /* 取“最新”横构图：按 time 取最大，不依赖展示顺序（照片数据
-                   可手动调序，2026-11-20） */ -}}
-            {{- range $categoryPhotos -}}
-                {{- if and .width .height (ge (int .width) (int .height)) -}}
-                    {{- if or (not $coverImg) (gt .time $coverTime) -}}
-                        {{- $coverImg = .src -}}
-                        {{- $coverHash = .hash -}}
-                        {{- $coverTime = .time -}}
-                        {{- $coverWidthAttr = .width -}}
-                        {{- $coverHeightAttr = .height -}}
-                    {{- end -}}
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
+        {{- $cover := partial "utils/category-cover.html" (dict
+            "section" $section "allPhotos" $.allPhotos "coverMode" $.coverMode) -}}
+        {{- $coverImg := $cover.src -}}
+        {{- $coverHash := $cover.hash -}}
+        {{- $coverWidthAttr := $cover.width -}}
+        {{- $coverHeightAttr := $cover.height -}}
         <a href="{{ $cardLink }}" class="collection-card">
             <div class="collection-media">
                 {{- with $coverImg -}}
@@ -57,14 +34,14 @@
                             "fallbackWidth" $coverWidth
                             "sizes" "(min-width: 1001px) 374px, (min-width: 501px) 50vw, 100vw"
                             "quality" ($cfg.quality | default 80)
-                            "alt" $cardTitle
+                            "alt" ""
                             "imgWidth" $coverWidthAttr
                             "imgHeight" $coverHeightAttr
                             "loading" "eager"
                             "fetchpriority" true) }}
                     {{ else }}
                         {{ $coverUrl := partial "utils/img-url-cached.html" (dict "src" . "hash" ($coverHash | default "") "site" site "width" $coverWidth "mode" "lfit" "format" "avif" "quality" ($cfg.quality | default 80)) }}
-                        <img src="{{ $coverUrl }}" alt="{{ $cardTitle }}" loading="lazy"{{ with $coverWidthAttr }} width="{{ . }}"{{ end }}{{ with $coverHeightAttr }} height="{{ . }}"{{ end }}>
+                        <img src="{{ $coverUrl }}" alt="" loading="lazy"{{ with $coverWidthAttr }} width="{{ . }}"{{ end }}{{ with $coverHeightAttr }} height="{{ . }}"{{ end }}>
                     {{ end }}
                 {{- end -}}
             </div>

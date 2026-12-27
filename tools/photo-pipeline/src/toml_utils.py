@@ -40,6 +40,26 @@ def _fromstr(value):
     return value.replace('\\"', '"').replace("\\\\", "\\")
 
 
+def _strip_inline_comment(line):
+    """剥离引号外的行尾 # 注释（仅解析双引号基本字符串；引号内 # 与转义引号保留）"""
+    in_str = False
+    escaped = False
+    for i, ch in enumerate(line):
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+        else:
+            if ch == '"':
+                in_str = True
+            elif ch == "#":
+                return line[:i]
+    return line
+
+
 def parse_toml_entries(toml_path):
     """解析 TOML，返回条目列表 [{src, alt, category, ...}]"""
     entries = []
@@ -55,6 +75,7 @@ def parse_toml_entries(toml_path):
             continue
         entry = {}
         for line in block.splitlines():
+            line = _strip_inline_comment(line)
             s = line.strip()
             if not s or s.startswith("#"):
                 continue

@@ -7,33 +7,39 @@
  *   onChange（onChange 可選，如卡片網格需要 FLIP 動畫）
  * - 檔位信號只讀 CSS 變量（breakpoints.js 的 readLayoutTiers），不用
  *   matchMedia/innerWidth——iPad Safari 旋轉後可能陳舊
+ * - registry 按 selector 模組級持久化：orientation 訂閱只註冊一次，SPA 多次
+ *   呼叫只更新 config / 清理舊網格，不累積閉包
  */
 import { onOrientationChange } from './breakpoints.js';
 
-export function initTieredGridObserver({
-    selector,
-    initValue,
-    desiredValue,
-    applyValue,
-    onChange = null
-}) {
-    const observed = new Map(); // grid → { ro, value }
+const registries = new Map(); // selector → { config, observed: Map<grid, {ro, value}> }
 
-    const recheck = (grid, entry) => {
-        if (!grid.isConnected) return;
-        const next = desiredValue(entry.value);
-        if (next === entry.value) return;
-        if (onChange) onChange(grid, entry, next);
-        else applyValue(grid, next);
-        entry.value = next;
-    };
+function recheck(reg, grid, entry) {
+    if (!grid.isConnected) return;
+    const { desiredValue, applyValue, onChange } = reg.config;
+    const next = desiredValue(entry.value);
+    if (next === entry.value) return;
+    if (onChange) onChange(grid, entry, next);
+    else applyValue(grid, next);
+    entry.value = next;
+}
 
-    const recheckAll = () => {
-        for (const [grid, entry] of observed) recheck(grid, entry);
-    };
+function recheckAll(reg) {
+    for (const [grid, entry] of reg.observed) recheck(reg, grid, entry);
+}
 
-    // 旋轉等視口變化：CSS 檔位已重估，但 ResizeObserver 可能因 iPad 視口陳舊未觸發
-    onOrientationChange(recheckAll);
+export function initTieredGridObserver(config) {
+    const { selector } = config;
+    let reg = registries.get(selector);
+    if (!reg) {
+        reg = { config, observed: new Map() };
+        registries.set(selector, reg);
+        // 旋轉等視口變化：CSS 檔位已重估，但 ResizeObserver 可能因 iPad 視口陳舊未觸發
+        onOrientationChange(() => recheckAll(reg));
+    } else {
+        reg.config = config;
+    }
+    const { observed } = reg;
 
     // 清理已脫離文檔的舊網格觀察器（SPA 換頁）
     for (const [grid, entry] of observed) {
@@ -45,8 +51,8 @@ export function initTieredGridObserver({
 
     document.querySelectorAll(selector).forEach((grid) => {
         if (observed.has(grid)) return;
-        const entry = { ro: null, value: initValue(grid) };
-        applyValue(grid, entry.value); // 立即接管列數（內聯樣式覆蓋 CSS 媒體查詢降級）
+        const entry = { ro: null, value: config.initValue(grid) };
+        config.applyValue(grid, entry.value); // 立即接管列數（內聯樣式覆蓋 CSS 媒體查詢降級）
         if ('ResizeObserver' in window) {
             // 排 rAF 執行（不在 RO 回調裡直接寫樣式）：回調內改動被觀察網格的尺寸
             // 會觸發 "ResizeObserver loop completed with undelivered notifications"
@@ -56,7 +62,7 @@ export function initTieredGridObserver({
                 pending = true;
                 requestAnimationFrame(() => {
                     pending = false;
-                    recheck(grid, entry);
+                    recheck(reg, grid, entry);
                 });
             });
             entry.ro.observe(grid);

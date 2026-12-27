@@ -87,6 +87,8 @@ export function createMasonryFilter({
         }
         revealInitialRows(grid);
         updateRowsOnScroll(grid);
+        grid.classList.add('masonry-ready');
+        grid.classList.remove('is-masonry-pending');
     }
 
     return { restartMasonryGrid, cancelPendingRestart };

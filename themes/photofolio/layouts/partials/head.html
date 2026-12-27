@@ -3,14 +3,18 @@
 <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}</title>
 
 {{/* SEO */}}
-{{ $desc := .Params.description | default .Site.Params.description }}
+{{ $desc := .Params.description }}
+{{ if and (not $desc) .IsPage (eq .Section "journal") }}
+    {{ $desc = .Content | replaceRE `(?s)<figure\b.*?</figure>` "" | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 }}
+{{ end }}
+{{ $desc = $desc | default .Site.Params.description }}
 <meta name="description" content="{{ $desc }}">
-<meta name="robots" content="index, follow">
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex, follow">{{ else }}<meta name="robots" content="index, follow">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
-{{ with .OutputFormats.Get "rss" }}
+{{ with site.Home.OutputFormats.Get "rss" }}
     <link rel="alternate" type="{{ .MediaType.Type }}" title="{{ site.Title }}" href="{{ .Permalink }}">
 {{ end }}
-{{ with .OutputFormats.Get "atom" }}
+{{ with site.Home.OutputFormats.Get "atom" }}
     <link rel="alternate" type="{{ .MediaType.Type }}" title="{{ site.Title }}" href="{{ .Permalink }}">
 {{ end }}
 
@@ -22,7 +26,7 @@
 {{/* Open Graph */}}
 <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}">
 <meta property="og:description" content="{{ $desc }}">
-<meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
+<meta property="og:type" content="{{ if and .IsPage (eq .Section "journal") }}article{{ else }}website{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="{{ .Site.Title }}">
 {{/* 页面 cover 是 front matter 的路径字符串：经照片数据反查哈希，封面换图同样换 URL。
@@ -75,11 +79,22 @@
    page-transition.js syncHead() 跨頁時確認存在 */}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/guanqr/fonts@build/css/jetbrainsmono.min.css" media="print" onload="this.media='all'" data-page-font="mono">
 
-{{/* 瀑布流入口预加载：list 入口在核心 bundle 执行后才动态注入，慢网冷缓存
-   下会晚于 4s 兜底；head 预取让它与 CSS/核心 bundle 并行下载。 */}}
-{{ if in (slice "archives" "categories" "series" "footprint") .Section }}
+{{/* 瀑布流/地图入口预加载：入口在核心 bundle 执行后才动态注入，慢网冷缓存
+   下会晚于 4s 兜底；head 预取让它与 CSS/核心 bundle 并行下载。
+   仅真正渲染 masonry 的页面预加载 list；足迹根页预加载 map。 */}}
+{{ $needsListPreload := false }}
+{{ if eq .Section "archives" }}
+    {{ $needsListPreload = true }}
+{{ else if in (slice "categories" "series" "footprint") .Section }}
+    {{ if or .IsPage (not .Parent.IsHome) }}{{ $needsListPreload = true }}{{ end }}
+{{ end }}
+{{ if $needsListPreload }}
     {{ $listBundle := partialCached "utils/entry-bundle.html" (dict "name" "list" "path" "js/entries/list.js") "list" }}
     <link rel="preload" as="script" href="{{ $listBundle.RelPermalink }}">
+{{ end }}
+{{ if and (eq .Section "footprint") (not .IsPage) .Parent.IsHome }}
+    {{ $mapBundle := partialCached "utils/entry-bundle.html" (dict "name" "map" "path" "js/entries/map.js") "map" }}
+    <link rel="preload" as="script" href="{{ $mapBundle.RelPermalink }}">
 {{ end }}
 
 {{/* Favicon / Web App meta：站点级（见 partials/site-meta.html） */}}

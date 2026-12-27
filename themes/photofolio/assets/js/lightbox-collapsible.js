@@ -118,25 +118,29 @@ export function createLightboxCollapsible({
             if (next) {
                 centerComp.cancel(); // 釋放本側收起凍結（引用計數）
                 drawer.cancelScroll();
-            } else {
+            } else if (!prefersReducedMotion()) {
                 // 頂對齊 + 凍結/輸入掛起由 centerComp.begin 的引用計數接管
                 //（多個收起並行時只有最後一個結束才釋放，2026-11-10 #20）
                 scrollContainer.classList.add('no-margin-center');
                 const currentSlotH = slotEl ? slotEl.offsetHeight : 0;
                 const finalDetailsH = scrollContainer.scrollHeight - currentSlotH + measureClosedSlotHeight();
-                if (!prefersReducedMotion()) centerComp.begin(finalDetailsH);
+                centerComp.begin(finalDetailsH);
                 // 0.4s 收起過渡 + 50ms 餘量（與 slideTransition 同長，不再等 650ms
                 // 造成「先滑到位再停一拍」的兩段式，2026-11-10 審查 #29）
                 fitFreezeTimer = setTimeout(() => {
                     fitFreezeTimer = null;
                     centerComp.finish();
-                }, prefersReducedMotion() ? 0 : CLOSE_FINISH_MS);
+                }, CLOSE_FINISH_MS);
             }
         }
+        const focusInBody = !next && body.contains(document.activeElement);
         open = next;
-        // 收起時顯式移出子樹焦點：inert 生效前焦點可能仍在內容連結上
-        if (!open && body.contains(document.activeElement)) document.activeElement.blur();
+        // 收起時將焦點交回觸發行（inert 生效前先移出，避免落回 body）
         syncOpen();
+        if (focusInBody) {
+            if (trigger && typeof trigger.focus === 'function') trigger.focus({ preventScroll: true });
+            else if (fallbackFocus) fallbackFocus.focus({ preventScroll: true });
+        }
         if (drawer) {
             drawer.remeasure(); // 窄屏：內容高度變化後重測抽屜高度
             drawer.refresh(); // 箭頭方向補判（高度過渡本身無滾動事件）

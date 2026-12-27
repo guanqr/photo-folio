@@ -15,7 +15,6 @@ import { initLightboxJournalRefs } from './lightbox-journal-refs.js';
 import { loadEntry } from './entry-loader.js';
 import { prefetchAnalysis as prefetchAnalysisData } from './lightbox-analysis-data.js';
 import { BP_LIGHTBOX_NARROW } from './breakpoints.js';
-import { revealUpToItem } from './masonry.js';
 import { LIGHTBOX_CLOSE_EVENT } from './lightbox-bridge.js';
 import { getRestartPromise, getPlanItems } from './masonry-state.js';
 
@@ -426,7 +425,9 @@ export function initLightbox() {
     // 点击作品打开
     document.addEventListener('click', (e) => {
         if (e.target.closest('a')) return; // 链接点击（站内链接等）不触发灯箱
-        const wrapper = e.target.closest('.photo-trigger, [data-lightbox-photo]');
+        const card = e.target.closest('.photo-card');
+        const wrapper = e.target.closest('.photo-trigger, [data-lightbox-photo]')
+            || (card ? card.querySelector('.photo-trigger') : null);
         if (!wrapper) return;
         const img = wrapper.querySelector('img');
         if (!img) return;
@@ -556,7 +557,9 @@ export async function openLightboxFromUrl() {
         const img = item.querySelector('img.photo-img');
         // 视口窗口外的作品尚未渲染（is-hidden、无 src）：建立目标所在行后复核
         if (item.classList.contains('is-hidden') || !img || !img.getAttribute('src')) {
-            await revealUpToItem(grid, item);
+            const listEntry = await loadEntry('list');
+            if (grid !== document.getElementById('masonry-grid')) return;
+            await listEntry.revealUpToItem(grid, item);
             if (grid !== document.getElementById('masonry-grid')) return;
             const planAfter = getPlanItems(grid);
             if (planAfter && !planAfter.includes(item)) return;

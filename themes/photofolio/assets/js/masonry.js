@@ -117,9 +117,10 @@ export function initMasonry(skipInitialReveal = false) {
     if (!skipInitialReveal) {
         revealInitialRows(grid);
         updateRowsOnScroll(grid);
+        grid.classList.add('masonry-ready');
+        grid.classList.remove('is-masonry-pending'); // 真实高度已建立，解除两行占位
     }
-    grid.classList.add('masonry-ready');
-    grid.classList.remove('is-masonry-pending'); // 真实高度已建立，解除两行占位
+    // skipInitialReveal：等 masonry-filter.js restartGrid 按筛选结果重建后再宣告 ready
 }
 
 /* ===== 行计划与窗口渲染 ===== */

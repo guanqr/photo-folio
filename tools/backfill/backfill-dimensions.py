@@ -61,6 +61,10 @@ def main():
     cdn_base = read_cdn_base()
     shards = parse_photo_dir(str(PHOTO_DIR))
     entries = [e for _name, items in shards for e in items]
+    stripped = 0
+    for e in entries:
+        if e.pop("orientation", None) is not None:
+            stripped += 1
     todo = [e for e in entries if not (e.get("width") and e.get("height"))]
     print(f"共 {len(entries)} 条记录，待回填 {len(todo)} 条")
 
@@ -74,9 +78,10 @@ def main():
             failed += 1
             print(f"✗ {e['src']}  {err}")
 
-    if done:
+    if done or stripped:
         write_photo_dir(str(PHOTO_DIR), shards)
-    print(f"完成：成功 {done}，失败 {failed}，已写回 data/photos/")
+    suffix = f"，剥离 orientation {stripped} 条" if stripped else ""
+    print(f"完成：成功 {done}，失败 {failed}{suffix}，已写回 data/photos/")
 
 
 if __name__ == "__main__":

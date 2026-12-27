@@ -59,6 +59,7 @@ export function initMobileNav() {
         nav.style.transition = TRANSITION_STYLE;
         nav.classList.toggle('active');
         btn.classList.toggle('active');
+        btn.setAttribute('aria-expanded', nav.classList.contains('active') ? 'true' : 'false');
 
         nav.addEventListener('transitionend', pendingEnd = () => {
             finishTransition();

@@ -113,7 +113,9 @@ export function initLightboxBoot() {
     document.addEventListener('click', (e) => {
         if (booted) return;
         if (e.target.closest('a')) return;
-        const wrapper = e.target.closest('.photo-trigger, [data-lightbox-photo]');
+        const card = e.target.closest('.photo-card');
+        const wrapper = e.target.closest('.photo-trigger, [data-lightbox-photo]')
+            || (card ? card.querySelector('.photo-trigger') : null);
         if (!wrapper) return;
         e.preventDefault();
         e.stopPropagation();
@@ -141,7 +143,7 @@ export function initLightboxBoot() {
     document.addEventListener('pointerover', (e) => {
         if (booted || bootPromise) return;
         if (e.pointerType && e.pointerType !== 'mouse') return;
-        if (!e.target.closest('.photo-trigger, [data-lightbox-photo]')) return;
+        if (!e.target.closest('.photo-card, .photo-trigger, [data-lightbox-photo]')) return;
         bootLightbox().catch(() => { /* 留给点击重试 */ });
     }, { passive: true });
 
@@ -151,7 +153,7 @@ export function initLightboxBoot() {
     document.addEventListener('pointerdown', (e) => {
         if (booted || bootPromise) return;
         if (e.pointerType === 'mouse' || e.isPrimary === false) return;
-        if (!e.target.closest('.photo-trigger, [data-lightbox-photo]')) return;
+        if (!e.target.closest('.photo-card, .photo-trigger, [data-lightbox-photo]')) return;
         bootLightbox().catch(() => { /* 留给点击重试 */ });
     }, { passive: true });
 

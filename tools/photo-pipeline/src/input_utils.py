@@ -24,16 +24,16 @@ def collect_input_images(input_dir):
             found.append((name, full_path, rel_path))
     found.sort(key=lambda item: item[2].replace(os.sep, "/").casefold())
 
-    seen = {}  # casefold(basename) -> relative path
+    seen = {}  # casefold(stem) -> relative path（分析 JSON / 站点 slug 只使用主文件名）
     conflicts = []
     for name, _full, rel in found:
-        key = name.casefold()
+        key = os.path.splitext(name)[0].casefold()
         if key in seen:
             conflicts.append((seen[key], rel))
         else:
             seen[key] = rel
     if conflicts:
-        lines = ["输入目录存在同名图片（平铺输出与站点 src 只使用文件名，重名会互相覆盖）："]
+        lines = ["输入目录存在主文件名相同的图片（忽略扩展名；平铺输出与分析结果只使用主文件名，重名会互相覆盖）："]
         lines.extend(f"  - {first} 与 {second}" for first, second in conflicts)
         raise ValueError("\n".join(lines))
 

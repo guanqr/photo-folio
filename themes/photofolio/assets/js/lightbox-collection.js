@@ -58,8 +58,10 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     let cachedGen = -1;
     let cachedPlan = null;
     let cachedPhotos = null;
+    let cachedFallbackKey = null; // 无网格页（日誌文章）按路径区分缓存，SPA 换页不串集合
     // 网格状态读取唯一口径（脏检查与 collect 快照共用——归一化只在此处定义，
     // 两处口径失同步会致缓存永不失效或永不命中）
+    const fallbackScope = () => location.pathname + location.search;
     const readGridState = () => {
         const grid = document.getElementById('masonry-grid');
         return {
@@ -71,7 +73,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
     const isGridDirty = () => {
         const s = readGridState();
         if (s.grid !== cachedGrid) return true;
-        if (!s.grid) return false;
+        if (!s.grid) return fallbackScope() !== cachedFallbackKey;
         return s.gen !== cachedGen || s.plan !== cachedPlan;
     };
     const collect = () => {
@@ -145,6 +147,7 @@ export function initLightboxCollection({ shortLens, narrowWidth = 1280 }) {
         cachedGrid = s.grid;
         cachedGen = s.gen;
         cachedPlan = s.plan;
+        cachedFallbackKey = s.grid ? null : fallbackScope();
         cachedPhotos = photos;
         return photos;
     };

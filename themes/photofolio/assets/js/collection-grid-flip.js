@@ -62,10 +62,14 @@ function flipColumns(grid, entry, nextCols) {
     grid.classList.add('is-flipping');
     // Invert：把卡片摆回旧位置与旧尺寸（位移 + 缩放，左上角同一起点复合）
     cards.forEach((card, i) => {
-        const dx = first[i].left - lasts[i].left;
-        const dy = first[i].top - lasts[i].top;
-        const sx = lasts[i].width ? first[i].width / lasts[i].width : 1;
-        const sy = lasts[i].height ? first[i].height / lasts[i].height : 1;
+        const a = first[i];
+        const b = lasts[i];
+        // 被 nth-child 隐藏的卡片矩形为 0：跳过，交给 CSS 显隐过渡
+        if (!a || !b || !a.width || !a.height || !b.width || !b.height) return;
+        const dx = a.left - b.left;
+        const dy = a.top - b.top;
+        const sx = a.width / b.width;
+        const sy = a.height / b.height;
         if (!dx && !dy && Math.abs(sx - 1) <= 0.001 && Math.abs(sy - 1) <= 0.001) return;
         card.style.transition = 'none';
         card.style.transformOrigin = '0 0';

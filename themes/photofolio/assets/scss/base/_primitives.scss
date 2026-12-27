@@ -25,13 +25,18 @@
     }
 }
 
-/* 滾動入場基類：只保留透明度淡入（畫冊方向取消位移，觀感靜態） */
+/* 滾動入場基類：只保留透明度淡入（畫冊方向取消位移，觀感靜態）；無 JS／JS 失敗時
+   預設可見，僅 html.js 激活時由 JS 揭示（避免靜態目錄卡片永久隱形） */
 %reveal-entry {
-    opacity: 0;
+    opacity: 1;
+}
 
-    &.is-revealed {
-        opacity: 1;
-    }
+html.js %reveal-entry {
+    opacity: 0;
+}
+
+html.js %reveal-entry.is-revealed {
+    opacity: 1;
 }
 
 /* Amstelvar 可变字体轴（拉丁字形，参考实现的手调值，2026-12-03）：
@@ -261,6 +266,12 @@
             opacity: 1;
             pointer-events: auto;
         }
+
+        /* 鍵盤/開關控制聚焦時仍可見可點（避免 hover:none 覆蓋 :focus） */
+        .journal-heading-wrap:focus-within .journal-anchor {
+            opacity: 1;
+            pointer-events: auto;
+        }
     }
 
     /* 无 JS 降级：固定窄屏阈值切到右侧 */
@@ -381,7 +392,7 @@
         .si,
         .sr,
         .ss,
-        .sx { color: var(--color-seal); }
+        .sx { color: var(--color-accent); }
 
         .m,
         .mb,
@@ -407,7 +418,7 @@
         .p { color: var(--color-text-secondary); }
 
         .err,
-        .gd { color: var(--color-seal); }
+        .gd { color: var(--color-accent); }
         .gi { color: var(--color-accent); }
     }
 }

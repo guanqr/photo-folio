@@ -124,12 +124,14 @@ export function fillTemplate(template, values) {
 // 的底边，避免收起按钮被裁剪后的布局位置失真）。滚到容器上/下尽头即停止
 // 锚定，让内容随整体移动（例如详情栏上/下方已无可滚动内容）。
 // 同一时间只允许一个锚定；切图/隐藏/断点/用户指针、键盘、滚轮输入都取消，
-// 避免旧 rAF 或两个折叠区互相抢写 scrollTop（2026-11-03 审查修复）
-let activeAnchorCancel = null;
+// 避免旧 rAF 或两个折叠区互相抢写 scrollTop（2026-11-03 审查修复）。
+// 图鉴 entry 与 lightbox 主 entry 各自打包本模块，槽位经全局 Symbol 共享
+const ANCHOR_REGISTRY = Symbol.for('pf.lightboxAnchorSlot');
+const anchorSlot = globalThis[ANCHOR_REGISTRY] || (globalThis[ANCHOR_REGISTRY] = { cancel: null });
 
 export function anchorWhile(el, container, duration, edge = 'top') {
     if (!el || !container) return () => {};
-    if (activeAnchorCancel) activeAnchorCancel();
+    if (anchorSlot.cancel) anchorSlot.cancel();
     const read = () => {
         const r = el.getBoundingClientRect();
         return edge === 'bottom' ? r.bottom : r.top;
@@ -146,7 +148,7 @@ export function anchorWhile(el, container, duration, edge = 'top') {
         document.removeEventListener('keydown', stop, true);
         document.removeEventListener('wheel', stop);
         window.removeEventListener('resize', stop);
-        if (activeAnchorCancel === stop) activeAnchorCancel = null;
+        if (anchorSlot.cancel === stop) anchorSlot.cancel = null;
     };
     const step = () => {
         if (stopped) return;
@@ -174,7 +176,7 @@ export function anchorWhile(el, container, duration, edge = 'top') {
     document.addEventListener('keydown', stop, { capture: true, once: true });
     document.addEventListener('wheel', stop, { passive: true, once: true });
     window.addEventListener('resize', stop, { once: true });
-    activeAnchorCancel = stop;
+    anchorSlot.cancel = stop;
     raf = requestAnimationFrame(step);
     return stop;
 }

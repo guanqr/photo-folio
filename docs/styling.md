@@ -16,7 +16,7 @@
     @include defineColorHSL(--color-bg-card, 42, 50%, 95.5%);
     @include defineColorHSL(--color-text, 45, 7%, 11%);
     @include defineColorHSL(--color-text-secondary, 38, 8%, 29%);
-    @include defineColorHSL(--color-text-muted, 39, 8%, 40.5%);
+    @include defineColorHSL(--color-text-muted, 39, 8%, 39.5%);
     @include defineColorHSL(--color-accent, 7, 53%, 39%);
     @include defineColorHSL(--color-border, 39, 21%, 81%);
     @include defineColorHSL(--color-lum-curve, 36, 48%, 38%);
@@ -35,7 +35,7 @@
 
 ### 语义颜色（派生自上方四元组）
 - 透明度阶梯：`--alpha-1 … --alpha-6`（按 1/φ 逐级递推，0.618 / 0.382 / 0.236 / 0.146 / 0.090 / 0.056）；`--color-accent-*` 引用其中四档；純 UI 遮罩、燈箱控件與邊框使用該階梯
-- 弱化文字：紙面 `--color-text-muted` 亮度 40.5%（對紙底 ≥ 4.5:1 WCAG AA）；暗色 `--color-text-muted` 亮度 53%（對暗底/卡片 ≥ 4.5:1）
+- 弱化文字：紙面 `--color-text-muted` 亮度 39.5%（對紙底/次層 ≥ 4.5:1 WCAG AA）；暗色 `--color-text-muted` 亮度 53%（對暗底/卡片 ≥ 4.5:1）
 - 背景遮罩：`--color-nav-surface`（`--color-bg` 不透明紙面）、`--color-lightbox-bg`（燈箱固定暗色，取暗色 `--color-bg`）
 - 叠加层：`--color-overlay-subtle`（暗=白 9% / 亮=黑 5.6%，遮罩/叠加用）
 - 足迹地图：`--color-map-fill`（低精度陆地填充）、`--color-map-region-fill`（高精度省/国区块，单层实色）、`--color-map-region-hover`（暖灰悬停色块）、`--color-map-border`（边界/海岸线）

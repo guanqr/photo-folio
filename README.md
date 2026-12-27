@@ -75,7 +75,7 @@
 
 - 透明度使用 1/φ 阶梯：`--alpha-1` 0.618 / `--alpha-2` 0.382 / `--alpha-3` 0.236 / `--alpha-4` 0.146 / `--alpha-5` 0.090 / `--alpha-6` 0.056；强调色、纯 UI 遮罩、卡片悬停、阴影与边框均引用该阶梯。
 - 默认展覽畫冊紙面：暖米白紙面底色 42°、墨色文字 45°、朱砂強調色 7°（暖調鄰近）；暗色暖墨夜讀：深暖灰底 40°、米白墨字 42°、陶朱強調色 9°；直方圖明度曲線用主題化 `--color-lum-curve`（紙面 36° / 暗色 40°）。
-- 主题与 UI 颜色一律经 HSL 分量变量派生，组件内不写 `#hex` / `rgb()` 字面量；数据可视化的 R/G/B 通道身份色是例外。弱化文字亮度：紙面 `--color-text-muted` 40.5%、暗色 53%，对背景/卡片对比度均达 WCAG AA。
+- 主题与 UI 颜色一律经 HSL 分量变量派生，组件内不写 `#hex` / `rgb()` 字面量；数据可视化的 R/G/B 通道身份色是例外。弱化文字亮度：紙面 `--color-text-muted` 39.5%、暗色 53%，对背景/卡片/次层对比度均达 WCAG AA。
 
 ### 圆角与阴影
 
@@ -179,6 +179,7 @@ photo-folio/
 │   ├── geocode/         # 照片地址地理编码（geocode-photos.py + config.json）
 │   ├── backfill/        # 照片宽高回填（backfill-dimensions.py）
 │   ├── friends/         # 友鏈頭像轉 PNG 上傳 OSS 並回寫 friends.toml（本機 avatars/ 已 gitignore）
+│   ├── solar-terms/     # 二十四节气日期表生成（generate.py 生成 data/solar_terms.toml）
 │   └── style-lint/      # 样式 / 断点 / token 自检（check_style.py、check_breakpoints.py、check_tokens.py，CI 构建前运行）
 ├── static/              # 静态文件（CNAME、robots.txt、analysis/ 图像分析 JSON 等）
 ├── themes/
@@ -347,7 +348,7 @@ dropCap = false   # 可选：关闭首字下沉，缺省开启
 | `params.typography` | 字体设置（fontLinks、字体名称、本地字体注入、基础字号 `baseFontSize`；其余字号档位按固定倍率写在 `_base.scss`，不开放配置） |
 | `params.galleryFilters` | 歸檔页筛选维度开关：`scope` / `year` / `location` / `category`（true 开启、false 关闭；模板缺省仅 year，站点当前开启 scope/year） |
 | `params.waline` | 懸浮評論（Waline）配置：`enable`、`serverURL`、`lang`、`emoji`、`commentSorting`、`meta`、`requiredMeta`、`login`、`pageSize`、`imageUploader`、`highlighter`、`search`、`copyright` |
-| `params.grid` | 瀑布流加载策略：`rowLoadRatio`（下一行至少多少比例进入视口后补载，默认 0.75，站点当前 0.5）；`lcpPreload`（首行前 N 张卡片在 HTML 直接写 src，默认 4，0 关闭）；首屏只揭示可见窗口内的行，不额外预载 |
+| `params.grid` | 瀑布流加载策略：`rowLoadRatio`（下一行至少多少比例进入视口后补载，默认 0.75，站点当前 0.25）；`lcpPreload`（首行前 N 张卡片在 HTML 直接写 src，默认 4，0 关闭）；首屏只揭示可见窗口内的行，不额外预载 |
 | `params.yearMergeBefore` | 年份合并分界：早于该年份的年份合并为一档，标签显示分界年本身（如 2024 → 「2024 前」，即 2023 及更早；0/缺省不合并），同时作用于歸檔页年份筛选与拍攝檔案頁年度走势 |
 | `params.jsonldPhotoLimit` | 列表页 JSON-LD 最多输出的照片条数（默认 24，0 = 不限；EXIF 明细不进 JSON-LD，`numberOfItems` 始终为真实总数） |
 | `taxonomies` | 已清空（站点不使用 Hugo 内置分类法；`content/categories/` 为普通 Section 层级） |

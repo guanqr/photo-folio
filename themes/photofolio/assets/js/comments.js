@@ -155,12 +155,17 @@ function openPanel() {
     toggleBtn.setAttribute('aria-expanded', 'true');
     document.documentElement.classList.add('comments-open');
     setBackgroundInert(true);
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    // 面板 visibility 过渡提交后再聚焦（同步 focus 会被尚未可见的样式忽略）
+    requestAnimationFrame(() => {
+        if (open && closeBtn) closeBtn.focus({ preventScroll: true });
+    });
     ensureWaline();
 }
 
 function closePanel(restoreFocus = true) {
     if (!open || !root) return;
+    // inert 的 focus-fixup 会先把焦点移回 body，必须先捕获再设 inert
+    const focusInside = restoreFocus && panel.contains(document.activeElement);
     open = false;
     root.classList.remove('is-open');
     panel.setAttribute('inert', '');
@@ -168,9 +173,7 @@ function closePanel(restoreFocus = true) {
     toggleBtn.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('comments-open');
     setBackgroundInert(false);
-    if (restoreFocus && panel.contains(document.activeElement)) {
-        toggleBtn.focus({ preventScroll: true });
-    }
+    if (focusInside) toggleBtn.focus({ preventScroll: true });
 }
 
 function onKeydown(e) {

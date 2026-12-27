@@ -17,11 +17,13 @@
  */
 // 共享收起冻结/输入挂起/顶对齐的引用计数：图像分析与觀鳥圖鑑各自持有 helper，
 // 但作用于同一 panel/panelDetails；一侧 finish/cancel 不得提前释放另一侧仍在
-// 进行的收起（2026-11-10 审查 #20）
-let holdCount = 0;
+// 进行的收起（2026-11-10 审查 #20）。图鉴为独立 entry，与 lightbox 主 entry
+// 会各打一份本模块，计数经全局 Symbol 共享（同 masonry-state 模式，2026-12-27）
+const HOLD_REGISTRY = Symbol.for('pf.lightboxPanelHold');
+const hold = globalThis[HOLD_REGISTRY] || (globalThis[HOLD_REGISTRY] = { count: 0 });
 function acquireHold(drawer, panelDetails) {
-    holdCount += 1;
-    if (holdCount === 1) {
+    hold.count += 1;
+    if (hold.count === 1) {
         if (drawer) {
             drawer.setFitAdjuster(true);
             drawer.setInputHold(true);
@@ -30,8 +32,8 @@ function acquireHold(drawer, panelDetails) {
     }
 }
 function releaseHold(drawer, panelDetails) {
-    holdCount = Math.max(0, holdCount - 1);
-    if (holdCount === 0) {
+    hold.count = Math.max(0, hold.count - 1);
+    if (hold.count === 0) {
         if (drawer) {
             drawer.setFitAdjuster(false);
             drawer.setInputHold(false);

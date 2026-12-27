@@ -7,7 +7,7 @@
 
             <div class="about-profile">
                 {{ with $author.avatar }}
-                    <span class="about-avatar" role="img" aria-label="{{ $author.name }}" style="{{ printf "--about-avatar: url('%s')" (. | relURL) | safeCSS }}"></span>
+                    <span class="about-avatar" aria-hidden="true" style="{{ printf "--about-avatar: url('%s')" (. | relURL) | safeCSS }}"></span>
                 {{ end }}
                 <h1 class="about-name">{{ $author.name }}</h1>
                 {{ with $author.bio }}

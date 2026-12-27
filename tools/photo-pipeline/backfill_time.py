@@ -9,6 +9,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+from compat import setup_windows_stdout
+setup_windows_stdout()
 from input_utils import map_input_images
 from exif_utils import get_exif_info
 from toml_utils import (

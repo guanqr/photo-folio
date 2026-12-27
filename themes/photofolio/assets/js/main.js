@@ -17,6 +17,16 @@ import { PARAM_KEYS } from './archive-filter-params.js';
 import { loadEntry } from './entry-loader.js';
 
 let pageGen = 0;
+// 已加载的页面 entry：离开功能页时仍调用其 clean-first 的 init，释放旧 DOM
+// 上的观察器/定时器/监听（缺失目标元素时各模块清理后早退）
+const loadedEntries = new Map();
+
+async function getEntry(name) {
+    if (!loadedEntries.has(name)) {
+        loadedEntries.set(name, await loadEntry(name));
+    }
+    return loadedEntries.get(name);
+}
 
 /* SPA 入口图片模块加载失败/挂起时的兜底：拆行容器、放出全部卡片并补 src。
    初始首屏由 baseof 的解析期脚本负责（同口径）；这里只处理 SPA 换页后
@@ -83,29 +93,38 @@ async function initPageModules(isSpa = false) {
             const filterParamRe = new RegExp('[?&](' + Object.values(PARAM_KEYS).join('|') + ')=');
             const skipReveal = filterParamRe.test(location.search) &&
                 !!document.querySelector('.archive-filters');
-            const list = await loadEntry('list');
+            const list = await getEntry('list');
             if (gen !== pageGen) return;
             list.initMasonry(skipReveal);
             list.initMasonryResize();
             if (document.querySelector('.archive-filters')) list.initArchiveFilter();
+        } else if (loadedEntries.has('list')) {
+            // 离开网格页：调用 clean-first 的 init 断开旧 gridObserver/筛选重启
+            loadedEntries.get('list').initMasonry();
         }
 
         if (document.getElementById('footprint-map')) {
-            const map = await loadEntry('map');
+            const map = await getEntry('map');
             if (gen !== pageGen) return;
             map.initFootprintMap();
+        } else if (loadedEntries.has('map')) {
+            loadedEntries.get('map').initFootprintMap(); // destroyState 后无地图数据早退
         }
 
         if (document.getElementById('home-carousel')) {
-            const home = await loadEntry('home');
+            const home = await getEntry('home');
             if (gen !== pageGen) return;
             home.initCarousel();
+        } else if (loadedEntries.has('home')) {
+            loadedEntries.get('home').initCarousel(); // 清理定时器/visibility 监听后早退
         }
 
         if (document.querySelector('.about-stats')) {
-            const about = await loadEntry('about');
+            const about = await getEntry('about');
             if (gen !== pageGen) return;
             about.initAboutStats();
+        } else if (loadedEntries.has('about')) {
+            loadedEntries.get('about').initAboutStats();
         }
 
         if (gen === pageGen) {

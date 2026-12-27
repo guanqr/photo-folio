@@ -122,7 +122,11 @@ def main():
 
     bucket = None
     if not args.dry_run:
-        bucket = create_bucket()
+        try:
+            bucket = create_bucket()
+        except ValueError as e:
+            print(f"❌ OSS 配置错误：{e}")
+            sys.exit(1)
         if bucket is None:
             print("❌ 未取得 OSS 憑證，中止上傳")
             sys.exit(1)

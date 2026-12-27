@@ -128,20 +128,25 @@ def delete_old_photos(bucket, file_names, oss_prefix="images/photos/"):
 
 
 def create_bucket_from_config():
-    """从 oss_config.json 读取凭证，不存在则尝试环境变量，均未配置返回 None"""
+    """从 oss_config.json 读取凭证，不存在则尝试环境变量。
+
+    文件缺失且无环境变量 → 返回 None（OSS 可选未配置）；
+    文件存在但解析失败/字段不全，或环境变量只配置部分 → 抛 ValueError，
+    由调用方中止写盘，避免站点数据指向未上传对象。
+    """
     import json
-    import oss2
 
     config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "oss_config.json")
+    file_exists = os.path.exists(config_path)
 
-    credentials = {}
-    if os.path.exists(config_path):
+    if file_exists:
         try:
             with open(config_path, "r", encoding="utf-8") as f:
                 credentials = json.load(f)
         except Exception as e:
-            print(f"⚠️  oss_config.json 解析失败: {e}")
-            return None
+            raise ValueError(f"oss_config.json 解析失败：{e}")
+        if not isinstance(credentials, dict):
+            raise ValueError("oss_config.json 格式错误：应为 JSON 对象")
     else:
         # 回退到环境变量
         credentials = {
@@ -151,15 +156,28 @@ def create_bucket_from_config():
             "bucket_name": os.environ.get("OSS_BUCKET_NAME", ""),
         }
 
-    access_key_id = credentials.get("access_key_id", "").strip()
-    access_key_secret = credentials.get("access_key_secret", "").strip()
-    endpoint = credentials.get("endpoint", "").strip()
-    bucket_name = credentials.get("bucket_name", "").strip()
-
-    if not all([access_key_id, access_key_secret, endpoint, bucket_name]):
+    access_key_id = str(credentials.get("access_key_id", "") or "").strip()
+    access_key_secret = str(credentials.get("access_key_secret", "") or "").strip()
+    endpoint = str(credentials.get("endpoint", "") or "").strip()
+    bucket_name = str(credentials.get("bucket_name", "") or "").strip()
+    missing = [
+        key for key, value in (
+            ("access_key_id", access_key_id),
+            ("access_key_secret", access_key_secret),
+            ("endpoint", endpoint),
+            ("bucket_name", bucket_name),
+        ) if not value
+    ]
+    if missing:
+        if file_exists:
+            raise ValueError(f"oss_config.json 缺少字段：{', '.join(missing)}")
+        if any([access_key_id, access_key_secret, endpoint, bucket_name]):
+            raise ValueError(f"环境变量 OSS 凭证不完整：缺少 {', '.join(missing)}")
         print("⚠️  未配置 OSS 凭证，跳过上传")
         print("   请复制 oss_config.example.json 为 oss_config.json 并填写你的凭证")
         return None
+
+    import oss2
 
     # 凭证留一份供 worker 线程新建独立 Bucket（见 sync_new_photos）
     global _CREDENTIALS

@@ -84,6 +84,8 @@ html.comments-open {
 .comments-root.is-open .comments-panel {
     transform: translateX(0);
     visibility: visible;
+    /* 開啟時 visibility 立即生效：避免首幀焦點落在仍 hidden 的面板上被忽略 */
+    transition: transform var(--transition-layout), visibility 0s;
 }
 
 .comments-head {
@@ -254,8 +256,8 @@ html.comments-open {
     --waline-disable-bg-color: var(--color-bg-secondary) !important;
     --waline-disable-color: var(--color-text-muted) !important;
     --waline-code-bg-color: var(--color-bg-secondary) !important;
-    --waline-warning-color: var(--color-seal) !important;
-    --waline-warning-bg-color: hsla(var(--color-seal-h), var(--color-seal-s), var(--color-seal-l), var(--alpha-4)) !important;
+    --waline-warning-color: var(--color-accent) !important;
+    --waline-warning-bg-color: hsla(var(--color-accent-h), var(--color-accent-s), var(--color-accent-l), var(--alpha-4)) !important;
     --waline-bq-color: var(--color-border) !important;
     --waline-info-bg-color: var(--color-bg-secondary) !important;
     --waline-info-color: var(--color-text-muted) !important;

@@ -67,7 +67,11 @@ def main():
     }
     referenced.discard("")
 
-    bucket = create_bucket_from_config()
+    try:
+        bucket = create_bucket_from_config()
+    except ValueError as e:
+        print(f"❌ OSS 配置错误：{e}")
+        return
     if not bucket:
         return
 

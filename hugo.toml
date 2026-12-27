@@ -117,7 +117,7 @@ defaultContentLanguage = "zh-hant"
     # 瀑布流加载策略（模板写入网格 data 属性，masonry 读取）：
     # 首屏只揭示可见窗口内的行，之后正常下拉逐行补载
     [params.grid]
-        rowLoadRatio = 0.25      # 下一行至少一半进入视口后才逐行加载
+        rowLoadRatio = 0.25      # 下一行至少 1/4 进入视口后才逐行加载
         lcpPreload = 4          # 首行前 N 张卡片在 HTML 中直接写 src（0 关闭）
 
     # 歸檔页筛选栏：自行选择开启哪些筛选维度（true 开启 / false 关闭）
