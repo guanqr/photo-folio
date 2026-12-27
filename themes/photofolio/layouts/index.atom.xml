@@ -1,6 +1,6 @@
 {{- /* 綜合訂閱源（Atom 1.0，/atom.xml）：與 RSS 共用 utils/feed-data.html 的
        照片批次與日誌條目；只輸出摘要/結構化元數據，不輸出全文與圖片（2026-12-27）。 */ -}}
-{{- $feed := partial "utils/feed-data.html" . -}}
+{{- $feed := partialCached "utils/feed-data.html" . "feed" -}}
 {{- $feedBr := "&lt;br /&gt;" -}}
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">

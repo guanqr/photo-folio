@@ -10,10 +10,12 @@
 - 灯箱标题（`#lightbox-caption`）带 `aria-live="polite"` + `aria-atomic`：切图后标题变化由读屏播报，同时仍作为对话框的 accessible name
 - 筛选胶囊、地图光点支持键盘聚焦/回车
 - 懸浮評論面板（`components/comments.html` / `comments.js`）：按鈕帶 `aria-expanded` / `aria-controls`，面板為 `role="dialog"` + `aria-modal` + `inert` 離屏隱藏；打開聚焦關閉按鈕、Esc/遮罩/關閉按鈕關閉並歸還焦點到觸發按鈕，打開期間鎖定頁面滾動；層級低於燈箱（`--z-comments: 1010` < `--z-lightbox: 9999`）
+- 觸控命中區：輪播圓點、觀鳥問號、正文代碼複製按鈕與標題錨點均以透明 `::before` 擴充至至少 24px（不改變視覺尺寸）；觸屏下複製按鈕與錨點預設隱藏，點擊代碼塊／標題後顯示、點擊其他位置收起
 
 ## SEO
 
 - `head.html` 包含 meta description、canonical、Open Graph（`og:*`）、Twitter Card 与 RSS/Atom 自动发现链接；SPA 导航后 `page-transition.js` 从新页面 head 同步这些页面级标签（canonical/OG/Twitter/description/RSS/Atom alternate），站点级样式/字体/JSON-LD 不动；等宽字体样式表已在 `head.html` 全站以 `media=print onload` 异步加载（2026-12-19 画册版式全站使用），不再需要换页按需补注入
+- 结构化数据：`utils/jsonld.html` 全站输出 `WebSite` + `Person`；日誌文章页追加 `BlogPosting`（headline/description/datePublished/dateModified/author/publisher/mainEntityOfPage/url/inLanguage/isPartOf，不输出照片 URL）；照片列表/分类/系列/地區页由 `utils/jsonld-photos.html` 输出 `ImageGallery` + `Photograph`
 - OG/Twitter 图片：页面 `.Params.cover` 优先；无 cover 的首页/全部作品/系列/足迹/关于回退展示顺序最前的精选（无则作品首张）
 - 订阅源只保留首页合并 feed（`/index.xml` RSS 与 `/atom.xml` Atom，照片 + 日誌）；section 输出设为仅 HTML，不再生成空的 `/section/index.xml` 与 `rel=alternate`；`head.html` 同时输出 RSS / Atom 的 `rel="alternate"` 自动发现链接；页脚版权行末尾以「·RSS」链接指向 RSS feed（`params.enableFooterRss` 开关，文案与分隔符走 i18n）；链接以新窗口打开（`target="_blank" rel="noopener"`，避免离开站内页面去显示 XML，且 SPA 导航拦截会放行该链接）
 - 订阅源：同一批新增的照片合并为一个更新条目、日誌每篇一条，照片与日誌各自取最近 `feedCount` 条更新后按发布时间倒序合并输出（最多 2 × `feedCount` 条）；RSS 与 Atom 共用 `utils/feed-data.html` 的条目/描述/分类数据（照片条目带分类与系列 `<category>`，频道含 generator、语言 locale，作者 email／版权文案配置后输出 managingEditor/webMaster/author/copyright；Atom 条目 id 用照片深链或 `#batch-<Unix>`）。照片按 `published` 时间戳分组（同一次提交新增的照片共用同一 `published`；缺失 `published` 的旧数据按单张独立、回退拍摄时间）：单张条目用 `alt` 标题、灯箱深链 `/archives/?p=<slug>`、`gui` 用 `src`；多张批次标题为 i18n「新增 N 張照片」、链接指向 `/archives/`、`guid` 为 `batch-<published Unix 秒>`。批次描述逐张列出照片：标题独占一行、地点·日期一行、拍摄参数一行、「來源：灯箱深链」独占一行，照片之间空一行；单张描述同样按地点·日期 / 拍摄参数 / 來源各占一行。日誌取 `date`，条目给出日期、纯文本摘要（front matter `description` 优先，否则正文剔除 figure 后去标签、收拢空白并截断 120 字）并另起一行附「閱讀全文：」+ 原文链接；正文不输出（图片走 `data-src` 懒加载，阅读器不显示；Atom 同样只输出摘要）。`<description>` 按转义 HTML 输出（文本先 `htmlEscape`、换行替换为转义 `<br />`）——多数阅读器按 HTML 渲染描述，纯文本换行会被折成空格（2026-12-07；同批合并 2026-12-18）

@@ -37,6 +37,17 @@
         color: var(--color-accent);
         border-color: var(--color-accent);
     }
+
+    /* 透明擴充垂直點擊區至 24px（視覺尺寸不變） */
+    &::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 100%;
+        height: calc(var(--space-sm) * 2);
+        transform: translate(-50%, -50%);
+    }
 }
 
 /* 觸屏無 hover：預設隱藏，點擊對應代碼區塊後才顯示（見 code-copy.js） */

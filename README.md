@@ -44,7 +44,7 @@
 - **页面级 JS 按需加载** — 核心 bundle 只保留全站模块；瀑布流与筛选、地图、轮播、拍摄档案统计按当前页面加载，灯箱入口首次打开才加载；入口带内容指纹、跨页复用缓存，SPA 换页时先按住新网格卡片避免无 src 卡片铺开
 - **懸浮評論（Waline）** — 具體分類、具體系列、日誌文章、關於本站、友鏈、具體地區（足跡詳情）、全部照片、拍攝檔案頁右下角有與返回頂部同款的懸浮按鈕，點擊打開右側評論抽屜（Esc / 遮罩 / 關閉按鈕收起，層級低於燈箱）；Waline CSS / JS / 評論數據只在首次點擊按鈕時加載，不點不請求；配置見 `params.waline`
 - **PWA 支持** — Service Worker 离线缓存（版本化壳缓存随发布自动清理；哈希产物/分析结果 JSON/地图几何 JSON 走缓存即用后台更新；离线打开未访问过的链接回退到首页壳；导航缓存键去查询串——`?y=`/`?p=` 等客户端状态参数 URL 与页面本体同缓存、离线可直接打开）
-- **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页合并 feed（`/index.xml` RSS + `/atom.xml` Atom），不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
+- **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页合并 feed（`/index.xml` RSS + `/atom.xml` Atom），不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，日誌文章另输出 `BlogPosting`；含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
 - **中文排版优化** — 使用自建字体库的 I.MingCP（标题/正文）与 LXGW WenKai TC（元信息/页脚），Glyph Correction 本地注入；不引入 Google Fonts 或思源宋体外链
 
 ### 订阅与图片基建

@@ -1,7 +1,7 @@
 {{- /* 綜合訂閱源（RSS 2.0，/index.xml）：照片批次合併 + 日誌每篇一條，
        共用 utils/feed-data.html 的資料口徑。描述用轉義 HTML（&lt;br /&gt;）換行，
        讀者端顯示為換行而非被折成空格（2026-12-07）。 */ -}}
-{{- $feed := partial "utils/feed-data.html" . -}}
+{{- $feed := partialCached "utils/feed-data.html" . "feed" -}}
 {{- $feedBr := "&lt;br /&gt;" -}}
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

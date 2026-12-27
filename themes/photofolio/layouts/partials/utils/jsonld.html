@@ -6,6 +6,25 @@
 {{- with $author.avatar }}{{ $person = merge $person (dict "image" (. | absURL)) }}{{ end -}}
 {{- with $author.bio }}{{ $person = merge $person (dict "description" .) }}{{ end -}}
 {{- $web := dict "@type" "WebSite" "name" site.Title "url" site.BaseURL "inLanguage" (site.Language.Locale | default "zh-hant") "author" $person -}}
+{{- $graph := slice $web $person -}}
+{{- if and .IsPage (eq .Section "journal") (not .Date.IsZero) -}}
+    {{- $summary := .Description | default (.Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) -}}
+    {{- $modified := .Lastmod -}}
+    {{- if $modified.IsZero }}{{ $modified = .Date }}{{ end -}}
+    {{- $article := dict
+        "@type" "BlogPosting"
+        "headline" .Title
+        "description" $summary
+        "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+        "dateModified" ($modified.Format "2006-01-02T15:04:05Z07:00")
+        "author" $person
+        "publisher" $person
+        "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+        "url" .Permalink
+        "inLanguage" (site.Language.Locale | default "zh-hant")
+        "isPartOf" (dict "@type" "Blog" "name" site.Title "url" site.BaseURL) -}}
+    {{- $graph = $graph | append $article -}}
+{{- end -}}
 <script type="application/ld+json">
-{{ dict "@context" "https://schema.org" "@graph" (slice $web $person) | jsonify | safeJS }}
+{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}
 </script>

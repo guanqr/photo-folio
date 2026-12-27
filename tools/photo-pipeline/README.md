@@ -13,6 +13,7 @@ tools/photo-pipeline/
 ├── backfill_time.py         # 一次性回填拍摄时刻（time 变化后重新归档分片）
 ├── backfill_published.py    # 一次性按 git 历史回填发布时间 published
 ├── list_orphan_photos.py    # OSS 孤儿对象核对（只读）
+├── list_orphan_local.py     # 本地 output_photos / static/analysis 孤儿文件核对（只读）
 ├── src/                     # 源代码
 │   ├── main.py              # 调度逻辑 + 路径配置读取
 │   ├── input_utils.py       # 原图目录递归扫描（允许任意子文件夹；basename 重名报错）
@@ -126,16 +127,17 @@ python backfill_published.py <photos目录>
 
 以每张作品的 `src` 首次出现在照片数据（兼容迁移前的 `data/photo.toml`）的提交时间为发布时间；已有 `published` 不覆盖，无法溯源的条目保留空值。只读 git 历史、只改分片，不做图片处理/上传/分析。
 
-## OSS 孤儿对象核对（只读）
+## 孤儿对象核对（只读）
 
-照片改名或从分片移除后，旧 OSS 对象不会再被站点引用，但管线不会自动清理。运行：
+照片改名或从分片移除后，旧 OSS 对象与本地 output/analysis 文件可能不再被站点引用，但管线不会全部自动清理。运行：
 
 ```bash
-python list_orphan_photos.py                 # 读取 pipeline_config.json 的 photos_dir
+python list_orphan_photos.py                 # 读取 pipeline_config.json 的 photos_dir，核对 OSS
 python list_orphan_photos.py <photos目录>
+python list_orphan_local.py                  # 读取配置的 photos_dir / output_dir / analysis_dir，核对本地文件
 ```
 
-脚本分页拉取 OSS `images/photos/` 对象，与照片数据所有 `src` 的 basename 比对，列出远端存在但不再被引用的对象（含大小与最后修改时间）。**只读，不删除任何对象**；删除请在 OSS 控制台手动执行。注意：本地删除图片但仍保留分片条目时，对象仍算被引用，不会出现在清单里。
+`list_orphan_photos.py` 分页拉取 OSS `images/photos/` 对象，与照片数据所有 `src` 的 basename 比对，列出远端存在但不再被引用的对象（含大小与最后修改时间）。`list_orphan_local.py` 比对 `output_photos/` 图片 basename 与 `static/analysis/*.json` stem，列出未被任何条目引用的本地文件。两个脚本都**只读，不删除任何对象/文件**；删除请手动执行。注意：本地删除图片但仍保留分片条目时，对象仍算被引用，不会出现在清单里。
 
 ## 增量处理
 

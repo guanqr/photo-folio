@@ -15,6 +15,7 @@
 - **分析取整**：影调三段占比取整余数并入最大档（与饱和度同口径），v5 起合计恒为 100%；已有 v5 JSON 已修正
 - **增量策略**：按输入图 `source_hash` 与照片分片比较跳过未变化照片（同名换图保留旧 mtime 也能发现）；无 source_hash 的旧数据按变化处理，可用 `backfill_source_hash.py` 一次性回填；`run.py --force` 忽略增量重出全部图（仅重出图，分析仍按源图变化/缺失/版本惰性判定）；OSS 同步只传本次实际处理的文件名（force 覆盖云端），其余仅补云端缺失——避免本地/云端时间基准不一致；OSS 已有文件清单**分页拉取**（is_truncated/next_marker，单页默认 100 条）；待传文件按 `max_workers` 并发上传（默认 4、1=串行；oss2 `Bucket` 内部复用 requests.Session，不跨线程共享——每线程用同凭证新建实例，列表仍在主线程完成，输出按文件名顺序）；**图像分析为独立惰性步骤**：结果缺失或算法版本（JSON v 字段）过期才重算，源图变化成功重处理时强制重算、处理失败不重算；`--force` 仅重出图且分析未过期时不重算；首次接入自动全量回填（一次性成本），日常运行只付新增照片
 - **写盘与上传顺序**：输出 JPEG 与各照片分片经 `compat.py` 临时文件 + `os.replace` 原子替换（TOML 固定 LF）；OSS 上传成功后才写分片，失败保留旧数据；新增条目打印手填字段提醒（2026-10-29）
+- **孤儿文件核对**：`list_orphan_photos.py` 只读列出 OSS 中未被 `data/photos/` 引用的对象；`list_orphan_local.py` 只读列出本地 `output_dir` 图片与 `static/analysis/*.json` 中未被引用的残留文件（按 basename / stem 比对，不删除文件）
 - **OSS 凭证**：`oss_config.json`（gitignore，example 为模板）+ 环境变量回退（OSS_ACCESS_KEY_ID/SECRET/ENDPOINT/BUCKET_NAME）
 - **上传缓存头**：新上传对象写入 `Cache-Control: public, max-age=31536000, immutable`——照片 URL 带内容哈希、对象内容不可变，可放心长缓存；同名换图产生新 URL，不依赖短 TTL 兜底（2026-10-26）
 - **字体**：`fonts/` 不入库，`tools/photo-pipeline/scripts/download_font.py` 从 Google Fonts 下载 NotoSans-Bold.ttf；加载失败 ImageFont.load_default 兜底

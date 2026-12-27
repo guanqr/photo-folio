@@ -225,6 +225,17 @@
         .journal-heading-wrap .journal-anchor {
             opacity: 0;
             pointer-events: none;
+
+            /* 透明擴充點擊區至 24px 正方形，圖標視覺尺寸不變 */
+            &::before {
+                content: "";
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: calc(var(--space-sm) * 2);
+                height: calc(var(--space-sm) * 2);
+                transform: translate(-50%, -50%);
+            }
         }
 
         .journal-heading-wrap.is-touch-active .journal-anchor {
