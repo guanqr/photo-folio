@@ -29,15 +29,23 @@ defaultContentLanguage = "zh-hant"
 # 识别为「categories 分类法」而非普通 Section，子目录变成 term 页
 [taxonomies]
 
-# RSS 订阅源（/index.xml）：纯文本模板（isPlainText）——不转义 CDATA、URL 中的中文与日期时间
+# RSS / Atom 订阅源：纯文本模板（isPlainText）——不转义 CDATA、URL 中的中文与日期时间
+[mediaTypes."application/atom+xml"]
+    suffixes = ["xml"]
+
 [outputFormats.rss]
     mediaType = "application/rss+xml"
     baseName = "index"
     isPlainText = true
 
+[outputFormats.atom]
+    mediaType = "application/atom+xml"
+    baseName = "atom"
+    isPlainText = true
+
 [outputs]
-    home = ["HTML", "rss"]
-    # RSS 只保留首页合并 feed（照片 + 日誌）；section 默认也会生成空的 /section/index.xml，
+    home = ["HTML", "rss", "atom"]
+    # 订阅只保留首页合并 feed（照片 + 日誌；RSS /index.xml + Atom /atom.xml）；section 默认也会生成空的 /section/index.xml，
     # 与 head 的 rel=alternate 一起造成空订阅（2026-10-31）
     section = ["HTML"]
 

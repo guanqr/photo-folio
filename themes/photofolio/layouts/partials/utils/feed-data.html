@@ -1,0 +1,145 @@
+{{- /* 首页合并订阅源数据（RSS / Atom 共用唯一实现，2026-12-27）：
+       照片按 published 批次合并、日誌每篇一條，各自取最近 feedCount 條後合併按發布時間倒序。
+       返回 dict：entries / updated / 频道元信息；模板只负责序列化 XML。 */ -}}
+{{- $feedCount := site.Params.feedCount | default 20 -}}
+{{- $sorted := partialCached "utils/photo-sorted.html" . "display" -}}
+{{- $archivesURL := (site.GetPage "/archives").Permalink -}}
+{{- $allPhotos := slice -}}
+{{- range $sorted -}}
+    {{- $p := . -}}
+    {{- $at := $p.time | time.AsTime -}}
+    {{- $published := $p.published | default "" -}}
+    {{- with $published -}}
+        {{- $at = . | time.AsTime -}}
+    {{- end -}}
+    {{- $slug := $p.src | path.Base | strings.TrimSuffix (path.Ext $p.src) -}}
+    {{- $title := $p.alt | default (i18n "feed_untitled") -}}
+    {{- $url := printf "%s?p=%s" $archivesURL ($slug | urlquery) -}}
+    {{- $exif := slice -}}
+    {{- with $p.focus }}{{ $exif = $exif | append (i18n "exif_focus_value" (dict "Value" .)) }}{{ end -}}
+    {{- with $p.aperture }}{{ $exif = $exif | append (i18n "exif_aperture_value" (dict "Value" .)) }}{{ end -}}
+    {{- with $p.shutter }}{{ $exif = $exif | append (i18n "exif_shutter_value" (dict "Value" .)) }}{{ end -}}
+    {{- with $p.iso }}{{ $exif = $exif | append (i18n "exif_iso_value" (dict "Value" .)) }}{{ end -}}
+    {{- $meta := i18n "feed_photo_meta" (dict
+        "Place" (default $p.location $p.place)
+        "Date" ($p.time | time.Format "2006-01-02")
+        "Exif" (delimit $exif (i18n "list_separator"))
+        "Link" (i18n "feed_photo_link" (dict "Url" $url))) -}}
+    {{- $cats := slice -}}
+    {{- with $p.category -}}
+        {{- $catPage := site.GetPage (printf "/categories/%s" .) -}}
+        {{- with $catPage -}}
+            {{- $cats = $cats | append (dict "name" .Title "url" .Permalink) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $p.series -}}
+        {{- $seriesUrl := partialCached "utils/series-url.html" . . | absURL -}}
+        {{- $cats = $cats | append (dict "name" . "url" $seriesUrl) -}}
+    {{- end -}}
+    {{- $allPhotos = $allPhotos | append (dict
+        "src" $p.src
+        "published" $published
+        "time" $p.time
+        "at" $at
+        "title" $title
+        "url" $url
+        "meta" $meta
+        "cats" $cats) -}}
+{{- end -}}
+{{- $photoEntries := slice -}}
+{{- /* 無 published 的舊條目逐張獨立（不按拍攝時間合併） */ -}}
+{{- range where $allPhotos "published" "" -}}
+    {{- $key := printf "%020d|%s" .at.Unix .time -}}
+    {{- $photoEntries = $photoEntries | append (dict
+        "kind" "photo" "batch" false "item" . "at" .at "key" $key
+        "title" .title "link" .url "guid" .src "permalink" false
+        "atomId" .url "desc" .meta "cats" .cats) -}}
+{{- end -}}
+{{- $seenPublished := slice -}}
+{{- range $allPhotos -}}
+    {{- $pub := .published -}}
+    {{- if and $pub (not (in $seenPublished $pub)) -}}
+        {{- $seenPublished = $seenPublished | append $pub -}}
+        {{- $items := where $allPhotos "published" $pub -}}
+        {{- $first := index $items 0 -}}
+        {{- $at := $pub | time.AsTime -}}
+        {{- $key := printf "%020d|%s" $at.Unix $first.time -}}
+        {{- $isBatch := gt (len $items) 1 -}}
+        {{- $batchCats := slice -}}
+        {{- $seenCat := slice -}}
+        {{- range $it := $items -}}
+            {{- range $c := $it.cats -}}
+                {{- if not (in $seenCat $c.url) -}}
+                    {{- $seenCat = $seenCat | append $c.url -}}
+                    {{- $batchCats = $batchCats | append $c -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $isBatch -}}
+            {{- $title := i18n "feed_batch_title" (dict "Count" (len $items)) -}}
+            {{- $blocks := slice -}}
+            {{- range $it := $items -}}
+                {{- $blocks = $blocks | append (i18n "feed_batch_photo" (dict "Title" $it.title "Meta" $it.meta)) -}}
+            {{- end -}}
+            {{- $desc := delimit $blocks (i18n "feed_batch_separator") -}}
+            {{- $guid := printf "batch-%d" $at.Unix -}}
+            {{- $photoEntries = $photoEntries | append (dict
+                "kind" "photo" "batch" true "items" $items "item" $first
+                "at" $at "key" $key "title" $title "link" $archivesURL
+                "guid" $guid "permalink" false
+                "atomId" (printf "%s#batch-%d" $archivesURL $at.Unix)
+                "desc" $desc "cats" $batchCats) -}}
+        {{- else -}}
+            {{- $photoEntries = $photoEntries | append (dict
+                "kind" "photo" "batch" false "item" $first
+                "at" $at "key" $key "title" $first.title "link" $first.url
+                "guid" $first.src "permalink" false
+                "atomId" $first.url "desc" $first.meta "cats" $first.cats) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $photoEntries = sort $photoEntries "key" "desc" -}}
+{{- $journalEntries := slice -}}
+{{- range where site.RegularPages "Section" "journal" -}}
+    {{- if not .Date.IsZero -}}
+        {{- $at := .Date -}}
+        {{- $key := printf "%020d|%s" $at.Unix ($at.Format "2006-01-02 15:04:05") -}}
+        {{- $summary := .Description | default (.Content | replaceRE `(?s)<figure\b.*?</figure>` "" | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 120) -}}
+        {{- $desc := i18n "feed_journal_meta" (dict
+            "Date" ($at | time.Format "2006-01-02")
+            "Summary" $summary
+            "Link" (i18n "feed_journal_link" (dict "Url" .Permalink))) -}}
+        {{- $journalEntries = $journalEntries | append (dict
+            "kind" "journal" "page" . "at" $at "key" $key
+            "title" .Title "link" .Permalink "guid" .Permalink
+            "permalink" true "atomId" .Permalink "desc" $desc "cats" slice) -}}
+    {{- end -}}
+{{- end -}}
+{{- $journalEntries = sort $journalEntries "key" "desc" -}}
+{{- $entries := slice -}}
+{{- range first $feedCount $photoEntries -}}
+    {{- $entries = $entries | append . -}}
+{{- end -}}
+{{- range first $feedCount $journalEntries -}}
+    {{- $entries = $entries | append . -}}
+{{- end -}}
+{{- $entries = sort $entries "key" "desc" -}}
+{{- $updated := now -}}
+{{- with $entries -}}{{- $updated = (index . 0).at -}}{{- end -}}
+{{- $authorName := site.Params.author.name | default "" -}}
+{{- $authorEmail := site.Params.author.email | default "" -}}
+{{- $copyright := site.Copyright | default "" -}}
+{{- if not $copyright -}}
+    {{- $copyright = site.Params.copyrightText | default "" | plainify | htmlUnescape -}}
+{{- end -}}
+{{- return (dict
+    "entries" $entries
+    "updated" $updated
+    "title" site.Title
+    "link" site.Home.Permalink
+    "description" (i18n "feed_description")
+    "language" (site.Language.Locale | default site.Language.Lang)
+    "generator" (printf "Hugo %s https://gohugo.io/" hugo.Version)
+    "authorName" $authorName
+    "authorEmail" $authorEmail
+    "copyright" $copyright) -}}

@@ -244,10 +244,10 @@ url = "https://example.com/source"
 | `grid-tier.js` | 按 CSS 档位观察网格的共用骨架（ResizeObserver rAF 节流、orientationchange 复核、SPA 旧网格清理；拍摄档案统计与卡片网格共用） |
 | `about-stats.js` | 拍攝檔案頁统计条与换列瞬时切换（不做尺寸/缩放/淡入淡出动画；文字按最终布局重排，不变形、不重叠、无回弹；断点内自然重排；观察器骨架用 `grid-tier.js`） |
 | `collection-grid-flip.js` | 分类/系列卡片网格换列 FLIP（`.card-grid` 统一接管，列数随 CSS 档位；观察器骨架用 `grid-tier.js`） |
-| `journal-anchor.js` | 日誌/關於本站正文小標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级） |
+| `journal-anchor.js` | 日誌/關於本站/友鏈正文小標題錨點：全局委托点击，与返回顶部同款原生平滑滚动（减弱动态直跳）、按 `scroll-margin-top` 预留导航高度并更新 hash；按锚点左缘与导航左缘的实际几何切换左右（无 JS 时 ≤768px 降级）；觸屏（hover: none）錨點預設隱藏，點擊標題後顯示、點擊錨點或他处收起 |
 | `birding-rule-help.js` | 觀鳥記錄頁「統計原則」浮窗：全局委托點擊問號開合、點擊空白或按 Esc 收合；開合 opacity 淡入淡出（與燈箱圖表說明同款，減弱動態直切） |
 | `photo-link-preview.js` | 日誌照片連結懸停預覽：委託 `pointerover`/`pointerout`（另含 focusin/focusout）在 body 單例固定浮窗顯示 `a.journal-photo-link[data-photo-preview]` 的縮圖（首次懸停加載、視口鉗制、避開固定頂部導航欄——上方空間不足時翻到連結下方、滾動/縮放收起，觸屏跳過） |
-| `code-copy.js` | 正文程式碼複製按鈕：每次頁面初始化為 `.journal-content pre` 包裹 `.code-block` 並注入右上角按鈕（文案讀 `#js-entry-urls` 的 i18n data 屬性），複製時剔除 Chroma `.ln` 行號、成功顯示「已複製」1.6 秒 |
+| `code-copy.js` | 正文程式碼複製按鈕：每次頁面初始化為 `.journal-content pre` 包裹 `.code-block` 並注入右上角按鈕（文案讀 `#js-entry-urls` 的 i18n data 屬性），複製時剔除 Chroma `.ln` 行號、成功顯示「已複製」1.6 秒；觸屏（hover: none）預設隱藏，點擊代碼區塊才顯示、點擊區塊外收起 |
 | `comments.js` | Waline 懸浮評論面板：只在具體分類/具體系列/日誌文章/關於本站/友鏈/具體地區/全部照片/拍攝檔案頁的 `.comments-root` 綁定開合；首次點擊按鈕才動態注入 Waline CSS 並等待 `load` 後 import client 初始化（`path = location.pathname`，不點擊不請求 Waline 資源）；SPA 換頁在 `initPageModules` 銷毀舊實例並復位（Esc/遮罩/關閉按鈕、滾動鎖、背景 inert 與面板內 Tab 焦點陷阱） |
 | `avif-fallback.js` | AVIF→WebP 兜底 |
 | `page-transition.js` | SPA 页面切换：先 fetch、淡出淡入、节点导入替换主内容（保留 JSON/JSON-LD 数据脚本、移除可执行脚本与 on* 内联属性）、History API；`syncHead` 同步页面级 meta/canonical/OG/Twitter/RSS（等宽字体样式表已全站装载，无需换页补注入）；顶部进度条由 `page-progress.js` 提供 |

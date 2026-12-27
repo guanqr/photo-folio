@@ -178,12 +178,6 @@
         transform: translateY(-50%);
         padding-right: 0;
     }
-
-    @media (hover: none) {
-        .journal-anchor {
-            opacity: 1;
-        }
-    }
 }
 
 /* 正文小标题锚点（日誌/關於共用）：位于标题文字左侧，默认隐藏，
@@ -224,6 +218,19 @@
 
     .journal-heading-wrap:hover .journal-anchor {
         opacity: 1;
+    }
+
+    /* 觸屏無 hover：錨點預設隱藏且不攔截點擊，點標題後才顯示（見 journal-anchor.js） */
+    @media (hover: none) {
+        .journal-heading-wrap .journal-anchor {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .journal-heading-wrap.is-touch-active .journal-anchor {
+            opacity: 1;
+            pointer-events: auto;
+        }
     }
 
     /* 无 JS 降级：固定窄屏阈值切到右侧 */

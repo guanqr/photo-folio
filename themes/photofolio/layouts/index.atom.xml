@@ -1,0 +1,37 @@
+{{- /* 綜合訂閱源（Atom 1.0，/atom.xml）：與 RSS 共用 utils/feed-data.html 的
+       照片批次與日誌條目；只輸出摘要/結構化元數據，不輸出全文與圖片（2026-12-27）。 */ -}}
+{{- $feed := partial "utils/feed-data.html" . -}}
+{{- $feedBr := "&lt;br /&gt;" -}}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <title>{{ $feed.title | transform.XMLEscape }}</title>
+    <subtitle>{{ $feed.description | transform.XMLEscape }}</subtitle>
+    <link href="{{ $feed.link }}" rel="alternate" type="text/html" />
+    {{- with .OutputFormats.Get "atom" }}
+    <link href="{{ .Permalink }}" rel="self" type="{{ .MediaType.Type }}" />
+    {{- end }}
+    <id>{{ $feed.link }}</id>
+    <updated>{{ $feed.updated.Format "2006-01-02T15:04:05Z07:00" }}</updated>
+    <generator>{{ $feed.generator | transform.XMLEscape }}</generator>
+    {{- with $feed.copyright }}
+    <rights>{{ . | transform.XMLEscape }}</rights>
+    {{- end }}
+    <author>
+        <name>{{ ($feed.authorName | default $feed.title) | transform.XMLEscape }}</name>
+        {{- with $feed.authorEmail }}
+        <email>{{ . }}</email>
+        {{- end }}
+    </author>
+    {{- range $feed.entries }}
+    <entry>
+        <title>{{ .title | transform.XMLEscape }}</title>
+        <link href="{{ .link }}" rel="alternate" type="text/html" />
+        <id>{{ .atomId | transform.XMLEscape }}</id>
+        <updated>{{ .at.Format "2006-01-02T15:04:05Z07:00" }}</updated>
+        {{- range .cats }}
+        <category term="{{ .name | transform.XMLEscape }}" label="{{ .name | transform.XMLEscape }}" scheme="{{ .url | transform.XMLEscape }}" />
+        {{- end }}
+        <summary type="html">{{ .desc | htmlEscape | replaceRE `\n` $feedBr }}</summary>
+    </entry>
+    {{- end }}
+</feed>

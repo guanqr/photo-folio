@@ -44,12 +44,12 @@
 - **页面级 JS 按需加载** — 核心 bundle 只保留全站模块；瀑布流与筛选、地图、轮播、拍摄档案统计按当前页面加载，灯箱入口首次打开才加载；入口带内容指纹、跨页复用缓存，SPA 换页时先按住新网格卡片避免无 src 卡片铺开
 - **懸浮評論（Waline）** — 具體分類、具體系列、日誌文章、關於本站、友鏈、具體地區（足跡詳情）、全部照片、拍攝檔案頁右下角有與返回頂部同款的懸浮按鈕，點擊打開右側評論抽屜（Esc / 遮罩 / 關閉按鈕收起，層級低於燈箱）；Waline CSS / JS / 評論數據只在首次點擊按鈕時加載，不點不請求；配置見 `params.waline`
 - **PWA 支持** — Service Worker 离线缓存（版本化壳缓存随发布自动清理；哈希产物/分析结果 JSON/地图几何 JSON 走缓存即用后台更新；离线打开未访问过的链接回退到首页壳；导航缓存键去查询串——`?y=`/`?p=` 等客户端状态参数 URL 与页面本体同缓存、离线可直接打开）
-- **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页 `/index.xml`，不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
+- **SEO 支持** — 站点地图 `/sitemap.xml`（Hugo 内置，仅页面 URL、不含图片地址——OSS 额度保护）与 `robots.txt`；OG/Twitter 图片在页面无 cover 时回退展示顺序最前的精选；SPA 换页同步 canonical/OG/Twitter/description；订阅源只保留首页合并 feed（`/index.xml` RSS + `/atom.xml` Atom），不再生成空 section feed；全站与照片页结构化数据 JSON-LD（`WebSite`/`Person`/`ImageGallery`/`Photograph`，含拍摄日期/地点/关键词与作者；列表页最多输出 `params.jsonldPhotoLimit` 条（默认 24，0 不限），EXIF 明细不进 JSON-LD，`numberOfItems` 保持真实总数；**不含任何图片 URL**——搜索引擎只获得元信息文本、不收录照片地址）
 - **中文排版优化** — 使用自建字体库的 I.MingCP（标题/正文）与 LXGW WenKai TC（元信息/页脚），Glyph Correction 本地注入；不引入 Google Fonts 或思源宋体外链
 
 ### 订阅与图片基建
 
-- **照片与日誌订阅源** — RSS 2.0（`/index.xml`）：同一批新增的照片按 `published` 合并为一个更新条目（标题「新增 N 張照片」、链接指向全部照片页、描述逐张列出标题 / 拍摄参数 / 灯箱深链，各占一行），单张与旧数据按单张条目输出；照片与日誌各取最近 `feedCount` 条更新（默认 20）按发布时间倒序合并；日誌条目附日期、纯文本摘要与「閱讀全文」原文链接
+- **照片与日誌订阅源** — RSS 2.0（`/index.xml`）与 Atom 1.0（`/atom.xml`），两者共用同一份合并数据（`utils/feed-data.html`）：同一批新增的照片按 `published` 合并为一个更新条目（标题「新增 N 張照片」、链接指向全部照片页、描述逐张列出标题 / 拍摄参数 / 灯箱深链，各占一行），单张与旧数据按单张条目输出；照片与日誌各取最近 `feedCount` 条更新（默认 20）按发布时间倒序合并；日誌条目附日期、纯文本摘要与「閱讀全文」原文链接；照片条目带分类与系列 `<category>`，频道带 generator/managingEditor 等元信息（作者 email/版权文案配置后才输出）
 - **图片 CDN** — 阿里云 OSS 实时处理管线：AVIF/WebP 多尺寸多质量按需生成（缩略图 w_800 / 灯箱 w_1920 / 窄屏灯箱 w_1280 / 缩略图条 w_240 / 封面 w_1000 等，边缘缓存），不支持 AVIF 的环境自动回退 WebP；OG/社交抓取图保持 WebP
 
 ## 🎨 设计系统
@@ -341,7 +341,7 @@ dropCap = false   # 可选：关闭首字下沉，缺省开启
 | `params.lightboxAutoplay` | 灯箱自动播放间隔（毫秒，默认 5000；0 禁用并隐藏播放按钮；打开灯箱默认不自动播放） |
 | `params.carouselCount` | 首页轮播精选图数量（1–12 张） |
 | `params.categoryCover` | 首页/分类目录卡片封面策略：`custom`（仅自定义封面）/ `latest-landscape`（默认，取最新横构图作品） |
-| `params.feedCount` | 订阅源（`/index.xml`）照片、日誌各自保留的最近更新条数（默认 20；同批新增照片合并为一条，合并后按发布时间倒序，最多 2 × feedCount） |
+| `params.feedCount` | 订阅源（`/index.xml` RSS 与 `/atom.xml` Atom 共用）照片、日誌各自保留的最近更新条数（默认 20；同批新增照片合并为一条，合并后按发布时间倒序，最多 2 × feedCount） |
 | `params.lightbox` | 灯箱信息区块开关：`meta` / `exif` / `palette` / `tonal`（影調，含合并直方图）/ `saturation`（飽和度分布）/ `hue`（色相分布）（缺省全开） |
 | `params.enableServiceWorker` | 启用 PWA Service Worker |
 | `params.typography` | 字体设置（fontLinks、字体名称、本地字体注入、基础字号 `baseFontSize`；其余字号档位按固定倍率写在 `_base.scss`，不开放配置） |

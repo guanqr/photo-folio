@@ -36,8 +36,21 @@ export function initJournalAnchors() {
     syncJournalAnchorSide();
     window.addEventListener('resize', scheduleAnchorSync, { passive: true });
     window.addEventListener('orientationchange', scheduleAnchorSync);
+    const touchMedia = window.matchMedia('(hover: none)');
 
     document.addEventListener('click', (e) => {
+        if (touchMedia.matches) {
+            // 觸屏：錨點預設隱藏，點擊標題後顯示，點擊錨點或別處收起
+            const wrap = e.target.closest('.journal-heading-wrap');
+            const anchor = e.target.closest('.journal-anchor');
+            document.querySelectorAll('.journal-heading-wrap.is-touch-active').forEach((el) => {
+                if (el !== wrap || anchor) el.classList.remove('is-touch-active');
+            });
+            if (!anchor) {
+                if (wrap) wrap.classList.add('is-touch-active');
+                return;
+            }
+        }
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const link = e.target.closest('.journal-anchor');
         if (!link) return;

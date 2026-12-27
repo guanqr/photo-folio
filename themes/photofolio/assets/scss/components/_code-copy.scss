@@ -39,9 +39,9 @@
     }
 }
 
-/* 觸屏無 hover：按鈕常顯，避免無法觸發複製 */
+/* 觸屏無 hover：預設隱藏，點擊對應代碼區塊後才顯示（見 code-copy.js） */
 @media (hover: none) {
-    .code-copy-btn {
+    .code-block.is-touch-active .code-copy-btn {
         opacity: 1;
         pointer-events: auto;
     }
