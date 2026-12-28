@@ -72,7 +72,7 @@
 {{ end }}
 {{ $speciesList = sort $speciesList "sortKey" "asc" }}
 
-{{/* —— 年度與月份（按唯一記錄計數）—— */}}
+{{/* —— 年度與月份（按唯一記錄計數；年度降序，最新年份在前）—— */}}
 {{ $yearCounts := dict }}
 {{ $monthCounts := dict }}
 {{ range $rec := $records }}
@@ -83,7 +83,7 @@
 {{ end }}
 {{ $years := slice }}
 {{ range $year, $c := $yearCounts }}{{ $years = $years | append $year }}{{ end }}
-{{ $years = sort $years "value" "asc" }}
+{{ $years = sort $years "value" "desc" }}
 {{ $yearRows := slice }}
 {{ $yearMax := 0 }}
 {{ range $years }}

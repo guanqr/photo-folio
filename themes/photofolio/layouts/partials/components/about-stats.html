@@ -2,7 +2,7 @@
      照片取數與全站一致：photo-sorted.html 返回照片分片全部記錄（含組照內頁）。
      機身排行：EXIF 機型代碼經 data/camera_models.toml 映射為商用名後聚合、數量 desc
      （同數按名稱 asc 保證構建穩定）；
-     檔位面板（焦距/光圈/快門/感光度）：固定檔位順序、空檔隱藏；年度走勢升序、僅列有照片的年份。
+     檔位面板（焦距/光圈/快門/感光度）：固定檔位順序、空檔隱藏；年度走勢降序（最新年份在前）、僅列有照片的年份。
      條形寬度 = 數量 / 面板最大值（百分比），行級交錯延遲由 about-stats-rows.html 生成。 */}}
 
 {{ $photos := partialCached "utils/photo-sorted.html" . "display" }}
@@ -125,8 +125,8 @@
 {{ range $isoLabels }}{{ $c := default 0 (index $isoCount .) }}{{ if gt $c 0 }}{{ $isoRows = $isoRows | append (dict "name" . "count" $c) }}{{ end }}{{ end }}
 {{ $isoMax := 0 }}{{ range $isoRows }}{{ if gt .count $isoMax }}{{ $isoMax = .count }}{{ end }}{{ end }}
 
-{{/* —— 年度拍攝走勢（升序，僅列出有照片的年份；params.yearMergeBefore 以前的年份合併為一項，
-     與全部作品頁年份篩選共用同一配置） —— */}}
+{{/* —— 年度拍攝走勢（降序，最新年份在前；僅列出有照片的年份；params.yearMergeBefore 以前的
+     年份合併為一項並置於末尾，與全部作品頁年份篩選共用同一配置） —— */}}
 {{ $yearMergeBefore := .Site.Params.yearMergeBefore | default 0 | int }}
 {{ $yearCount := dict }}
 {{ $years := slice }}
@@ -137,7 +137,7 @@
     {{/* Hugo 模板 dict 一律字符串键：年份计数键用字符串形式，查表同样 */}}
     {{ $yearCount = merge $yearCount (dict $yk (add (default 0 (index $yearCount $yk)) 1)) }}
 {{ end }}
-{{ $years = sort $years "value" "asc" }}
+{{ $years = sort $years "value" "desc" }}
 {{ $yearList := slice }}
 {{ $earlySum := 0 }}
 {{ range $years }}
@@ -145,14 +145,14 @@
         {{ $earlySum = add $earlySum (index $yearCount .) }}
     {{ end }}
 {{ end }}
-{{ if gt $earlySum 0 }}
-    {{/* 标签显示分界年本身：「2024 前」= 2023 及更早（与年份筛选共用） */}}
-    {{ $yearList = $yearList | append (dict "name" (i18n "year_before" (dict "Year" $yearMergeBefore)) "count" $earlySum) }}
-{{ end }}
 {{ range $years }}
     {{ if ge (int .) $yearMergeBefore }}
         {{ $yearList = $yearList | append (dict "name" . "count" (index $yearCount .)) }}
     {{ end }}
+{{ end }}
+{{ if gt $earlySum 0 }}
+    {{/* 标签显示分界年本身：「2024 前」= 2023 及更早（与年份筛选共用）；合并档始终为最旧，置末尾 */}}
+    {{ $yearList = $yearList | append (dict "name" (i18n "year_before" (dict "Year" $yearMergeBefore)) "count" $earlySum) }}
 {{ end }}
 {{ $yearMax := 0 }}{{ range $yearList }}{{ if gt .count $yearMax }}{{ $yearMax = .count }}{{ end }}{{ end }}
 
