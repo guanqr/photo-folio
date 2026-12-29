@@ -21,7 +21,7 @@
 [[photo]]
 src = "/images/photos/示例.jpg"   # 图片路径（相对于 static/ 或 CDN）
 alt = "照片标题"
-category = "scenery"               # scenery(風光：城市/乡村/山河合并)/humanist/floral/animal
+category = "scenery"               # scenery(風光：城市/乡村/山河合并)/humanist/floral/animal/stilllife(靜物)
 focus = "24"                       # 35mm 等效焦距（优先 FocalLengthIn35mmFilm；缺失回退 FocalLength）
 iso = "100"
 aperture = "5.6"
@@ -40,7 +40,7 @@ published = "2026-11-12T10:00:00+08:00"  # 发布时间（管线新建条目时�
 series = "割蔺草"                   # 组照名称（同组照片填相同值，单张留空）
 species = "fairy-pitta"            # 鸟种 id（选填；对应 data/birds.toml，灯箱显示觀鳥圖鑑）
 is_cover = false                   # 是否为组照封面（同组仅一张为 true）
-featured = true                    # 精选标记（可选；true 的照片进入首页轮播、OG 封面回退与歸檔页「精選」筛选）
+featured = true                    # 精选标记（可选；true 的横构图照片进入首页轮播，OG 封面回退与歸檔页「精選」筛选包含全部精选照片）
 ```
 
 - `category` 必须是 `content/categories/<key>/` 下存在的分类：构建期在 `photo-sorted` 唯一入口校验，拼错即 `errorf`（否则该分类照片只会出现在歸檔页、从分类页静默消失）
@@ -112,6 +112,7 @@ url = "https://example.com/source"
 
 ### 1. 首页 `/`
 - **畫冊封面（2026-12-19 精修）**：首頁 `.home-cover` 雙欄網格（左 5fr 題記 + 右 7fr 輪播，欄距 φ × --space-2xl）：左側含粗體主標題（寬屏 `3em`）、副標題（正文級小字，與主標題強對比）、四項可點擊統計連結（作品→`/archives/`、分類→`/categories/`、系列→`/series/`、日誌→`/journal/`，數字等寬體、hover 朱砂）；右側 `.carousel` 圖版框 `3:2`、照片 `object-fit: cover` 統一裁切對齊，淡入淡出輪播（無 Ken Burns），圖下小字圖注（左側襯線標題、右側拍攝地點與 `YYYY.MM.DD` 日期，`--font-meta` / `--font-mono`，同為 `--size-xs` 淡墨小字，單行隨輪播切換），圓點進度在圖注下方右側
+- **轮播筛选**：首页轮播只取 `featured = true` 且横构图（`width >= height`，缺宽高不纳入）的照片，按展示顺序取前 `carouselCount` 张；`utils/carousel-photos.html` 为轮播与 `hero-preload.html` 首图预加载的唯一候选口径
 - **轮播响应式图片**：`[params.imageSizes].carouselWidths`（默认 640/960/1280/1920）生成 `srcset` + `sizes="(min-width: 769px) 58vw, 100vw"`；首图为 `<picture>`（AVIF / WebP source）+ img 回退，eager/fetchpriority 与 hero-preload 的 AVIF `imagesrcset` 同候选；其余 `data-src`/`data-srcset` 按需加载，左右邻居在 `requestIdleCallback` 空闲预取（1.5s 兜底），首屏不再同时拉 3 张 1920 图；AVIF 兜底同时改写 `srcset`
 - **編輯式標題系統**：首頁區塊標題 `.home-section-head` 僅保留左標題與右側靠邊等寬大寫英文索引（無序號），「查看全部」移到卡片區下方右對齊（`.home-section-foot`）；其他頁面頁頭 `.photo-page-header` / `.journal-head` 只保留居中標題、描述與計數（照片列表頁頭計數為「共 N 張照片」），不加編號或英文索引；分類/系列卡片顯示等寬朱砂序號與等寬張數（`N 張`）、標題 600 粗體，與詳情頁底部 `.related-cards` 卡片共用同一 partial 與樣式；所有標題字距收緊（主標題 0.03–0.04em、卡片標題 0.04em、圖注 0.02em）
 - **顶部导航栏**：固定纸面实底 + 髮絲底線（無透明漸變/毛玻璃/投影）；页面留白由 `--header-height` 提供

@@ -1,0 +1,10 @@
+{{- /* 首页轮播候选精选照片：仅横构图（width >= height，沿用站内 landscape 口径）；
+       缺宽高的照片不纳入。按展示顺序返回，供首页轮播与首图预加载共用 */ -}}
+{{- $photos := partialCached "utils/photo-sorted.html" . "display" -}}
+{{- $result := slice -}}
+{{- range $photos -}}
+    {{- if and .featured .width .height (ge (int .width) (int .height)) -}}
+        {{- $result = $result | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- return $result -}}

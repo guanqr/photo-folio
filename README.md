@@ -162,6 +162,7 @@ photo-folio/
 │   │   ├── scenery/     # 風光分类（城市/乡村/山河合并）
 │   │   ├── humanist/    # 人文分类
 │   │   ├── floral/      # 花木分类
+│   │   ├── stilllife/   # 靜物分类
 │   │   └── animal/      # 动物分类
 │   ├── footprint/       # 足迹（按地区归档）
 │   ├── journal/         # 日誌（按年份归档的列表与文章）
@@ -178,7 +179,7 @@ photo-folio/
 │   ├── map-data/        # 足迹地图几何生成管线（generate-maps.py，陆地 10m + 省界）
 │   ├── geocode/         # 照片地址地理编码（geocode-photos.py + config.json）
 │   ├── backfill/        # 照片宽高回填（backfill-dimensions.py）
-│   ├── friends/         # 友鏈頭像轉 PNG 上傳 OSS 並回寫 friends.toml（本機 avatars/ 已 gitignore）
+│   ├── friends/         # 友鏈頭像轉 PNG 上傳 OSS 並回寫 friends.toml；check-friends.py 檢測訪問異常（本機 avatars/ 已 gitignore）
 │   ├── solar-terms/     # 二十四节气日期表生成（generate.py 生成 data/solar_terms.toml）
 │   └── style-lint/      # 样式 / 断点 / token 自检（check_style.py、check_breakpoints.py、check_tokens.py，CI 构建前运行）
 ├── static/              # 静态文件（CNAME、robots.txt、analysis/ 图像分析 JSON 等）
@@ -203,7 +204,7 @@ photo-folio/
 [[photo]]
 src = "/images/photos/示例照片.jpg"
 alt = "作品標題"
-category = "scenery"      # scenery / humanist / floral / animal
+category = "scenery"      # scenery / humanist / floral / animal / stilllife
 focus = "24"              # 焦距 (mm)
 iso = "100"
 aperture = "5.6"
@@ -224,7 +225,7 @@ lens = "NIKKOR Z 24-200mm f/4-6.3 VR"  # 镜头（灯箱「鏡頭」行展示，
 series = ""               # 系列名称（可选，同一系列的多张照片填写相同名称）
 species = ""              # 鸟种 id（可选，对应 data/birds.toml；灯箱显示觀鳥圖鑑）
 is_cover = false          # 是否为系列封面（同一系列中仅一张设为 true）
-featured = true           # 精選标记（可选，true 的照片进入首页轮播，并可在全部照片页按「作品範圍 → 精選」筛选）
+featured = true           # 精選标记（可选，true 的横构图照片进入首页轮播，并可在全部照片页按「作品範圍 → 精選」筛选）
 ```
 
 > 排序与调序：站点按年份分片降序拼接（2026 → 2025 → 2024 → pre-2024），每个分片文件内部从上到下就是瀑布流顺序（新→旧）。想调整同一天照片的先后，直接在对应分片里上下移动条目即可；跨日顺序由拍摄时间保证。管线重跑与回填脚本会保留既有顺序，新照片按拍摄时间插入对应年份分片。
