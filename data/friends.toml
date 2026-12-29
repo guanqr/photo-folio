@@ -32,6 +32,7 @@
   avatar = "/images/friends/yxbug.png"
   hash = "bacb90cd"
   description = "平平無奇的蒼藍星、光之戰士，偶爾寫寫代碼"
+  unavailable = true
 
 [[items]]
   name = "長街短夢"
@@ -52,7 +53,7 @@
   url = "https://a.minifog.org.cn/"
   avatar = "/images/friends/minifog.png"
   hash = "3d20b426"
-  description = "記錄技術、AI 與生活 —— 絲滑科技感 + 文藝水墨"
+  description = "記錄技術、AI 與生活——絲滑科技感 + 文藝水墨"
 
 [[items]]
   name = "Finisky Garden"
@@ -74,6 +75,7 @@
   avatar = "/images/friends/pinlyu.png"
   hash = "0492733e"
   description = "風卷過的起點"
+  unavailable = true
 
 [[items]]
   name = "SuperPung"
@@ -88,3 +90,24 @@
   avatar = "/images/friends/myql.png"
   hash = "87610db4"
   description = "青天白日夢神仙"
+
+[[items]]
+  name = "Thomas 看看世界"
+  url = "https://chuweimin.com/"
+  avatar = "/images/friends/chuweimin.png"
+  hash = "6520f0de"
+  description = "用影像记录变化中的世界"
+
+[[items]]
+  name = "yi.wang photography"
+  url = "https://yiwang.photography/"
+  avatar = "/images/friends/yiwang.png"
+  hash = "33e05544"
+  description = "Photographs by Yi Wang"
+
+[[items]]
+  name = "Xudong Qin"
+  url = "https://xdqin.com/"
+  avatar = "/images/friends/xdqin.png"
+  hash = "03ca6d0c"
+  description = "Photographs by Xudong Qin"
