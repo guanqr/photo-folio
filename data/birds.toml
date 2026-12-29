@@ -214,7 +214,7 @@ url = "https://www.worldbirdnames.org/"
 
 [[bird.source]]
 label = "BirdLife International"
-url = "https://datazone.birdlife.org/species/factsheet/red-flanked-bluetail-tarsiger-cyanurus"
+url = "https://datazone.birdlife.org/species/factsheet/orange-flanked-bush-robin-tarsiger-cyanurus"
 
 [[bird.source]]
 label = "Wikipedia"
@@ -543,3 +543,30 @@ url = "https://datazone.birdlife.org/species/factsheet/pallass-leaf-warbler-phyl
 [[bird.source]]
 label = "Wikipedia"
 url = "https://en.wikipedia.org/wiki/Pallas%27s_leaf_warbler"
+
+[[bird]]
+id = "black-crowned-night-heron"
+name = "夜鷺"
+latin = "Nycticorax nycticorax"
+order = "鵜形目"
+order_latin = "Pelecaniformes"
+family = "鷺科"
+family_latin = "Ardeidae"
+genus = "夜鷺屬"
+genus_latin = "Nycticorax"
+distribution = "廣布於世界各大洲的溫帶與熱帶地區；在中國東部、東北部與西南部繁殖，冬季南遷至華南、臺灣地區、東南亞等地越冬。"
+habitat = "棲於平原與低山丘陵的溪流、池塘、水庫、稻田、沼澤與河口紅樹林等濕地，白天多隱蔽於岸邊樹叢或竹林休息。"
+habits = "多在黃昏與夜間活動覓食，性機警；以魚、蝦、蟹、蛙與水生昆蟲為主食，也捕食小型爬行動物與雛鳥，常靜立水邊伺機突襲。"
+conservation_level = "lc"
+
+[[bird.source]]
+label = "IOC World Bird List"
+url = "https://www.worldbirdnames.org/"
+
+[[bird.source]]
+label = "BirdLife International"
+url = "https://datazone.birdlife.org/species/factsheet/black-crowned-night-heron-nycticorax-nycticorax"
+
+[[bird.source]]
+label = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Black-crowned_night_heron"
