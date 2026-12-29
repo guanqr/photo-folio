@@ -13,12 +13,14 @@ export function initCollectionReveal() {
         categoryObserver = null;
     }
     const cards = document.querySelectorAll('.collection-card:not(.is-revealed)');
-    if (!cards.length) {
+    const reveals = document.querySelectorAll('[data-reveal]:not(.is-revealed)');
+    const targets = [...cards, ...reveals];
+    if (!targets.length) {
         document.documentElement.classList.add('reveal-ready');
         return;
     }
     if (!('IntersectionObserver' in window)) {
-        cards.forEach((card) => card.classList.add('is-revealed'));
+        targets.forEach((el) => el.classList.add('is-revealed'));
         document.documentElement.classList.add('reveal-ready');
         return;
     }
@@ -27,15 +29,15 @@ export function initCollectionReveal() {
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            const card = entry.target;
-            const index = Array.prototype.indexOf.call(cards, card);
-            const delay = index * 60;
+            const target = entry.target;
+            const index = Array.prototype.indexOf.call(cards, target);
+            const delay = index >= 0 ? index * 60 : 0;
             setTimeout(() => {
-                card.classList.add('is-revealed');
+                target.classList.add('is-revealed');
             }, delay);
-            observer.unobserve(card);
+            observer.unobserve(target);
         });
     }, { rootMargin: '0px 0px -40px 0px' });
     categoryObserver = observer;
-    cards.forEach((card) => observer.observe(card));
+    targets.forEach((el) => observer.observe(el));
 }

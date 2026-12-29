@@ -94,14 +94,14 @@
 <section class="home-section" id="categories-grid">
     <div class="container">
         {{ $categoriesSection := site.GetPage "categories" }}
-        <div class="home-section-head">
+        <div class="home-section-head" data-reveal>
             <h2 class="home-section-title">{{ i18n "categories_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_categories" }}</span>
         </div>
         {{/* 分类目录卡片（与 /categories/ 合集页同款；见 categories-cards.html） */}}
         {{ if $categoriesSection }}
             {{ partial "components/categories-cards.html" (dict "sections" $categoriesSection.Sections.ByWeight "allPhotos" $sortedPhotos "coverMode" (.Site.Params.categoryCover | default "latest-landscape")) }}
-            <div class="home-section-foot">
+            <div class="home-section-foot" data-reveal>
                 <a class="home-section-more" href="{{ $categoriesSection.RelPermalink }}"><span>{{ i18n "home_more_categories" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
             </div>
         {{ end }}
@@ -113,13 +113,13 @@
 {{ if gt (len $coverPhotos) 0 }}
 <section class="home-section" id="series-grid">
     <div class="container">
-        <div class="home-section-head">
+        <div class="home-section-head" data-reveal>
             <h2 class="home-section-title">{{ i18n "series_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_series" }}</span>
         </div>
         {{ partial "components/series-cards.html" (dict "covers" $coverPhotos "allPhotos" $sortedPhotos) }}
         {{ with site.GetPage "series" }}
-            <div class="home-section-foot">
+            <div class="home-section-foot" data-reveal>
                 <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_series" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
             </div>
         {{ end }}
@@ -149,11 +149,11 @@
 {{ end }}
 <section class="home-section" id="journal">
     <div class="container">
-        <div class="home-section-head">
+        <div class="home-section-head" data-reveal>
             <h2 class="home-section-title">{{ i18n "journal_home_title" }}</h2>
             <span class="section-en">{{ i18n "section_en_journal" }}</span>
         </div>
-        <div class="home-journal-layout">
+        <div class="home-journal-layout" data-reveal>
             <article class="home-journal-feature">
                 <div class="home-journal-feature-head">
                     <h3 class="home-journal-feature-title"><a href="{{ $featuredJournal.RelPermalink }}">{{ $featuredJournal.Title }}</a></h3>
@@ -176,7 +176,7 @@
             </ul>
         </div>
         {{ with site.GetPage "journal" }}
-            <div class="home-section-foot">
+            <div class="home-section-foot" data-reveal>
                 <a class="home-section-more" href="{{ .RelPermalink }}"><span>{{ i18n "home_more_journals" }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
             </div>
         {{ end }}

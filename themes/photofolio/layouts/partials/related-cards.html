@@ -9,13 +9,13 @@
 {{- $moreKey := .moreKey | default "" -}}
 {{- $enKey := .enKey | default "" -}}
 <div class="container section-grid related-cards">
-    <div class="home-section-head">
+    <div class="home-section-head" data-reveal>
         <h2 class="home-section-title">{{ i18n .titleKey }}</h2>
         {{- with $enKey }}<span class="section-en">{{ i18n . }}</span>{{- end }}
     </div>
     {{ partial .cardPartial .cardCtx }}
     {{- with $moreUrl }}
-    <div class="home-section-foot">
+    <div class="home-section-foot" data-reveal>
         <a class="home-section-more" href="{{ . }}"><span>{{ i18n $moreKey }}</span>{{ partial "utils/icon.html" (dict "name" "chevron_right") }}</a>
     </div>
     {{- end }}

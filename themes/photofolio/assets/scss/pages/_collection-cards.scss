@@ -168,6 +168,17 @@
     }
 }
 
+/* 首頁區塊標題 / 「查看全部」/ 日誌區域：與卡片同一揭示機制（[data-reveal]） */
+[data-reveal] {
+    @extend %reveal-entry;
+    transition: opacity var(--transition-reveal);
+}
+
+/* 標題行原有邊框過渡需與透明度過渡並存 */
+.home-section-head[data-reveal] {
+    transition: opacity var(--transition-reveal), border-color var(--transition-standard);
+}
+
 /* 图片容器：统一 3:2 比例，封面按 cover 裁切；模板输出 width/height 属性预留比例 */
 .collection-media {
     position: relative;
