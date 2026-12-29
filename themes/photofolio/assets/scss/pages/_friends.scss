@@ -44,6 +44,10 @@
     background: var(--color-bg-secondary);
     border: 0.0625em solid var(--color-border);
     transition: border-color var(--transition-standard);
+
+    .friend-card.is-unavailable & {
+        filter: grayscale(1);
+    }
 }
 
 .friend-body {
@@ -54,7 +58,17 @@
     gap: var(--space-2xs);
 }
 
+.friend-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
 .friend-name {
+    flex: 1 1 auto;
+    min-width: 0;
     font-family: var(--font-heading);
     font-size: var(--size-base);
     font-weight: var(--weight-semibold);
@@ -65,6 +79,21 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     transition: color var(--transition-standard);
+}
+
+/* 訪問異常標籤：沿用分類/系列方塊標籤的描邊風格，站名過長時仍單行省略 */
+.friend-tag {
+    @extend %chip;
+    flex: none;
+    padding: var(--space-2xs) var(--space-xs);
+    border-color: var(--color-accent);
+    font-family: var(--font-meta);
+    font-size: var(--size-xs);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-4);
+    color: var(--color-accent);
+    background: transparent;
+    white-space: nowrap;
 }
 
 .friend-desc {

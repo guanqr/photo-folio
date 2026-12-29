@@ -1,4 +1,4 @@
-# 友鏈頭像上傳
+# 友鏈工具
 
 把本地友鏈頭像統一轉成保留透明底的 PNG，上傳到 OSS `images/friends/`，並同步更新 `data/friends.toml` 的 `avatar` 相對路徑。
 
@@ -7,9 +7,24 @@
 ```
 tools/friends/
 ├── upload-avatars.py      # 轉 PNG + 上傳 + 回寫 TOML
+├── check-friends.py       # 檢測友鏈訪問異常（不改資料）
 ├── avatars/               # 本地來源頭像，gitignore，不入庫
 └── README.md
 ```
+
+## 友鏈異常檢測
+
+```bash
+python tools/friends/check-friends.py                  # 預設逾時 10s、併發 4
+python tools/friends/check-friends.py --timeout 8 --workers 4
+python tools/friends/check-friends.py --json           # 機器可讀輸出
+```
+
+- 讀取 `data/friends.toml`，依 TOML 順序檢測全部友鏈；不修改任何檔案
+- 異常判定：連線失敗、DNS 解析失敗、TLS 憑證錯誤、逾時、HTTP 4xx/5xx，以及 HTTP 2xx 但回應內容為空或僅空白（可訪問卻內容空白）
+- 有異常時退出碼為 1，全部正常為 0；`--json` 輸出每條結果含 `name`/`url`/`ok`/`status`/`final_url`/`reason`
+
+## 頭像上傳
 
 ## 前置
 

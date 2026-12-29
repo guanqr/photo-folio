@@ -823,3 +823,6 @@ other = "複製"
 
 [code_copied]
 other = "已複製"
+
+[friend_unavailable]
+other = "訪問異常"

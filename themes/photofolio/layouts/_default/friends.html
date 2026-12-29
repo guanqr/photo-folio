@@ -10,8 +10,22 @@
             <div class="friends-list">
                 {{- $avatarWidths := site.Params.imageSizes.friendAvatar | default (slice 64 128 192) -}}
                 {{- $avatarFallback := index $avatarWidths (sub (len $avatarWidths) 1) -}}
+                {{- /* 先按 TOML 顺序分组，访问异常（unavailable = true）的友链统一排到最后 */ -}}
+                {{- $normalItems := slice -}}
+                {{- $unavailableItems := slice -}}
                 {{- range hugo.Data.friends.items -}}
-                <a class="friend-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+                    {{- if .unavailable -}}
+                        {{- $unavailableItems = $unavailableItems | append . -}}
+                    {{- else -}}
+                        {{- $normalItems = $normalItems | append . -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $orderedItems := $normalItems -}}
+                {{- range $unavailableItems -}}
+                    {{- $orderedItems = $orderedItems | append . -}}
+                {{- end -}}
+                {{- range $orderedItems -}}
+                <a class="friend-card{{ if .unavailable }} is-unavailable{{ end }}" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
                     {{- if strings.HasPrefix .avatar "http" -}}
                     <img class="friend-avatar" src="{{ .avatar }}" alt="" width="64" height="64" loading="lazy" decoding="async">
                     {{- else -}}
@@ -30,7 +44,12 @@
                         "loading" "lazy") }}
                     {{- end -}}
                     <span class="friend-body">
-                        <span class="friend-name">{{ .name }}</span>
+                        <span class="friend-head">
+                            <span class="friend-name">{{ .name }}</span>
+                            {{- if .unavailable }}
+                            <span class="friend-tag">{{ i18n "friend_unavailable" }}</span>
+                            {{- end }}
+                        </span>
                         <span class="friend-desc">{{ .description }}</span>
                     </span>
                 </a>
