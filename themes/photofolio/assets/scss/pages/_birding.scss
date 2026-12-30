@@ -110,7 +110,9 @@
     line-height: var(--leading-body);
     width: min(26em, calc(100vw - 2 * var(--space-base))); /* style-lint-ignore：統計原則說明氣泡寬度 */
     opacity: 0;
-    transition: opacity var(--transition-micro), background-color var(--transition-standard), border-color var(--transition-standard);
+    /* 僅過渡 opacity：顏色直接跟隨目前主題；background/border 過渡會在 hidden
+       details 重新打開時從舊主題快取色漸變，導致切換明暗後閃現舊色 */
+    transition: opacity var(--transition-micro);
 
     p { margin: 0; }
 }
